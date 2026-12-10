@@ -9,12 +9,14 @@ insert into auth.users (id, email, aud, role) values
   ('11111111-1111-1111-1111-111111111111', 'a@test.local', 'authenticated', 'authenticated');
 
 -- updated_at is set by trigger on update only, so insert explicit timestamps.
-insert into public.artworks (id, user_id, status, updated_at) values
-  ('00000000-0000-0000-0000-0000000000a1', '11111111-1111-1111-1111-111111111111', 'draft', now() - interval '40 days'),
-  ('00000000-0000-0000-0000-0000000000a2', '11111111-1111-1111-1111-111111111111', 'painting', now() - interval '40 days'),
-  ('00000000-0000-0000-0000-0000000000a3', '11111111-1111-1111-1111-111111111111', 'completed', now() - interval '40 days'),
-  ('00000000-0000-0000-0000-0000000000a4', '11111111-1111-1111-1111-111111111111', 'draft', now() - interval '5 days'),
-  ('00000000-0000-0000-0000-0000000000a5', '11111111-1111-1111-1111-111111111111', 'draft', now() - interval '40 days');
+insert into public.artworks (id, user_id, status, updated_at, final_path, preview_path) values
+  ('00000000-0000-0000-0000-0000000000a1', '11111111-1111-1111-1111-111111111111', 'draft', now() - interval '40 days', null, null),
+  ('00000000-0000-0000-0000-0000000000a2', '11111111-1111-1111-1111-111111111111', 'painting', now() - interval '40 days', null, null),
+  ('00000000-0000-0000-0000-0000000000a3', '11111111-1111-1111-1111-111111111111', 'completed', now() - interval '40 days',
+    '11111111-1111-1111-1111-111111111111/00000000-0000-0000-0000-0000000000a3/final.png',
+    '11111111-1111-1111-1111-111111111111/00000000-0000-0000-0000-0000000000a3/preview.jpg'),
+  ('00000000-0000-0000-0000-0000000000a4', '11111111-1111-1111-1111-111111111111', 'draft', now() - interval '5 days', null, null),
+  ('00000000-0000-0000-0000-0000000000a5', '11111111-1111-1111-1111-111111111111', 'draft', now() - interval '40 days', null, null);
 
 insert into public.gifts (artwork_id, sender_id, sender_name, recipient_name) values
   ('00000000-0000-0000-0000-0000000000a5', '11111111-1111-1111-1111-111111111111', 'A', 'B');

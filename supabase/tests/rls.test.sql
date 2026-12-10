@@ -140,14 +140,14 @@ select throws_ok(
   '42501', null, 'anon cannot insert a payment'
 );
 select throws_ok($$select * from public.photos$$, '42501', null, 'anon cannot read photos');
-select is((select count(*)::int from public.art_styles), 3, 'anon can read the 3 active art styles');
+select is((select count(*)::int from public.art_styles), 4, 'anon can read the 4 active art styles (3 folk + classic)');
 
 -- ---------- service-role-only effects + verification -------------------------
 select pg_temp.as_postgres();
 update public.art_styles set is_active = false where slug = 'warli';
 
 select pg_temp.as_anon();
-select is((select count(*)::int from public.art_styles), 2, 'inactive art styles are hidden from anon');
+select is((select count(*)::int from public.art_styles), 3, 'inactive art styles are hidden from anon');
 
 select pg_temp.as_postgres();
 select is(
