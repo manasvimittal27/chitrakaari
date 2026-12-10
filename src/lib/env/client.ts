@@ -1,4 +1,4 @@
-import { clientEnvSchema, parseEnv, type ClientEnv } from "./schema";
+import { clientEnvSchema, parseEnv, type ClientEnv } from "./client-schema";
 
 /**
  * Next.js only inlines NEXT_PUBLIC_* variables that are referenced literally,

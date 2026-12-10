@@ -123,16 +123,116 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
-                },"outline_runs": {
+                },"likeness_answers": {
                   Row: {
-                    "accepted": boolean | null,"artwork_id": string,"caricature_factor": number | null,"created_at": string,"device_class": string | null,"duration_ms": number | null,"engine": string,"engine_version": string,"id": string,"persona_slug": string | null,"style_slug": string,"updated_at": string
+                    "answered_at": string | null,"caricature_factor": number,"choices": string[],"chosen_index": number | null,"correct_index": number,"created_at": string,"id": string,"is_correct": boolean | null,"respondent_hash": string,"test_id": string,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "accepted"?: boolean | null,"artwork_id": string,"caricature_factor"?: number | null,"created_at"?: string,"device_class"?: string | null,"duration_ms"?: number | null,"engine"?: string,"engine_version": string,"id"?: string,"persona_slug"?: string | null,"style_slug": string,"updated_at"?: string
+                    "answered_at"?: string | null,"caricature_factor": number,"choices": string[],"chosen_index"?: number | null,"correct_index": number,"created_at"?: string,"id"?: string,"respondent_hash": string,"test_id": string,"updated_at"?: string
                   }
                   Update: {
-                    "accepted"?: boolean | null,"artwork_id"?: string,"caricature_factor"?: number | null,"created_at"?: string,"device_class"?: string | null,"duration_ms"?: number | null,"engine"?: string,"engine_version"?: string,"id"?: string,"persona_slug"?: string | null,"style_slug"?: string,"updated_at"?: string
+                    "answered_at"?: string | null,"caricature_factor"?: number,"choices"?: string[],"chosen_index"?: number | null,"correct_index"?: number,"created_at"?: string,"id"?: string,"respondent_hash"?: string,"test_id"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "likeness_answers_test_id_fkey"
+      columns: ["test_id"]
+isOneToOne: false
+      referencedRelation: "likeness_tests"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"likeness_renders": {
+                  Row: {
+                    "caricature_factor": number,"created_at": string,"engine_version": string,"id": string,"outline_path": string,"shape": Json,"subject_id": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "caricature_factor": number,"created_at"?: string,"engine_version": string,"id"?: string,"outline_path": string,"shape"?: Json,"subject_id": string,"updated_at"?: string
+                  }
+                  Update: {
+                    "caricature_factor"?: number,"created_at"?: string,"engine_version"?: string,"id"?: string,"outline_path"?: string,"shape"?: Json,"subject_id"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "likeness_renders_subject_id_fkey"
+      columns: ["subject_id"]
+isOneToOne: false
+      referencedRelation: "likeness_subjects"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"likeness_studies": {
+                  Row: {
+                    "closed_at": string | null,"created_at": string,"created_by": string,"id": string,"name": string,"status": Database["public"]['Enums']["likeness_study_status"],"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "closed_at"?: string | null,"created_at"?: string,"created_by": string,"id"?: string,"name": string,"status"?: Database["public"]['Enums']["likeness_study_status"],"updated_at"?: string
+                  }
+                  Update: {
+                    "closed_at"?: string | null,"created_at"?: string,"created_by"?: string,"id"?: string,"name"?: string,"status"?: Database["public"]['Enums']["likeness_study_status"],"updated_at"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"likeness_subjects": {
+                  Row: {
+                    "age_band": string,"consent_collected_by": string,"consent_given_at": string,"consent_method": string,"consent_version": string,"created_at": string,"gender_band": string,"id": string,"label": string,"outlines_deleted_at": string | null,"study_id": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "age_band": string,"consent_collected_by": string,"consent_given_at": string,"consent_method": string,"consent_version": string,"created_at"?: string,"gender_band": string,"id"?: string,"label": string,"outlines_deleted_at"?: string | null,"study_id": string,"updated_at"?: string
+                  }
+                  Update: {
+                    "age_band"?: string,"consent_collected_by"?: string,"consent_given_at"?: string,"consent_method"?: string,"consent_version"?: string,"created_at"?: string,"gender_band"?: string,"id"?: string,"label"?: string,"outlines_deleted_at"?: string | null,"study_id"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "likeness_subjects_study_id_fkey"
+      columns: ["study_id"]
+isOneToOne: false
+      referencedRelation: "likeness_studies"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"likeness_tests": {
+                  Row: {
+                    "created_at": string,"expires_at": string,"id": string,"prompt_label": string,"study_id": string,"subject_id": string,"token": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"expires_at": string,"id"?: string,"prompt_label": string,"study_id": string,"subject_id": string,"token": string,"updated_at"?: string
+                  }
+                  Update: {
+                    "created_at"?: string,"expires_at"?: string,"id"?: string,"prompt_label"?: string,"study_id"?: string,"subject_id"?: string,"token"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "likeness_tests_study_id_fkey"
+      columns: ["study_id"]
+isOneToOne: false
+      referencedRelation: "likeness_studies"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "likeness_tests_subject_id_fkey"
+      columns: ["subject_id"]
+isOneToOne: false
+      referencedRelation: "likeness_subjects"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"outline_runs": {
+                  Row: {
+                    "accepted": boolean | null,"artwork_id": string,"caricature_factor": number | null,"created_at": string,"detail": number | null,"device_class": string | null,"duration_ms": number | null,"engine": string,"engine_version": string,"id": string,"persona_slug": string | null,"style_slug": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "accepted"?: boolean | null,"artwork_id": string,"caricature_factor"?: number | null,"created_at"?: string,"detail"?: number | null,"device_class"?: string | null,"duration_ms"?: number | null,"engine"?: string,"engine_version": string,"id"?: string,"persona_slug"?: string | null,"style_slug": string,"updated_at"?: string
+                  }
+                  Update: {
+                    "accepted"?: boolean | null,"artwork_id"?: string,"caricature_factor"?: number | null,"created_at"?: string,"detail"?: number | null,"device_class"?: string | null,"duration_ms"?: number | null,"engine"?: string,"engine_version"?: string,"id"?: string,"persona_slug"?: string | null,"style_slug"?: string,"updated_at"?: string
                   }
                   Relationships: [
                     {
@@ -270,6 +370,11 @@ isOneToOne: false
               "final_path": string,"id": string,"outline_path": string,"preview_path": string,"regions_path": string,"stroke_log_path": string,"user_id": string
             }[]
                            },
+"likeness_hit_rates":
+{ Args: { "p_study_id": string }; Returns: {
+              "answers": number,"caricature_factor": number,"ci_high": number,"ci_low": number,"hits": number,"rate": number
+            }[]
+                           },
 "rate_limit_consume":
 { Args: { "p_key": string,"p_limit": number,"p_window_seconds": number }; Returns: {
               "allowed": boolean,"remaining": number,"reset_at": string
@@ -277,7 +382,7 @@ isOneToOne: false
                            }
           }
           Enums: {
-            "artwork_status": "draft"|"outline_pending"|"outline_ready"|"painting"|"completed","consent_kind": "terms"|"privacy"|"photo_permission"|"whatsapp_optin"|"marketing"|"age_18_plus","gift_status": "draft"|"awaiting_payment"|"paid"|"sent"|"opened"|"revoked","payment_status": "created"|"authorized"|"captured"|"failed"|"refunded","persona_category": "couple"|"family"|"fun","report_status": "open"|"actioned"|"dismissed"
+            "artwork_status": "draft"|"outline_pending"|"outline_ready"|"painting"|"completed","consent_kind": "terms"|"privacy"|"photo_permission"|"whatsapp_optin"|"marketing"|"age_18_plus","likeness_study_status": "open"|"closed","gift_status": "draft"|"awaiting_payment"|"paid"|"sent"|"opened"|"revoked","payment_status": "created"|"authorized"|"captured"|"failed"|"refunded","persona_category": "couple"|"family"|"fun","report_status": "open"|"actioned"|"dismissed"
           }
           CompositeTypes: {
             [_ in never]: never
@@ -397,7 +502,7 @@ export const Constants = {
           }
         },"public": {
           Enums: {
-            "artwork_status": ["draft", "outline_pending", "outline_ready", "painting", "completed"],"consent_kind": ["terms", "privacy", "photo_permission", "whatsapp_optin", "marketing", "age_18_plus"],"gift_status": ["draft", "awaiting_payment", "paid", "sent", "opened", "revoked"],"payment_status": ["created", "authorized", "captured", "failed", "refunded"],"persona_category": ["couple", "family", "fun"],"report_status": ["open", "actioned", "dismissed"]
+            "artwork_status": ["draft", "outline_pending", "outline_ready", "painting", "completed"],"consent_kind": ["terms", "privacy", "photo_permission", "whatsapp_optin", "marketing", "age_18_plus"],"likeness_study_status": ["open", "closed"],"gift_status": ["draft", "awaiting_payment", "paid", "sent", "opened", "revoked"],"payment_status": ["created", "authorized", "captured", "failed", "refunded"],"persona_category": ["couple", "family", "fun"],"report_status": ["open", "actioned", "dismissed"]
           }
         }
 } as const

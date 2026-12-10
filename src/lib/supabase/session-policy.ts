@@ -8,8 +8,12 @@
 const BOT_UA =
   /bot|crawl|spider|slurp|facebookexternalhit|facebookcatalog|whatsapp|telegram|twitterbot|linkedinbot|slackbot|discordbot|embedly|pinterest|skypeuripreview|vercel-screenshot|headlesschrome\/.*\bpreview\b/i;
 
+/** Public pages that never need an account (respondents in the likeness study). */
+const NO_SESSION_PATHS = /^\/likeness\//;
+
 export type RequestInfo = {
   method: string;
+  pathname?: string;
   userAgent: string | null;
   headers: { get(name: string): string | null };
 };
@@ -28,6 +32,7 @@ export function isPrefetch(headers: RequestInfo["headers"]): boolean {
 
 export function shouldCreateAnonymousSession(req: RequestInfo): boolean {
   if (req.method !== "GET") return false;
+  if (req.pathname && NO_SESSION_PATHS.test(req.pathname)) return false;
   if (isBot(req.userAgent)) return false;
   if (isPrefetch(req.headers)) return false;
   return true;

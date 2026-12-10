@@ -20,6 +20,8 @@ export interface RateLimitRule {
 
 export const RATE_LIMITS = {
   artworkDrafts: { limit: 30, windowSeconds: 24 * 60 * 60 },
+  // Likeness test: opening + answering, per hashed IP.
+  likenessRespondent: { limit: 120, windowSeconds: 60 * 60 },
 } as const satisfies Record<string, RateLimitRule>;
 
 export class RateLimitUnavailableError extends Error {

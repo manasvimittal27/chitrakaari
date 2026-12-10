@@ -1,2 +1,4 @@
-/** Painting canvas and stroke log (Phase 3). */
-export const CANVAS_PLACEHOLDER = true as const;
+/** Studio canvas: stroke log, deterministic renderer, paper. */
+export * from "./log/types";
+export { decodeLog, encodeLog, logFromJson, logToJson } from "./log/codec";
+export { renderStrokeLog, applyCommand } from "./render/replay";

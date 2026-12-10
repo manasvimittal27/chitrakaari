@@ -1,0 +1,129 @@
+import { readFileSync } from "node:fs";
+import path from "node:path";
+
+import { expect, type Page } from "@playwright/test";
+
+/**
+ * Puts a finished Phase 1 intake (landmarks, mask and crop from tests/fixtures, plus the
+ * public-domain fixture photo) straight into IndexedDB, so outline and studio tests do not
+ * depend on running the vision models.
+ */
+const fixture = JSON.parse(
+  readFileSync(path.join(__dirname, "../../tests/fixtures/portrait-intake.json"), "utf8"),
+) as {
+  landmarks: number[];
+  mask: number[];
+  width: number;
+  height: number;
+  maskSize: { width: number; height: number };
+  crop: { x: number; y: number; w: number; h: number };
+};
+const photo = [...readFileSync(path.join(__dirname, "../fixtures/portrait.jpg"))];
+
+export async function seedIntake(page: Page): Promise<string> {
+  await page.goto("/offline.html");
+  return page.evaluate(
+    ({ f, photo }) =>
+      new Promise<string>((resolve, reject) => {
+        const artworkId = crypto.randomUUID();
+        const req = indexedDB.open("chitrakaari-intake", 1);
+        req.onupgradeneeded = () => {
+          req.result
+            .createObjectStore("intakes", { keyPath: "artworkId" })
+            .createIndex("updatedAt", "updatedAt");
+          req.result.createObjectStore("meta");
+        };
+        req.onerror = () => reject(req.error);
+        req.onsuccess = () => {
+          const now = Date.now();
+          const t = req.result.transaction(["intakes", "meta"], "readwrite");
+          t.objectStore("intakes").put({
+            artworkId,
+            createdAt: now,
+            updatedAt: now,
+            step: "submitted",
+            subject: { name: "Asha", relationship: "parent" },
+            analysis: {
+              image: new Blob([new Uint8Array(photo)], { type: "image/jpeg" }),
+              width: f.width,
+              height: f.height,
+              faceBox: { x: 0, y: 0, w: 1, h: 1 },
+              pose: { yaw: 0, pitch: 0, roll: 0 },
+              landmarks: new Float32Array(f.landmarks),
+              mask: new Uint8Array(f.mask),
+              maskSize: f.maskSize,
+              quality: {},
+              suggestedCrop: f.crop,
+              delegate: "CPU",
+              ms: 0,
+            },
+            crop: f.crop,
+            consent: { permission: true, adult: true },
+            submitted: true,
+          });
+          t.objectStore("meta").put(artworkId, "current");
+          t.oncomplete = () => resolve(artworkId);
+          t.onerror = () => reject(t.error);
+        };
+      }),
+    { f: fixture, photo },
+  );
+}
+
+export async function waitForStudio(page: Page) {
+  await expect(page.getByTestId("stage")).toHaveAttribute("aria-busy", "false", {
+    timeout: 30_000,
+  });
+}
+
+/** Tap a point given in artwork pixels (2048 x 2560). */
+export async function tapArt(page: Page, x: number, y: number) {
+  const box = await page.getByTestId("stage").boundingBox();
+  if (!box) throw new Error("no stage");
+  await page.mouse.click(box.x + (x / 2048) * box.width, box.y + (y / 2560) * box.height);
+}
+
+export async function dragArt(
+  page: Page,
+  from: [number, number],
+  to: [number, number],
+  steps = 25,
+) {
+  const box = await page.getByTestId("stage").boundingBox();
+  if (!box) throw new Error("no stage");
+  const at = ([x, y]: [number, number]) =>
+    [box.x + (x / 2048) * box.width, box.y + (y / 2560) * box.height] as const;
+  await page.mouse.move(...at(from));
+  await page.mouse.down();
+  for (let i = 1; i <= steps; i++) {
+    const k = i / steps;
+    await page.mouse.move(
+      ...at([
+        from[0] + (to[0] - from[0]) * k,
+        from[1] + (to[1] - from[1]) * k + Math.sin(k * 6) * 40,
+      ]),
+    );
+  }
+  await page.mouse.up();
+}
+
+/** Applied command count and total commands from the studio's IndexedDB log. */
+export async function storedLog(page: Page, artworkId: string) {
+  return page.evaluate(
+    (id) =>
+      new Promise<{ cursor: number; cmds: number } | null>((resolve) => {
+        const req = indexedDB.open("chitrakaari-studio", 1);
+        req.onupgradeneeded = () => req.result.createObjectStore("logs", { keyPath: "artworkId" });
+        req.onsuccess = () => {
+          const g = req.result.transaction("logs").objectStore("logs").get(id);
+          g.onsuccess = () => {
+            const rec = g.result as { json: string } | undefined;
+            if (!rec) return resolve(null);
+            const log = JSON.parse(rec.json) as { cursor: number; cmds: unknown[] };
+            resolve({ cursor: log.cursor, cmds: log.cmds.length });
+          };
+        };
+      }),
+    artworkId,
+  );
+}
