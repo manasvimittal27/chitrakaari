@@ -73,3 +73,13 @@ test("rejects files that are not images", async ({ page }) => {
     timeout: INTAKE_TIMEOUT,
   });
 });
+
+test("the on-page fallback (for engines without WebGL in workers) completes intake", async ({
+  page,
+}) => {
+  await page.addInitScript(() => localStorage.setItem("rekha:intake", "page"));
+  await fillSubject(page);
+  await pickPhoto(page, PORTRAIT);
+  await expectFrameStep(page);
+  await expect(page.getByRole("img", { name: /Photo of Asha/ })).toBeVisible();
+});

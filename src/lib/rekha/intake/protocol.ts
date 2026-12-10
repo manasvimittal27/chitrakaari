@@ -45,6 +45,8 @@ export interface QualityScores {
 export type FromWorker =
   | { type: "progress"; jobId: number; stage: IntakeStage }
   | { type: "needs_heic_conversion"; jobId: number }
+  /** This worker has no WebGL2, so MediaPipe cannot run in it: run the pipeline on the page. */
+  | { type: "no_webgl"; jobId: number }
   | {
       type: "rejected";
       jobId: number;
