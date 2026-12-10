@@ -1,26 +1,73 @@
 @import "tailwindcss";
+@import "tw-animate-css";
 
+@custom-variant dark (&:is(.dark *));
+
+/*
+ * Chitrakaari palette: warm paper, terracotta (geru), turmeric (haldi), indigo (neel).
+ * All foreground/background pairs below meet WCAG AA (4.5:1) for body text.
+ */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --radius: 0.875rem;
+  --background: #fbf6ee; /* handmade paper */
+  --foreground: #2a1d16; /* kajal brown */
+  --card: #fffaf3;
+  --card-foreground: #2a1d16;
+  --popover: #fffaf3;
+  --popover-foreground: #2a1d16;
+  --primary: #a33a22; /* geru / terracotta */
+  --primary-foreground: #fffaf3;
+  --secondary: #f3e3c6; /* haldi wash */
+  --secondary-foreground: #4a2f1c;
+  --muted: #f1e8da;
+  --muted-foreground: #6b5546;
+  --accent: #f6d9a8;
+  --accent-foreground: #3d2716;
+  --destructive: #b42318;
+  --border: #e6d6c1;
+  --input: #e6d6c1;
+  --ring: #a33a22;
+  --indigo: #23397a; /* neel */
+  --turmeric: #d99a1e;
 }
 
 @theme inline {
+  --font-sans: var(--font-mukta), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-tiro), var(--font-mukta), serif;
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-indigo: var(--indigo);
+  --color-turmeric: var(--turmeric);
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
   }
-}
-
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    @apply bg-background font-sans text-foreground antialiased;
+  }
 }
