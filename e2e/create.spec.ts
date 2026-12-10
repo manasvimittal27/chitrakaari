@@ -57,7 +57,7 @@ for (const [variant, title] of [
     await pickPhoto(page, file);
     const alert = page.getByTestId("intake-rejected");
     await expect(alert).toBeVisible({ timeout: INTAKE_TIMEOUT });
-    await expect(alert.getByRole("heading", { name: title })).toBeVisible();
+    await expect(alert.getByRole("heading")).toHaveText(title);
     await expect(page.getByRole("button", { name: "Try another photo" })).toBeVisible();
   });
 }
