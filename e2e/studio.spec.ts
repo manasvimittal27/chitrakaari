@@ -157,5 +157,8 @@ test("admin pages are hidden from everyone else", async ({ page }) => {
 
 test("an unknown likeness link shows a friendly message", async ({ page }) => {
   await page.goto("/likeness/t/not-a-real-token-but-long-enough");
-  await expect(page.getByRole("alert")).toBeVisible();
+  // "not valid" with Supabase running; "went wrong" when it cannot be reached.
+  await expect(page.getByText(/link is not valid|Something went wrong/)).toBeVisible({
+    timeout: 15_000,
+  });
 });
