@@ -13,6 +13,11 @@ const nextConfig: NextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
   poweredByHeader: false,
+  experimental: {
+    // Phase 1: the only Server Action (createArtworkDraft) takes a few hundred bytes of metadata.
+    // A tight cap means no action can ever be used to push a photo to the server.
+    serverActions: { bodySizeLimit: "16kb" },
+  },
   turbopack: {
     rules: {
       "*.css": {
@@ -30,6 +35,14 @@ const nextConfig: NextConfig = {
           { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
           { key: "X-Frame-Options", value: "DENY" },
           { key: "Permissions-Policy", value: "camera=(self), microphone=(self), geolocation=()" },
+        ],
+      },
+      {
+        // Versioned paths (/models/v1/...), so they can be cached forever.
+        source: "/models/:path*",
+        headers: [
+          { key: "Cache-Control", value: "public, max-age=31536000, immutable" },
+          { key: "Cross-Origin-Resource-Policy", value: "same-origin" },
         ],
       },
       {

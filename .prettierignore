@@ -7,3 +7,4 @@ test-results
 coverage
 next-env.d.ts
 src/lib/supabase/database.types.ts
+public/models

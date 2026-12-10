@@ -1,0 +1,160 @@
+"use client";
+
+import { useRouter } from "next/navigation";
+import { useCallback, useEffect, useRef, useState } from "react";
+
+import { trackEvent } from "@/lib/analytics/events";
+import {
+  clearCurrentIntake,
+  type CreateStep,
+  deleteIntake,
+  type IntakeRecord,
+  loadCurrentIntake,
+  newIntake,
+  saveIntake,
+  sweepExpiredIntakes,
+} from "@/lib/rekha/intake/store";
+import { messages } from "@/messages/en";
+
+import { ConsentStep } from "./consent-step";
+import { FrameStep } from "./frame-step";
+import { PhotoStep } from "./photo-step";
+import { StepSkeleton } from "./step-skeleton";
+import { SubjectStep } from "./subject-step";
+
+const t = messages.create;
+const STEPS: CreateStep[] = ["subject", "photo", "frame", "consent"];
+
+function uuid() {
+  return crypto.randomUUID();
+}
+
+/**
+ * The /create flow. All state lives on the device (IndexedDB) so a reload resumes where the
+ * person left off; the server only sees the final metadata-only draft.
+ */
+export function CreateFlow() {
+  const router = useRouter();
+  const [record, setRecord] = useState<IntakeRecord | null>(null);
+  const recordRef = useRef<IntakeRecord | null>(null);
+
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      let current: IntakeRecord | null = null;
+      try {
+        await sweepExpiredIntakes();
+        current = await loadCurrentIntake();
+      } catch {
+        // Private mode or storage disabled: carry on in memory only.
+      }
+      if (current?.submitted) {
+        // Finished earlier: start a fresh portrait rather than reopening a sent draft.
+        current = null;
+      }
+      const next = current ?? newIntake(uuid());
+      if (!current) trackEvent("create_started", {});
+      if (!cancelled) {
+        recordRef.current = next;
+        setRecord(next);
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  const update = useCallback((patch: Partial<IntakeRecord>) => {
+    const base = recordRef.current;
+    if (!base) return;
+    const next = { ...base, ...patch, updatedAt: Date.now() };
+    recordRef.current = next;
+    setRecord(next);
+    saveIntake(next).catch(() => {
+      // Storage full or unavailable: the flow still works for this session.
+    });
+  }, []);
+
+  const goTo = useCallback((step: CreateStep) => update({ step }), [update]);
+
+  const startOver = useCallback(async () => {
+    const old = recordRef.current;
+    if (old) await deleteIntake(old.artworkId).catch(() => {});
+    await clearCurrentIntake().catch(() => {});
+    const fresh = newIntake(uuid());
+    recordRef.current = fresh;
+    setRecord(fresh);
+    trackEvent("create_started", {});
+  }, []);
+
+  if (!record) return <StepSkeleton />;
+
+  const index = Math.max(0, STEPS.indexOf(record.step));
+  const name = record.subject?.name ?? "";
+
+  return (
+    <div className="flex flex-1 flex-col gap-6">
+      <div className="flex items-center justify-between text-sm text-muted-foreground">
+        <p aria-live="polite">{t.stepOf(index + 1, STEPS.length)}</p>
+        {index > 0 ? (
+          <button
+            type="button"
+            onClick={() => void startOver()}
+            className="-mr-3 min-h-11 rounded-full px-3 underline-offset-4 hover:underline focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none"
+          >
+            {t.startOver}
+          </button>
+        ) : null}
+      </div>
+
+      {record.step === "subject" ? (
+        <SubjectStep
+          initial={record.subject}
+          onDone={(subject) => update({ subject, step: "photo" })}
+        />
+      ) : null}
+
+      {record.step === "photo" ? (
+        <PhotoStep
+          onBack={() => goTo("subject")}
+          onAnalysed={(analysis) =>
+            update({ analysis, crop: analysis.suggestedCrop, step: "frame" })
+          }
+        />
+      ) : null}
+
+      {record.step === "frame" && record.analysis ? (
+        <FrameStep
+          analysis={record.analysis}
+          crop={record.crop ?? record.analysis.suggestedCrop}
+          name={name}
+          onBack={() => update({ step: "photo", analysis: null, crop: null })}
+          onChange={(crop) => update({ crop })}
+          onDone={() => goTo("consent")}
+        />
+      ) : null}
+
+      {(record.step === "consent" || record.step === "submitted") && record.analysis ? (
+        <ConsentStep
+          record={record}
+          onBack={() => goTo("frame")}
+          onConsentChange={(consent) => update({ consent })}
+          onSubmitted={(artworkId) => {
+            update({ submitted: true, step: "submitted" });
+            router.push(`/create/${artworkId}/style`);
+          }}
+        />
+      ) : null}
+
+      {/* A step whose data was lost (e.g. storage cleared mid-flow) falls back to the photo step. */}
+      {(record.step === "frame" || record.step === "consent") && !record.analysis ? (
+        <PhotoStep
+          onBack={() => goTo("subject")}
+          onAnalysed={(analysis) =>
+            update({ analysis, crop: analysis.suggestedCrop, step: "frame" })
+          }
+        />
+      ) : null}
+    </div>
+  );
+}
