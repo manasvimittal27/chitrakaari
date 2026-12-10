@@ -1,12 +1,20 @@
 /*
- * Chitrakaari service worker (Phase 0): offline fallback only.
- * Navigations go to the network; if that fails, the cached offline page is shown.
- * Nothing user-specific is cached. Bump VERSION to roll out changes.
+ * Chitrakaari service worker.
+ *  - Offline fallback page for navigations (Phase 0).
+ *  - Phase 1: cache-first for the on-device models under /models/<version>/ (fetched once,
+ *    then instant and offline), cache-first for hashed Next.js assets, and network-first for
+ *    /create so the intake flow opens offline.
+ * Nothing user-specific is ever cached: no API responses, no Server Action responses, no photos.
+ * Bump VERSION to roll out changes; model caches are keyed by model version instead.
  */
-const VERSION = "v1";
+const VERSION = "v2";
 const CACHE = `chitrakaari-offline-${VERSION}`;
+const ASSETS = `chitrakaari-assets-${VERSION}`;
+const MODELS_VERSION = "v1"; // keep in sync with src/lib/rekha/intake/models.manifest.json
+const MODELS = `chitrakaari-models-${MODELS_VERSION}`;
 const OFFLINE_URL = "/offline.html";
 const PRECACHE = [OFFLINE_URL, "/icons/icon-192.png"];
+const OFFLINE_PAGES = ["/create"];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
@@ -18,13 +26,14 @@ self.addEventListener("install", (event) => {
 });
 
 self.addEventListener("activate", (event) => {
+  const keep = new Set([CACHE, ASSETS, MODELS]);
   event.waitUntil(
     caches
       .keys()
       .then((keys) =>
         Promise.all(
           keys
-            .filter((k) => k.startsWith("chitrakaari-") && k !== CACHE)
+            .filter((k) => k.startsWith("chitrakaari-") && !keep.has(k))
             .map((k) => caches.delete(k)),
         ),
       )
@@ -32,13 +41,50 @@ self.addEventListener("activate", (event) => {
   );
 });
 
+async function cacheFirst(cacheName, request) {
+  const cache = await caches.open(cacheName);
+  const hit = await cache.match(request, { ignoreSearch: true });
+  if (hit) return hit;
+  const res = await fetch(request);
+  // Only cache complete, same-origin successes (never partial 206 responses).
+  if (res.ok && res.status === 200 && res.type === "basic") cache.put(request, res.clone());
+  return res;
+}
+
+async function networkFirstPage(request, path) {
+  const cache = await caches.open(CACHE);
+  try {
+    const res = await fetch(request);
+    if (res.ok && res.type === "basic") cache.put(path, res.clone());
+    return res;
+  } catch {
+    return (await cache.match(path)) || (await cache.match(OFFLINE_URL));
+  }
+}
+
 self.addEventListener("fetch", (event) => {
   const { request } = event;
+  if (request.method !== "GET") return;
+  const url = new URL(request.url);
+  if (url.origin !== self.location.origin) return;
+
   if (request.mode === "navigate") {
-    event.respondWith(fetch(request).catch(() => caches.match(OFFLINE_URL)));
+    if (OFFLINE_PAGES.includes(url.pathname) && !url.search) {
+      event.respondWith(networkFirstPage(request, url.pathname));
+    } else {
+      event.respondWith(fetch(request).catch(() => caches.match(OFFLINE_URL)));
+    }
     return;
   }
-  if (PRECACHE.includes(new URL(request.url).pathname)) {
+  if (url.pathname.startsWith(`/models/${MODELS_VERSION}/`)) {
+    event.respondWith(cacheFirst(MODELS, request));
+    return;
+  }
+  if (url.pathname.startsWith("/_next/static/")) {
+    event.respondWith(cacheFirst(ASSETS, request));
+    return;
+  }
+  if (PRECACHE.includes(url.pathname)) {
     event.respondWith(caches.match(request).then((hit) => hit || fetch(request)));
   }
 });
