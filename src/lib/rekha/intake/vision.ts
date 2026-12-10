@@ -34,6 +34,14 @@ function loadFileset() {
 let cpuOnly = false;
 
 /**
+ * On the page (the no-WebGL-in-worker fallback) give each task an ordinary <canvas>: some engines
+ * expose OffscreenCanvas without WebGL, and MediaPipe would otherwise pick it.
+ */
+function pageCanvas(): { canvas?: HTMLCanvasElement } {
+  return typeof document === "undefined" ? {} : { canvas: document.createElement("canvas") };
+}
+
+/**
  * Skip the GPU delegate entirely. Set by the main thread for WebKit (MediaPipe's WebGL2 path in a
  * WebKit worker can hang instead of failing, so the CPU fallback never ran) and after a watchdog
  * restart.
@@ -70,6 +78,7 @@ export function loadFaceLandmarker(forceCpu = false) {
     const make = (delegate: Delegate) =>
       v.FaceLandmarker.createFromOptions(fs, {
         baseOptions: { modelAssetPath: MODEL_URLS.faceLandmarker, delegate },
+        ...pageCanvas(),
         runningMode: "IMAGE",
         numFaces: 2,
         minFaceDetectionConfidence: 0.5,
@@ -93,6 +102,7 @@ export function loadSegmenter(forceCpu = false) {
     const make = (delegate: Delegate) =>
       v.ImageSegmenter.createFromOptions(fs, {
         baseOptions: { modelAssetPath: MODEL_URLS.segmenter, delegate },
+        ...pageCanvas(),
         runningMode: "IMAGE",
         outputCategoryMask: true,
         outputConfidenceMasks: false,

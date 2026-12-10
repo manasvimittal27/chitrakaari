@@ -27,6 +27,19 @@ export interface IntakeCallbacks {
 }
 
 let worker: Worker | null = null;
+/**
+ * Set when the worker has no WebGL (MediaPipe cannot run there): from then on this page runs the
+ * pipeline itself. `localStorage["rekha:intake"] = "page"` forces this, for testing.
+ */
+let onPage = false;
+
+function forcedOnPage() {
+  try {
+    return typeof localStorage !== "undefined" && localStorage.getItem("rekha:intake") === "page";
+  } catch {
+    return false;
+  }
+}
 let nextJob = 1;
 /** Set after a stalled run: from then on this page only uses the CPU delegate. */
 let forcedCpu = false;
@@ -50,7 +63,7 @@ function restartWorkerOnCpu() {
 
 /** Start fetching and compiling models early (e.g. while the person types a name). */
 export function warmUpIntake() {
-  if (typeof Worker === "undefined") return;
+  if (typeof Worker === "undefined" || onPage || forcedOnPage()) return;
   getWorker().postMessage({ type: "warmup", cpuOnly: cpuOnly() } satisfies ToWorker);
 }
 
@@ -106,9 +119,34 @@ export async function runIntake(
       } satisfies ToWorker);
     });
 
+  // Same pipeline on the page, for engines whose workers have no WebGL.
+  const runOnPage = async (blob: Blob): Promise<FromWorker> => {
+    const pipeline = await import("./pipeline");
+    return new Promise<FromWorker>((resolve) => {
+      const jobId = nextJob++;
+      pipeline
+        .processPhoto(jobId, blob, (msg) => {
+          if (msg.type === "warm") return;
+          if (msg.type === "progress") cb.onStage?.(msg.stage);
+          else resolve(msg);
+        })
+        .catch((err: unknown) =>
+          resolve({ type: "error", jobId, message: err instanceof Error ? err.message : "failed" }),
+        );
+    });
+  };
+
   // A stalled GPU run gets one more try on a fresh CPU-only worker.
   const run = async (blob: Blob): Promise<FromWorker> => {
+    if (onPage || forcedOnPage() || typeof Worker === "undefined") return runOnPage(blob);
     let result = await runOnce(blob);
+    if (result.type === "no_webgl") {
+      console.warn("[rekha] no WebGL in the worker; running intake on the page");
+      onPage = true;
+      worker?.terminate();
+      worker = null;
+      return runOnPage(blob);
+    }
     if (result.type === "stalled" && !forcedCpu) {
       console.warn("[rekha] intake stalled; retrying on CPU");
       restartWorkerOnCpu();
