@@ -91,3 +91,22 @@ New migration: `pnpm supabase migration new <name>`, then `pnpm db:reset && pnpm
 ## Phase log
 
 <!-- Newest first. One entry per phase: date, what shipped, decisions, follow-ups. -->
+
+### Phase 0: Foundation (2026-12-10)
+
+**Shipped:** Next.js 16.5 scaffold with strict TS, Tailwind v4 + shadcn/ui, Mukta + Tiro Devanagari Hindi; Zod env validation that fails the build; migrations for 12 tables with enums, `updated_at` triggers and FK indexes; RLS on every table plus column-level grants on `gifts`; storage buckets `outlines`, `artworks`, `voice-notes` (private) and `og` (public, unlistable), with no photos bucket; seeded art styles; anonymous sign-in in `proxy.ts` with Google/email linking helpers; marketing shell + TODO-LEGAL pages; app/gift placeholders; PWA manifest, icons and offline fallback; daily stale-draft cleanup cron; Sentry/PostHog gated by env; CI with typecheck, lint, unit, pgTAP, build, client secret scan and Playwright.
+
+**Verified locally:** 38 unit tests, 42 pgTAP assertions, 12 e2e tests (Pixel 7), Lighthouse mobile on localhost: performance 100, accessibility 100. Cron verified end to end against local Supabase (deletes row + storage object, second run is a no-op).
+
+**Decisions:**
+
+- `middleware.ts` is `proxy.ts` in Next 16. Cache Components + Partial Prefetching left on (Next 16.5 defaults), so pages that read params stream; invalid ids render a soft 404.
+- Anonymous users run as the `authenticated` role. Column grants stop clients writing gift `status`/`paid_at`/`share_slug`/`open_count`.
+- Added `reports.reporter_id`; `webhook_events` is unique on `(provider, event_id)`; `payments.gift_id`/`user_id` are `on delete set null` so payment records survive deletions.
+- Cleanup deletes artworks that are not `completed`, have no gift and were not updated for 30 days. Storage first, then rows; SQL re-checks every condition at delete time.
+- Proxy skips anonymous sign-in for bots and link unfurlers (WhatsApp, Facebook, Telegram, Google) and for prefetches.
+- Env: `src/lib/env/{schema,server,client}.ts` instead of a single `env.ts` (client and server halves must be separate modules). Razorpay vars optional until Phase 4. Added optional `NEXT_PUBLIC_SENTRY_DSN` and `NEXT_PUBLIC_POSTHOG_HOST`. `SKIP_ENV_VALIDATION=1` is used only by `pnpm typecheck` for `next typegen`.
+- shadcn components were written from the registry source by hand because `ui.shadcn.com` was blocked in the build sandbox; `components.json` is in place so `pnpm dlx shadcn add` works normally.
+- Sentry runs without `withSentryConfig` (no source-map upload yet) and with all PII collection off.
+
+**Follow-ups:** real contact email and legal text; Supabase Cloud project in ap-south-1 with anonymous sign-ins + manual linking enabled; Vercel env vars; Lighthouse on the Vercel preview; bump Next.js to the 16.5.x security release due 2026-12-15; CAPTCHA (Turnstile) on anonymous sign-in before launch.
