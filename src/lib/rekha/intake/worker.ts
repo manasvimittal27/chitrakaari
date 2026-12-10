@@ -59,7 +59,13 @@ async function decode(file: Blob): Promise<ImageBitmap | null> {
   try {
     return await createImageBitmap(file, { imageOrientation: "from-image" });
   } catch {
-    return null;
+    // Older engines reject the "from-image" option; their default already applies EXIF
+    // orientation, and the raw-dimension check below catches the ones that do not.
+    try {
+      return await createImageBitmap(file);
+    } catch {
+      return null;
+    }
   }
 }
 
@@ -120,6 +126,17 @@ async function processPhoto(jobId: number, file: Blob) {
   } catch {
     faceTask = await loadFaceLandmarker(true); // GPU context lost or unsupported: retry on CPU
     faceResult = faceTask.task.detect(canvas);
+  }
+  // A GPU delegate that silently misbehaves (some WebGL stacks) returns no faces rather than
+  // throwing. Confirm a "no face" on the CPU before rejecting the photo; this only costs time on
+  // photos that would otherwise be rejected.
+  if (faceTask.delegate === "GPU" && faceResult.faceLandmarks.length === 0) {
+    const cpu = await loadFaceLandmarker(true);
+    const confirm = cpu.task.detect(canvas);
+    if (confirm.faceLandmarks.length > 0) {
+      faceTask = cpu;
+      faceResult = confirm;
+    }
   }
   const delegate: Delegate = faceTask.delegate;
   const faces: Landmark[][] = faceResult.faceLandmarks.map((f) =>
