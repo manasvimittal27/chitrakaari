@@ -48,3 +48,6 @@ next-env.d.ts
 /playwright/.cache
 supabase/.temp
 supabase/.branches
+
+# on-device models (fetched by scripts/fetch-models.mjs)
+/public/models/
