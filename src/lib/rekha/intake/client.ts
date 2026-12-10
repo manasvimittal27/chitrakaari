@@ -3,6 +3,7 @@
  * converts HEIC with heic2any only when the browser cannot decode it natively, and flags slow runs.
  */
 import { currentDeviceClass, type DeviceClass } from "./device";
+import { INTAKE_STALL_MS, prefersCpu } from "./engine-choice";
 import { MAX_INPUT_BYTES } from "./image";
 import type { Delegate, FromWorker, IntakeAnalysis, IntakeStage, ToWorker } from "./protocol";
 import type { RejectReason } from "./quality";
@@ -27,16 +28,30 @@ export interface IntakeCallbacks {
 
 let worker: Worker | null = null;
 let nextJob = 1;
+/** Set after a stalled run: from then on this page only uses the CPU delegate. */
+let forcedCpu = false;
+
+function cpuOnly() {
+  return (
+    forcedCpu || prefersCpu(typeof navigator === "undefined" ? undefined : navigator.userAgent)
+  );
+}
 
 function getWorker(): Worker {
   worker ??= new Worker(new URL("./worker.ts", import.meta.url), { name: "rekha-intake" });
   return worker;
 }
 
+function restartWorkerOnCpu() {
+  worker?.terminate();
+  worker = null;
+  forcedCpu = true;
+}
+
 /** Start fetching and compiling models early (e.g. while the person types a name). */
 export function warmUpIntake() {
   if (typeof Worker === "undefined") return;
-  getWorker().postMessage({ type: "warmup" } satisfies ToWorker);
+  getWorker().postMessage({ type: "warmup", cpuOnly: cpuOnly() } satisfies ToWorker);
 }
 
 export async function runIntake(
@@ -50,32 +65,61 @@ export async function runIntake(
     return { ok: false, reason: "too_large", ms: 0, delegate: null, deviceClass };
   }
 
-  const w = getWorker();
   const slowTimer = setTimeout(() => cb.onSlow?.({ deviceClass }), SLOW_INTAKE_MS);
 
-  const run = (blob: Blob) =>
-    new Promise<FromWorker>((resolve) => {
+  type RunResult = FromWorker | { type: "stalled" };
+  const runOnce = (blob: Blob) =>
+    new Promise<RunResult>((resolve) => {
+      const w = getWorker();
       const jobId = nextJob++;
-      const onMessage = (e: MessageEvent<FromWorker>) => {
-        const msg = e.data;
-        if (msg.type === "warm" || msg.jobId !== jobId) return;
-        if (msg.type === "progress") {
-          cb.onStage?.(msg.stage);
-          return;
-        }
+      let stall: ReturnType<typeof setTimeout>;
+      const finish = (msg: RunResult) => {
+        clearTimeout(stall);
         w.removeEventListener("message", onMessage);
         w.removeEventListener("error", onError);
         resolve(msg);
       };
-      const onError = () => {
-        w.removeEventListener("message", onMessage);
-        w.removeEventListener("error", onError);
-        resolve({ type: "error", jobId, message: "worker crashed" });
+      const arm = () => {
+        clearTimeout(stall);
+        stall = setTimeout(() => finish({ type: "stalled" }), INTAKE_STALL_MS);
       };
+      const onMessage = (e: MessageEvent<FromWorker>) => {
+        const msg = e.data;
+        if (msg.type === "warm" || msg.jobId !== jobId) return;
+        if (msg.type === "progress") {
+          arm();
+          cb.onStage?.(msg.stage);
+          return;
+        }
+        finish(msg);
+      };
+      const onError = () => finish({ type: "error", jobId, message: "worker crashed" });
       w.addEventListener("message", onMessage);
       w.addEventListener("error", onError);
-      w.postMessage({ type: "process", jobId, file: blob, deviceClass } satisfies ToWorker);
+      arm();
+      w.postMessage({
+        type: "process",
+        jobId,
+        file: blob,
+        deviceClass,
+        cpuOnly: cpuOnly(),
+      } satisfies ToWorker);
     });
+
+  // A stalled GPU run gets one more try on a fresh CPU-only worker.
+  const run = async (blob: Blob): Promise<FromWorker> => {
+    let result = await runOnce(blob);
+    if (result.type === "stalled" && !forcedCpu) {
+      console.warn("[rekha] intake stalled; retrying on CPU");
+      restartWorkerOnCpu();
+      result = await runOnce(blob);
+    }
+    if (result.type === "stalled") {
+      restartWorkerOnCpu();
+      return { type: "error", jobId: -1, message: "stalled" };
+    }
+    return result;
+  };
 
   try {
     let result = await run(file);

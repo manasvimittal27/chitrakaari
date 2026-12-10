@@ -16,7 +16,7 @@ import { classHistogram, encodeMask } from "./mask";
 import type { Delegate, FromWorker, IntakeAnalysis, ToWorker } from "./protocol";
 import { assessQuality, laplacianVariance, type Landmark, meanLuma, rgbaToGray } from "./quality";
 import { checkSafety } from "./safety";
-import { loadFaceLandmarker, loadSegmenter } from "./vision";
+import { loadFaceLandmarker, loadSegmenter, setCpuOnly } from "./vision";
 
 declare const self: DedicatedWorkerGlobalScope;
 
@@ -24,6 +24,7 @@ const post = (msg: FromWorker, transfer: Transferable[] = []) => self.postMessag
 
 self.addEventListener("message", (event: MessageEvent<ToWorker>) => {
   const msg = event.data;
+  setCpuOnly(msg.cpuOnly);
   if (msg.type === "warmup") {
     void warmup();
   } else if (msg.type === "process") {

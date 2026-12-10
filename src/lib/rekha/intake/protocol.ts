@@ -9,7 +9,8 @@ export type IntakeStage =
   "decoding" | "loading_models" | "finding_face" | "segmenting" | "checking";
 
 export type ToWorker =
-  { type: "warmup" } | { type: "process"; jobId: number; file: Blob; deviceClass: DeviceClass };
+  | { type: "warmup"; cpuOnly: boolean }
+  | { type: "process"; jobId: number; file: Blob; deviceClass: DeviceClass; cpuOnly: boolean };
 
 export interface IntakeAnalysis {
   /** Cleaned, upright, metadata-free JPEG, longest side <= 1600 px. Stays on the device. */

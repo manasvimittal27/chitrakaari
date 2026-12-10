@@ -31,8 +31,20 @@ function loadFileset() {
   return fileset;
 }
 
+let cpuOnly = false;
+
+/**
+ * Skip the GPU delegate entirely. Set by the main thread for WebKit (MediaPipe's WebGL2 path in a
+ * WebKit worker can hang instead of failing, so the CPU fallback never ran) and after a watchdog
+ * restart.
+ */
+export function setCpuOnly(value: boolean) {
+  cpuOnly = value;
+}
+
 /** WebGL2 in a worker needs OffscreenCanvas; without it go straight to CPU. */
 export function gpuLikelyAvailable(): boolean {
+  if (cpuOnly) return false;
   if (typeof OffscreenCanvas === "undefined") return false;
   try {
     return !!new OffscreenCanvas(1, 1).getContext("webgl2");
