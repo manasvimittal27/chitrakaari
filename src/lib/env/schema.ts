@@ -28,6 +28,8 @@ export const serverEnvSchema = clientEnvSchema.extend({
   RAZORPAY_KEY_SECRET: optional(z.string().min(1)),
   RAZORPAY_WEBHOOK_SECRET: optional(z.string().min(1)),
   REKHA_FALLBACK_ENABLED: booleanFlag,
+  // Comma-separated emails allowed into /admin (likeness study). Empty = nobody.
+  ADMIN_EMAILS: optional(z.string().max(2000)),
   SENTRY_DSN: optional(z.url()),
   CRON_SECRET: z.string().min(32, "CRON_SECRET must be at least 32 characters"),
 });

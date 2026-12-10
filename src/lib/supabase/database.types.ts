@@ -135,7 +135,13 @@ isOneToOne: false
                     "answered_at"?: string | null,"caricature_factor"?: number,"choices"?: string[],"chosen_index"?: number | null,"correct_index"?: number,"created_at"?: string,"id"?: string,"respondent_hash"?: string,"test_id"?: string,"updated_at"?: string
                   }
                   Relationships: [
-                    
+                    {
+      foreignKeyName: "likeness_answers_test_id_fkey"
+      columns: ["test_id"]
+isOneToOne: false
+      referencedRelation: "likeness_tests"
+      referencedColumns: ["id"]
+    }
                   ]
                 },"likeness_renders": {
                   Row: {
@@ -149,7 +155,13 @@ isOneToOne: false
                     "caricature_factor"?: number,"created_at"?: string,"engine_version"?: string,"id"?: string,"outline_path"?: string,"shape"?: Json,"subject_id"?: string,"updated_at"?: string
                   }
                   Relationships: [
-                    
+                    {
+      foreignKeyName: "likeness_renders_subject_id_fkey"
+      columns: ["subject_id"]
+isOneToOne: false
+      referencedRelation: "likeness_subjects"
+      referencedColumns: ["id"]
+    }
                   ]
                 },"likeness_studies": {
                   Row: {
@@ -177,7 +189,13 @@ isOneToOne: false
                     "age_band"?: string,"consent_collected_by"?: string,"consent_given_at"?: string,"consent_method"?: string,"consent_version"?: string,"created_at"?: string,"gender_band"?: string,"id"?: string,"label"?: string,"outlines_deleted_at"?: string | null,"study_id"?: string,"updated_at"?: string
                   }
                   Relationships: [
-                    
+                    {
+      foreignKeyName: "likeness_subjects_study_id_fkey"
+      columns: ["study_id"]
+isOneToOne: false
+      referencedRelation: "likeness_studies"
+      referencedColumns: ["id"]
+    }
                   ]
                 },"likeness_tests": {
                   Row: {
@@ -191,7 +209,19 @@ isOneToOne: false
                     "created_at"?: string,"expires_at"?: string,"id"?: string,"prompt_label"?: string,"study_id"?: string,"subject_id"?: string,"token"?: string,"updated_at"?: string
                   }
                   Relationships: [
-                    
+                    {
+      foreignKeyName: "likeness_tests_study_id_fkey"
+      columns: ["study_id"]
+isOneToOne: false
+      referencedRelation: "likeness_studies"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "likeness_tests_subject_id_fkey"
+      columns: ["subject_id"]
+isOneToOne: false
+      referencedRelation: "likeness_subjects"
+      referencedColumns: ["id"]
+    }
                   ]
                 },"outline_runs": {
                   Row: {

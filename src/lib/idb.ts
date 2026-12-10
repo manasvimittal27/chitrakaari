@@ -3,6 +3,7 @@ export interface KeyedDb {
   get<T>(store: string, key: IDBValidKey): Promise<T | undefined>;
   put(store: string, value: unknown, key?: IDBValidKey): Promise<void>;
   delete(store: string, key: IDBValidKey): Promise<void>;
+  getAll<T>(store: string): Promise<T[]>;
 }
 
 export function keyedDb(
@@ -51,6 +52,8 @@ export function keyedDb(
     put: async (store, value, key) => {
       await run(store, "readwrite", (s) => s.put(value, key));
     },
+    getAll: async <T>(store: string) =>
+      (await run<T[]>(store, "readonly", (s) => s.getAll() as IDBRequest<T[]>)) ?? [],
     delete: async (store, key) => {
       await run(store, "readwrite", (s) => s.delete(key));
     },

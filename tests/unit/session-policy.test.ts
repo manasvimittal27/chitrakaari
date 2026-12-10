@@ -46,4 +46,10 @@ describe("anonymous session policy", () => {
       }),
     ).toBe(false);
   });
+
+  it("skips public likeness test pages", () => {
+    const req = { method: "GET", userAgent: CHROME_ANDROID, headers: headers() };
+    expect(shouldCreateAnonymousSession({ ...req, pathname: "/likeness/t/abc" })).toBe(false);
+    expect(shouldCreateAnonymousSession({ ...req, pathname: "/create" })).toBe(true);
+  });
 });

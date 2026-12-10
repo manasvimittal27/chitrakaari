@@ -43,6 +43,7 @@ export async function updateSession(request: NextRequest): Promise<NextResponse>
     !data?.claims &&
     shouldCreateAnonymousSession({
       method: request.method,
+      pathname: request.nextUrl.pathname,
       userAgent: request.headers.get("user-agent"),
       headers: request.headers,
     })
