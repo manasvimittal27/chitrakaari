@@ -469,8 +469,9 @@ export function Studio({ artworkId }: { artworkId: string }) {
 
   if (phase === "missing" || phase === "error") {
     return (
-      <div className="mx-auto flex w-full max-w-md flex-col gap-4 px-4 py-8" role="alert">
-        <p>{phase === "missing" ? t.missing : t.failed}</p>
+      <div className="mx-auto flex w-full max-w-md flex-col gap-4 px-4 py-8">
+        <h1 className="font-display text-3xl">{t.title}</h1>
+        <p role="alert">{phase === "missing" ? t.missing : t.failed}</p>
         {phase === "error" ? (
           <Button onClick={() => location.reload()}>{t.retry}</Button>
         ) : (
