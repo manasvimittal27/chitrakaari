@@ -3,7 +3,7 @@ begin;
 create extension if not exists pgtap with schema extensions;
 set search_path = public, extensions;
 
-select plan(22);
+select plan(23);
 
 create function pg_temp.as_user(uid uuid) returns void language plpgsql as $$
 begin
@@ -149,6 +149,11 @@ select throws_ok(
   $$insert into public.likeness_subjects (study_id, label, gender_band, age_band, consent_given_at, consent_version, consent_collected_by, consent_method)
     values ('f1000000-0000-4000-8000-00000000000f', 'Priya Sharma', 'female', '30-44', now(), 'v1', 'admin', 'in_person_signed')$$,
   '23514', null, 'subject labels are codes, not names'
+);
+
+select ok(
+  (select 'application/gzip' = any(allowed_mime_types) from storage.buckets where id = 'artworks'),
+  'artworks bucket accepts gzipped stroke logs'
 );
 
 select * from finish();

@@ -19,6 +19,12 @@ alter table public.outline_runs
   add constraint outline_runs_engine_version_short check (char_length(engine_version) <= 32),
   add constraint outline_runs_style_slug_short check (char_length(style_slug) <= 64);
 
+-- ---------- stroke logs -------------------------------------------------------
+-- The studio saves its gzipped stroke log at artworks/{uid}/{artworkId}/strokes.json.gz.
+update storage.buckets
+set allowed_mime_types = array['image/png', 'image/webp', 'image/jpeg', 'application/json', 'application/gzip']
+where id = 'artworks';
+
 -- ---------- classic style -----------------------------------------------------
 insert into public.art_styles (slug, name, region, description, palette, tools, is_active, sort_order)
 values (
