@@ -1,9 +1,15 @@
 import type { Metadata } from "next";
 
-import { Placeholder } from "@/components/site/placeholder";
+import { messages } from "@/messages/en";
 
-export const metadata: Metadata = { title: "Create" };
+import { CreateFlow } from "./_components/create-flow";
+
+export const metadata: Metadata = { title: messages.create.title };
 
 export default function CreatePage() {
-  return <Placeholder title="Choose a photo" phase="Phase 1 (photo intake)" />;
+  return (
+    <section className="mx-auto flex w-full max-w-md flex-1 flex-col px-4 pt-6 pb-10">
+      <CreateFlow />
+    </section>
+  );
 }

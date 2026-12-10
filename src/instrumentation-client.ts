@@ -26,6 +26,13 @@ if (sentryDsn) {
           environment: process.env.NODE_ENV,
           tracesSampleRate: 0.1,
           dataCollection: { userInfo: false, cookies: false, httpHeaders: false, httpBodies: [] },
+          // Never send photo-derived data: drop console breadcrumbs (they could echo landmarks)
+          // and any breadcrumb pointing at a local blob:/data: photo URL.
+          beforeBreadcrumb: (crumb) => {
+            if (crumb.category === "console") return null;
+            const url = String(crumb.data?.url ?? crumb.data?.to ?? "");
+            return url.startsWith("blob:") || url.startsWith("data:") ? null : crumb;
+          },
         }),
       )
       .catch(() => {});
