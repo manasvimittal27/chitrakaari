@@ -107,8 +107,32 @@ export const en = {
     },
     style: {
       heading: "Pick a style",
-      placeholder: "Art styles arrive in the next update. Your photo is saved on this phone.",
+      intro: "More art styles from across India are coming soon.",
+      classic: {
+        name: "Classic line",
+        description: "One clean, gently tapered line, like a portrait drawn with a good pen.",
+        choose: "Draw it in Classic line",
+      },
     },
+  },
+  outline: {
+    title: "Your outline",
+    drawing: "Drawing the outline on your phone…",
+    ready: "Here is the outline. Adjust it until it feels like them.",
+    likeness: "Likeness boost",
+    likenessHint: "Gently strengthens what makes their face theirs.",
+    detail: "Detail",
+    detailHint: "Adds fine lines on clothes and jewellery.",
+    off: "Off",
+    useThis: "Use this",
+    startAgain: "Start again",
+    saving: "Saving your outline…",
+    missing:
+      "We couldn't find this photo on this phone. Photos stay on the phone they were added on.",
+    failed: "Something went wrong while drawing. Please try again.",
+    retry: "Try again",
+    uploadFailed: "Saved on this phone. We'll finish uploading when you're back online.",
+    alt: "Line drawing of the portrait",
   },
 } as const;
 

@@ -26,7 +26,17 @@ export interface AnalyticsEvents {
   intake_completed: { ms: number; device_class: DeviceClass; delegate: Delegate };
   intake_slow: { device_class: DeviceClass };
   consent_given: Record<string, never>;
+  outline_rendered: { ms: number; device_class: DeviceClass };
+  outline_slider_used: { slider: "caricature" | "detail" };
+  outline_accepted: { caricature: number; detail: number };
+  outline_restarted: Record<string, never>;
+  studio_opened: { restored: boolean };
+  first_stroke: { tool: StudioTool };
+  tool_used: { tool: StudioTool };
+  painting_completed: { paint_seconds: number; stroke_count: number };
 }
+
+export type StudioTool = "fill" | "brush" | "eraser" | "eyedropper";
 
 export function trackEvent<E extends keyof AnalyticsEvents>(event: E, props: AnalyticsEvents[E]) {
   track(event, props as Record<string, string | number>);
