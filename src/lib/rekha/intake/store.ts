@@ -1,0 +1,152 @@
+/**
+ * On-device storage for an in-progress creation, keyed by the client-generated artworkId.
+ * Holds the cleaned photo, landmarks and mask so Phase 2 (Rekha) can draw without re-processing
+ * and a reload loses nothing. Never synced anywhere. Deleted after the gift is sent
+ * (deleteIntake, wired in Phase 4) or after INTAKE_TTL_MS.
+ */
+import type { CropRect } from "./image";
+import type { IntakeAnalysis } from "./protocol";
+
+export const INTAKE_TTL_MS = 7 * 24 * 60 * 60 * 1000;
+const DB_NAME = "chitrakaari-intake";
+const DB_VERSION = 1;
+const INTAKES = "intakes";
+const META = "meta";
+const CURRENT_KEY = "current";
+
+export type Relationship = "partner" | "parent" | "grandparent" | "sibling" | "friend" | "myself";
+
+export type CreateStep = "subject" | "photo" | "frame" | "consent" | "submitted";
+
+export interface IntakeRecord {
+  artworkId: string;
+  createdAt: number;
+  updatedAt: number;
+  step: CreateStep;
+  subject: { name: string; relationship: Relationship } | null;
+  analysis: IntakeAnalysis | null;
+  crop: CropRect | null;
+  consent: { permission: boolean; adult: boolean };
+  /** True once the server draft exists. */
+  submitted: boolean;
+}
+
+function idb(): IDBFactory | null {
+  return typeof indexedDB === "undefined" ? null : indexedDB;
+}
+
+let dbPromise: Promise<IDBDatabase> | null = null;
+
+function open(): Promise<IDBDatabase> {
+  const factory = idb();
+  if (!factory) return Promise.reject(new Error("IndexedDB unavailable"));
+  dbPromise ??= new Promise<IDBDatabase>((resolve, reject) => {
+    const req = factory.open(DB_NAME, DB_VERSION);
+    req.onupgradeneeded = () => {
+      const db = req.result;
+      if (!db.objectStoreNames.contains(INTAKES)) {
+        db.createObjectStore(INTAKES, { keyPath: "artworkId" }).createIndex(
+          "updatedAt",
+          "updatedAt",
+        );
+      }
+      if (!db.objectStoreNames.contains(META)) db.createObjectStore(META);
+    };
+    req.onsuccess = () => resolve(req.result);
+    req.onerror = () => reject(req.error ?? new Error("IndexedDB open failed"));
+    req.onblocked = () => reject(new Error("IndexedDB blocked"));
+  });
+  dbPromise.catch(() => {
+    dbPromise = null;
+  });
+  return dbPromise;
+}
+
+function done<T>(req: IDBRequest<T>): Promise<T> {
+  return new Promise((resolve, reject) => {
+    req.onsuccess = () => resolve(req.result);
+    req.onerror = () => reject(req.error ?? new Error("IndexedDB request failed"));
+  });
+}
+
+async function tx(stores: string[], mode: IDBTransactionMode) {
+  const db = await open();
+  const t = db.transaction(stores, mode);
+  const complete = new Promise<void>((resolve, reject) => {
+    t.oncomplete = () => resolve();
+    t.onerror = () => reject(t.error ?? new Error("IndexedDB transaction failed"));
+    t.onabort = () => reject(t.error ?? new Error("IndexedDB transaction aborted"));
+  });
+  return { t, complete };
+}
+
+export function newIntake(artworkId: string, now = Date.now()): IntakeRecord {
+  return {
+    artworkId,
+    createdAt: now,
+    updatedAt: now,
+    step: "subject",
+    subject: null,
+    analysis: null,
+    crop: null,
+    consent: { permission: false, adult: false },
+    submitted: false,
+  };
+}
+
+export async function saveIntake(record: IntakeRecord): Promise<void> {
+  const { t, complete } = await tx([INTAKES, META], "readwrite");
+  t.objectStore(INTAKES).put({ ...record, updatedAt: Date.now() });
+  t.objectStore(META).put(record.artworkId, CURRENT_KEY);
+  await complete;
+}
+
+export async function loadIntake(artworkId: string): Promise<IntakeRecord | null> {
+  const { t } = await tx([INTAKES], "readonly");
+  const rec = (await done(t.objectStore(INTAKES).get(artworkId))) as IntakeRecord | undefined;
+  if (!rec || Date.now() - rec.createdAt > INTAKE_TTL_MS) return null;
+  return rec;
+}
+
+/** The creation the person was last working on, if it is still fresh. */
+export async function loadCurrentIntake(): Promise<IntakeRecord | null> {
+  const { t } = await tx([META], "readonly");
+  const id = (await done(t.objectStore(META).get(CURRENT_KEY))) as string | undefined;
+  return id ? loadIntake(id) : null;
+}
+
+export async function clearCurrentIntake(): Promise<void> {
+  const { t, complete } = await tx([META], "readwrite");
+  t.objectStore(META).delete(CURRENT_KEY);
+  await complete;
+}
+
+/** Forget everything about one creation (call after the gift is sent). */
+export async function deleteIntake(artworkId: string): Promise<void> {
+  const { t, complete } = await tx([INTAKES, META], "readwrite");
+  t.objectStore(INTAKES).delete(artworkId);
+  const meta = t.objectStore(META);
+  const current = (await done(meta.get(CURRENT_KEY))) as string | undefined;
+  if (current === artworkId) meta.delete(CURRENT_KEY);
+  await complete;
+}
+
+/** Delete intakes not touched for INTAKE_TTL_MS. Returns how many were removed. */
+export async function sweepExpiredIntakes(now = Date.now()): Promise<number> {
+  const { t, complete } = await tx([INTAKES], "readwrite");
+  const range = IDBKeyRange.upperBound(now - INTAKE_TTL_MS);
+  const cursorReq = t.objectStore(INTAKES).index("updatedAt").openCursor(range);
+  let removed = 0;
+  await new Promise<void>((resolve, reject) => {
+    cursorReq.onsuccess = () => {
+      const cursor = cursorReq.result;
+      if (!cursor) return resolve();
+      cursor.delete();
+      removed++;
+      cursor.continue();
+    };
+    cursorReq.onerror = () => reject(cursorReq.error ?? new Error("sweep failed"));
+  });
+  await complete;
+  return removed;
+}
