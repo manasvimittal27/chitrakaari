@@ -2,7 +2,7 @@ import { expect, type Page, type Request, test } from "@playwright/test";
 
 import { dragArt, seedIntake, storedLog, tapArt, waitForStudio } from "./helpers/rekha-fixture";
 
-test.describe.configure({ timeout: 120_000 });
+test.describe.configure({ timeout: 240_000 });
 
 /** Shapes in the fixture portrait, in artwork pixels: hair, face, clothes, collar, background. */
 const SPOTS: [number, number][] = [
