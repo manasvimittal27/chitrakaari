@@ -5,6 +5,7 @@
  * with the right hash are skipped. Model binaries are not committed to git.
  *
  *   npm:<pkg>@<ver>/<path>  copied from node_modules (the version must match the installed one)
+ *   repo:<path>             copied from this repository (models we derive ourselves)
  *   https://...             downloaded
  *
  * Usage: node scripts/fetch-models.mjs [--check]   (--check: verify only, never download)
@@ -33,6 +34,7 @@ async function readIfValid(file, expected) {
 }
 
 async function obtain(entry) {
+  if (entry.source.startsWith("repo:")) return readFile(path.join(root, entry.source.slice(5)));
   if (entry.source.startsWith("npm:")) {
     const spec = entry.source.slice(4);
     const match = /^(@?[^@]+)@([^/]+)\/(.+)$/.exec(spec);

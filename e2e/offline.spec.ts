@@ -31,7 +31,7 @@ test("after one visit, intake works offline from the service worker cache", asyn
   expect(cached).toEqual(
     expect.arrayContaining([
       "/models/v1/face_landmarker.task",
-      "/models/v1/selfie_multiclass_256x256.tflite",
+      "/models/v1/selfie_multiclass_256x256_fp16.tflite",
       "/models/v1/wasm/vision_wasm_internal.wasm",
     ]),
   );
