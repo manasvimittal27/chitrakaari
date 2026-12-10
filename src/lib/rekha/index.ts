@@ -1,7 +1,17 @@
 /**
- * Rekha: our on-device outline engine (Phase 2).
- * Contract: input is an image bitmap that never leaves the device; output is an outline
- * SVG plus a regions map. Only telemetry (outline_runs) is sent to the server.
+ * Rekha: our on-device outline engine.
+ * Contract: input is landmarks + mask from Phase 1 intake (and optionally the grayscale crop for
+ * the detail layer); all of it stays on the device. Output: outline SVG, line layer, region map.
+ * Only telemetry (outline_runs) and the outline files themselves are uploaded.
  */
-export const REKHA_ENGINE = "rekha" as const;
-export const REKHA_VERSION = "0.0.0" as const;
+export { REKHA_ENGINE, REKHA_VERSION } from "./version";
+export { clampOptions, finalise, prepare, render, renderOutline } from "./engine";
+export type {
+  GrayCrop,
+  Prepared,
+  RekhaFinal,
+  RekhaInput,
+  RekhaOptions,
+  RekhaPreview,
+} from "./engine";
+export type { RegionInfo, RegionMap } from "./raster/regions";
