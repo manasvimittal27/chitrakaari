@@ -8,6 +8,10 @@ import { buildRegionLookup, regionAt } from "@/lib/canvas/render/regions";
 import { renderStrokeLog, type RenderContext } from "@/lib/canvas/render/replay";
 import { createSurface } from "@/lib/canvas/render/surface";
 import { paintedShare } from "@/lib/canvas/render/progress";
+import { Painter } from "@/lib/canvas/render/painter";
+import { clampView, IDENTITY, zoomAbout } from "@/lib/canvas/view";
+import { pressureFromEvent } from "@/lib/canvas/pressure";
+import { ActiveTime } from "@/lib/canvas/active-time";
 import { classicKit } from "@/lib/rekha/kits/classic.kit";
 import { hashTyped } from "@/lib/rekha/math/hash";
 
@@ -187,5 +191,78 @@ describe("fill and clipping never leak", () => {
       c.regions,
     );
     expect(all).toBeCloseTo(1, 5);
+  });
+});
+
+describe("Painter undo patches", () => {
+  const replayHash = (log: StrokeLog) => {
+    const c = ctx();
+    renderStrokeLog(log, c);
+    return hashTyped(c.surface.data);
+  };
+
+  it.each([
+    ["with patches", undefined],
+    ["replay fallback (no budget)", 0],
+  ])("undo/redo matches a fresh replay %s", (_, budget) => {
+    const full = sampleLog();
+    const p = new Painter(ctx(), emptyLog("classic", "1.0.0", "deadbeef"), budget);
+    for (const c of full.cmds) p.apply(c);
+    expect(hashTyped(p.ctx.surface.data)).toBe(replayHash(full));
+    p.undo();
+    p.undo();
+    p.undo();
+    expect(hashTyped(p.ctx.surface.data)).toBe(replayHash(p.log));
+    p.redo();
+    expect(hashTyped(p.ctx.surface.data)).toBe(replayHash(p.log));
+    p.apply({ t: "fill", region: 3, color: 0x123456, ts: 9000 });
+    expect(p.log.cmds).toHaveLength(5);
+    expect(hashTyped(p.ctx.surface.data)).toBe(replayHash(p.log));
+    while (p.log.cursor) p.undo();
+    expect(p.ctx.surface.data.every((v) => v === 0)).toBe(true);
+  });
+});
+
+describe("view, pressure and active time", () => {
+  it("zooms about a point and clamps", () => {
+    const v = zoomAbout(IDENTITY, 2, 100, 100);
+    expect(v).toEqual({ scale: 2, x: -100, y: -100 });
+    expect(zoomAbout(v, 100, 0, 0).scale).toBe(8);
+    expect(clampView({ scale: 0.5, x: 30, y: 30 }, 360, 450)).toEqual(IDENTITY);
+    const far = clampView({ scale: 2, x: -5000, y: 5000 }, 360, 450);
+    expect(far.x).toBe(360 * 0.75 - 720);
+    expect(far.y).toBe(450 * 0.25);
+  });
+
+  it("uses pen pressure and simulates the rest within bounds", () => {
+    expect(pressureFromEvent("pen", 0.5, null, 0)).toBe(128);
+    const slow = pressureFromEvent("touch", 0.5, 200, 0);
+    const fast = pressureFromEvent("touch", 0.5, 200, 10);
+    expect(slow).toBeGreaterThan(fast);
+    expect(fast).toBeGreaterThanOrEqual(26);
+  });
+
+  it("counts only active time", () => {
+    const t = new ActiveTime(10);
+    t.touch(0);
+    t.touch(5_000);
+    t.touch(500_000);
+    expect(t.seconds).toBe(10 + 5 + 20);
+    t.pause();
+    t.touch(900_000);
+    expect(t.seconds).toBe(35);
+  });
+});
+
+describe("colour helpers", () => {
+  it("round-trips HSL within one step and keeps recents unique", async () => {
+    const { hslToInt, intToHsl, pushRecent } = await import("@/components/studio/color");
+    for (const c of [0xc0392b, 0x1f6f8b, 0xfbf7ef, 0x000000, 0xffffff]) {
+      const back = hslToInt(intToHsl(c));
+      for (const sh of [16, 8, 0])
+        expect(Math.abs(((back >> sh) & 255) - ((c >> sh) & 255))).toBeLessThanOrEqual(3);
+    }
+    expect(pushRecent([1, 2, 3], 2)).toEqual([2, 1, 3]);
+    expect(pushRecent([1, 2, 3, 4, 5, 6, 7, 8], 9)).toHaveLength(8);
   });
 });

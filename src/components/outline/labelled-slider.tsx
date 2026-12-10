@@ -15,7 +15,7 @@ export function LabelledSlider({
   testId,
 }: {
   label: string;
-  hint: string;
+  hint?: string;
   value: number;
   min: number;
   max: number;
@@ -43,14 +43,16 @@ export function LabelledSlider({
         step={step}
         value={value}
         aria-valuetext={valueText}
-        aria-describedby={`${id}-hint`}
+        aria-describedby={hint ? `${id}-hint` : undefined}
         data-testid={testId}
         onChange={(e) => onChange(Number(e.currentTarget.value))}
         className="h-11 w-full cursor-pointer accent-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
       />
-      <p id={`${id}-hint`} className="text-sm text-muted-foreground">
-        {hint}
-      </p>
+      {hint && (
+        <p id={`${id}-hint`} className="text-sm text-muted-foreground">
+          {hint}
+        </p>
+      )}
     </div>
   );
 }
