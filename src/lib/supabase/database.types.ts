@@ -205,6 +205,20 @@ isOneToOne: false
                   Relationships: [
                     
                   ]
+                },"rate_limit_hits": {
+                  Row: {
+                    "count": number,"key": string,"window_start": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "count"?: number,"key": string,"window_start": string
+                  }
+                  Update: {
+                    "count"?: number,"key"?: string,"window_start"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
                 },"reports": {
                   Row: {
                     "created_at": string,"details": string | null,"gift_id": string,"id": string,"reason": string,"reporter_id": string | null,"status": Database["public"]['Enums']["report_status"],"updated_at": string
@@ -245,17 +259,25 @@ isOneToOne: false
             [_ in never]: never
           }
           Functions: {
-            "delete_stale_draft_artworks":
+            "create_artwork_draft":
+{ Args: { "p_artwork_id": string,"p_consent_version": string,"p_face_box": Json,"p_height": number,"p_quality": Json,"p_relationship": string,"p_subject_name": string,"p_width": number }; Returns: string
+                           },
+"delete_stale_draft_artworks":
 { Args: { "artwork_ids": (string)[],"cutoff": string }; Returns: string[]
                            },
 "find_stale_draft_artworks":
 { Args: { "cutoff": string,"max_rows"?: number }; Returns: {
               "final_path": string,"id": string,"outline_path": string,"preview_path": string,"regions_path": string,"stroke_log_path": string,"user_id": string
             }[]
+                           },
+"rate_limit_consume":
+{ Args: { "p_key": string,"p_limit": number,"p_window_seconds": number }; Returns: {
+              "allowed": boolean,"remaining": number,"reset_at": string
+            }[]
                            }
           }
           Enums: {
-            "artwork_status": "draft"|"outline_pending"|"outline_ready"|"painting"|"completed","consent_kind": "terms"|"privacy"|"photo_permission"|"whatsapp_optin"|"marketing","gift_status": "draft"|"awaiting_payment"|"paid"|"sent"|"opened"|"revoked","payment_status": "created"|"authorized"|"captured"|"failed"|"refunded","persona_category": "couple"|"family"|"fun","report_status": "open"|"actioned"|"dismissed"
+            "artwork_status": "draft"|"outline_pending"|"outline_ready"|"painting"|"completed","consent_kind": "terms"|"privacy"|"photo_permission"|"whatsapp_optin"|"marketing"|"age_18_plus","gift_status": "draft"|"awaiting_payment"|"paid"|"sent"|"opened"|"revoked","payment_status": "created"|"authorized"|"captured"|"failed"|"refunded","persona_category": "couple"|"family"|"fun","report_status": "open"|"actioned"|"dismissed"
           }
           CompositeTypes: {
             [_ in never]: never
@@ -375,7 +397,7 @@ export const Constants = {
           }
         },"public": {
           Enums: {
-            "artwork_status": ["draft", "outline_pending", "outline_ready", "painting", "completed"],"consent_kind": ["terms", "privacy", "photo_permission", "whatsapp_optin", "marketing"],"gift_status": ["draft", "awaiting_payment", "paid", "sent", "opened", "revoked"],"payment_status": ["created", "authorized", "captured", "failed", "refunded"],"persona_category": ["couple", "family", "fun"],"report_status": ["open", "actioned", "dismissed"]
+            "artwork_status": ["draft", "outline_pending", "outline_ready", "painting", "completed"],"consent_kind": ["terms", "privacy", "photo_permission", "whatsapp_optin", "marketing", "age_18_plus"],"gift_status": ["draft", "awaiting_payment", "paid", "sent", "opened", "revoked"],"payment_status": ["created", "authorized", "captured", "failed", "refunded"],"persona_category": ["couple", "family", "fun"],"report_status": ["open", "actioned", "dismissed"]
           }
         }
 } as const
