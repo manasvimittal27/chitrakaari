@@ -1,0 +1,381 @@
+
+export type Json = string | number | boolean | null | { [key: string]: Json | undefined } | Json[]
+
+export type Database = {
+  
+  "graphql_public": {
+          Tables: {
+            [_ in never]: never
+          }
+          Views: {
+            [_ in never]: never
+          }
+          Functions: {
+            "graphql":
+{ Args: { "extensions"?: Json,"operationName"?: string,"query"?: string,"variables"?: Json }; Returns: Json
+                           }
+          }
+          Enums: {
+            [_ in never]: never
+          }
+          CompositeTypes: {
+            [_ in never]: never
+          }
+        },"public": {
+          Tables: {
+            "art_styles": {
+                  Row: {
+                    "created_at": string,"description": string,"id": string,"is_active": boolean,"name": string,"palette": NonNullable<Json>,"region": string,"slug": string,"sort_order": number,"tools": NonNullable<Json>,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"description"?: string,"id"?: string,"is_active"?: boolean,"name": string,"palette"?: NonNullable<Json>,"region": string,"slug": string,"sort_order"?: number,"tools"?: NonNullable<Json>,"updated_at"?: string
+                  }
+                  Update: {
+                    "created_at"?: string,"description"?: string,"id"?: string,"is_active"?: boolean,"name"?: string,"palette"?: NonNullable<Json>,"region"?: string,"slug"?: string,"sort_order"?: number,"tools"?: NonNullable<Json>,"updated_at"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"artworks": {
+                  Row: {
+                    "created_at": string,"final_path": string | null,"id": string,"outline_path": string | null,"paint_seconds": number,"persona_id": string | null,"photo_id": string | null,"preview_path": string | null,"regions_path": string | null,"relationship": string | null,"status": Database["public"]['Enums']["artwork_status"],"stroke_count": number,"stroke_log_path": string | null,"style_id": string | null,"subject_name": string | null,"updated_at": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"final_path"?: string | null,"id"?: string,"outline_path"?: string | null,"paint_seconds"?: number,"persona_id"?: string | null,"photo_id"?: string | null,"preview_path"?: string | null,"regions_path"?: string | null,"relationship"?: string | null,"status"?: Database["public"]['Enums']["artwork_status"],"stroke_count"?: number,"stroke_log_path"?: string | null,"style_id"?: string | null,"subject_name"?: string | null,"updated_at"?: string,"user_id"?: string
+                  }
+                  Update: {
+                    "created_at"?: string,"final_path"?: string | null,"id"?: string,"outline_path"?: string | null,"paint_seconds"?: number,"persona_id"?: string | null,"photo_id"?: string | null,"preview_path"?: string | null,"regions_path"?: string | null,"relationship"?: string | null,"status"?: Database["public"]['Enums']["artwork_status"],"stroke_count"?: number,"stroke_log_path"?: string | null,"style_id"?: string | null,"subject_name"?: string | null,"updated_at"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "artworks_persona_id_fkey"
+      columns: ["persona_id"]
+isOneToOne: false
+      referencedRelation: "personas"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "artworks_photo_id_fkey"
+      columns: ["photo_id"]
+isOneToOne: false
+      referencedRelation: "photos"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "artworks_style_id_fkey"
+      columns: ["style_id"]
+isOneToOne: false
+      referencedRelation: "art_styles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"consents": {
+                  Row: {
+                    "created_at": string,"granted_at": string,"id": string,"kind": Database["public"]['Enums']["consent_kind"],"revoked_at": string | null,"updated_at": string,"user_agent": string | null,"user_id": string,"version": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"granted_at"?: string,"id"?: string,"kind": Database["public"]['Enums']["consent_kind"],"revoked_at"?: string | null,"updated_at"?: string,"user_agent"?: string | null,"user_id"?: string,"version": string
+                  }
+                  Update: {
+                    "created_at"?: string,"granted_at"?: string,"id"?: string,"kind"?: Database["public"]['Enums']["consent_kind"],"revoked_at"?: string | null,"updated_at"?: string,"user_agent"?: string | null,"user_id"?: string,"version"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"events": {
+                  Row: {
+                    "anon_id": string | null,"created_at": string,"id": number,"name": string,"props": NonNullable<Json>,"updated_at": string,"user_id": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "anon_id"?: string | null,"created_at"?: string,"id"?: number,"name": string,"props"?: NonNullable<Json>,"updated_at"?: string,"user_id"?: string | null
+                  }
+                  Update: {
+                    "anon_id"?: string | null,"created_at"?: string,"id"?: number,"name"?: string,"props"?: NonNullable<Json>,"updated_at"?: string,"user_id"?: string | null
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"gifts": {
+                  Row: {
+                    "artwork_id": string,"created_at": string,"first_opened_at": string | null,"id": string,"message": string | null,"open_count": number,"paid_at": string | null,"recipient_name": string,"reply_to_gift_id": string | null,"sender_id": string,"sender_name": string,"share_slug": string | null,"status": Database["public"]['Enums']["gift_status"],"updated_at": string,"voice_note_path": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "artwork_id": string,"created_at"?: string,"first_opened_at"?: string | null,"id"?: string,"message"?: string | null,"open_count"?: number,"paid_at"?: string | null,"recipient_name": string,"reply_to_gift_id"?: string | null,"sender_id"?: string,"sender_name": string,"share_slug"?: string | null,"status"?: Database["public"]['Enums']["gift_status"],"updated_at"?: string,"voice_note_path"?: string | null
+                  }
+                  Update: {
+                    "artwork_id"?: string,"created_at"?: string,"first_opened_at"?: string | null,"id"?: string,"message"?: string | null,"open_count"?: number,"paid_at"?: string | null,"recipient_name"?: string,"reply_to_gift_id"?: string | null,"sender_id"?: string,"sender_name"?: string,"share_slug"?: string | null,"status"?: Database["public"]['Enums']["gift_status"],"updated_at"?: string,"voice_note_path"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "gifts_artwork_id_fkey"
+      columns: ["artwork_id"]
+isOneToOne: true
+      referencedRelation: "artworks"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "gifts_reply_to_gift_id_fkey"
+      columns: ["reply_to_gift_id"]
+isOneToOne: false
+      referencedRelation: "gifts"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"outline_runs": {
+                  Row: {
+                    "accepted": boolean | null,"artwork_id": string,"caricature_factor": number | null,"created_at": string,"device_class": string | null,"duration_ms": number | null,"engine": string,"engine_version": string,"id": string,"persona_slug": string | null,"style_slug": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "accepted"?: boolean | null,"artwork_id": string,"caricature_factor"?: number | null,"created_at"?: string,"device_class"?: string | null,"duration_ms"?: number | null,"engine"?: string,"engine_version": string,"id"?: string,"persona_slug"?: string | null,"style_slug": string,"updated_at"?: string
+                  }
+                  Update: {
+                    "accepted"?: boolean | null,"artwork_id"?: string,"caricature_factor"?: number | null,"created_at"?: string,"device_class"?: string | null,"duration_ms"?: number | null,"engine"?: string,"engine_version"?: string,"id"?: string,"persona_slug"?: string | null,"style_slug"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "outline_runs_artwork_id_fkey"
+      columns: ["artwork_id"]
+isOneToOne: false
+      referencedRelation: "artworks"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"payments": {
+                  Row: {
+                    "amount_paise": number,"created_at": string,"currency": string,"gift_id": string | null,"id": string,"provider": string,"provider_order_id": string,"provider_payment_id": string | null,"raw_event": Json | null,"status": Database["public"]['Enums']["payment_status"],"updated_at": string,"user_id": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "amount_paise": number,"created_at"?: string,"currency"?: string,"gift_id"?: string | null,"id"?: string,"provider"?: string,"provider_order_id": string,"provider_payment_id"?: string | null,"raw_event"?: Json | null,"status"?: Database["public"]['Enums']["payment_status"],"updated_at"?: string,"user_id"?: string | null
+                  }
+                  Update: {
+                    "amount_paise"?: number,"created_at"?: string,"currency"?: string,"gift_id"?: string | null,"id"?: string,"provider"?: string,"provider_order_id"?: string,"provider_payment_id"?: string | null,"raw_event"?: Json | null,"status"?: Database["public"]['Enums']["payment_status"],"updated_at"?: string,"user_id"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "payments_gift_id_fkey"
+      columns: ["gift_id"]
+isOneToOne: false
+      referencedRelation: "gifts"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"personas": {
+                  Row: {
+                    "category": Database["public"]['Enums']["persona_category"],"compatible_style_slugs": (string)[],"created_at": string,"face_slot": NonNullable<Json>,"id": string,"is_active": boolean,"name": string,"slug": string,"template_path": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "category": Database["public"]['Enums']["persona_category"],"compatible_style_slugs"?: (string)[],"created_at"?: string,"face_slot": NonNullable<Json>,"id"?: string,"is_active"?: boolean,"name": string,"slug": string,"template_path": string,"updated_at"?: string
+                  }
+                  Update: {
+                    "category"?: Database["public"]['Enums']["persona_category"],"compatible_style_slugs"?: (string)[],"created_at"?: string,"face_slot"?: NonNullable<Json>,"id"?: string,"is_active"?: boolean,"name"?: string,"slug"?: string,"template_path"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"photos": {
+                  Row: {
+                    "created_at": string,"face_box": Json | null,"height": number,"id": string,"quality": Json | null,"updated_at": string,"user_id": string,"width": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"face_box"?: Json | null,"height": number,"id"?: string,"quality"?: Json | null,"updated_at"?: string,"user_id"?: string,"width": number
+                  }
+                  Update: {
+                    "created_at"?: string,"face_box"?: Json | null,"height"?: number,"id"?: string,"quality"?: Json | null,"updated_at"?: string,"user_id"?: string,"width"?: number
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"profiles": {
+                  Row: {
+                    "created_at": string,"display_name": string | null,"id": string,"is_adult_confirmed": boolean,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"display_name"?: string | null,"id": string,"is_adult_confirmed"?: boolean,"updated_at"?: string
+                  }
+                  Update: {
+                    "created_at"?: string,"display_name"?: string | null,"id"?: string,"is_adult_confirmed"?: boolean,"updated_at"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"reports": {
+                  Row: {
+                    "created_at": string,"details": string | null,"gift_id": string,"id": string,"reason": string,"reporter_id": string | null,"status": Database["public"]['Enums']["report_status"],"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"details"?: string | null,"gift_id": string,"id"?: string,"reason": string,"reporter_id"?: string | null,"status"?: Database["public"]['Enums']["report_status"],"updated_at"?: string
+                  }
+                  Update: {
+                    "created_at"?: string,"details"?: string | null,"gift_id"?: string,"id"?: string,"reason"?: string,"reporter_id"?: string | null,"status"?: Database["public"]['Enums']["report_status"],"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "reports_gift_id_fkey"
+      columns: ["gift_id"]
+isOneToOne: false
+      referencedRelation: "gifts"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"webhook_events": {
+                  Row: {
+                    "created_at": string,"event_id": string,"id": string,"payload": NonNullable<Json>,"provider": string,"received_at": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"event_id": string,"id"?: string,"payload": NonNullable<Json>,"provider": string,"received_at"?: string,"updated_at"?: string
+                  }
+                  Update: {
+                    "created_at"?: string,"event_id"?: string,"id"?: string,"payload"?: NonNullable<Json>,"provider"?: string,"received_at"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
+                }
+          }
+          Views: {
+            [_ in never]: never
+          }
+          Functions: {
+            "delete_stale_draft_artworks":
+{ Args: { "artwork_ids": (string)[],"cutoff": string }; Returns: string[]
+                           },
+"find_stale_draft_artworks":
+{ Args: { "cutoff": string,"max_rows"?: number }; Returns: {
+              "final_path": string,"id": string,"outline_path": string,"preview_path": string,"regions_path": string,"stroke_log_path": string,"user_id": string
+            }[]
+                           }
+          }
+          Enums: {
+            "artwork_status": "draft"|"outline_pending"|"outline_ready"|"painting"|"completed","consent_kind": "terms"|"privacy"|"photo_permission"|"whatsapp_optin"|"marketing","gift_status": "draft"|"awaiting_payment"|"paid"|"sent"|"opened"|"revoked","payment_status": "created"|"authorized"|"captured"|"failed"|"refunded","persona_category": "couple"|"family"|"fun","report_status": "open"|"actioned"|"dismissed"
+          }
+          CompositeTypes: {
+            [_ in never]: never
+          }
+        }
+}
+
+type DatabaseWithoutInternals = Omit<Database, '__InternalSupabase'>
+
+type DefaultSchema = DatabaseWithoutInternals[Extract<keyof Database, "public">]
+
+export type Tables<
+  DefaultSchemaTableNameOrOptions extends
+    | keyof (DefaultSchema["Tables"] & DefaultSchema["Views"])
+    | { schema: keyof DatabaseWithoutInternals },
+  TableName extends DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"] &
+        DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Views"])
+    : never = never
+> = DefaultSchemaTableNameOrOptions extends { schema: keyof DatabaseWithoutInternals }
+  ? (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"] &
+      DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Views"])[TableName] extends {
+      Row: infer R
+    }
+    ? R
+    : never
+  : DefaultSchemaTableNameOrOptions extends keyof (DefaultSchema["Tables"] & DefaultSchema["Views"])
+  ? (DefaultSchema["Tables"] & DefaultSchema["Views"])[DefaultSchemaTableNameOrOptions] extends {
+      Row: infer R
+    }
+    ? R
+    : never
+  : never
+
+export type TablesInsert<
+  DefaultSchemaTableNameOrOptions extends
+    | keyof DefaultSchema["Tables"]
+    | { schema: keyof DatabaseWithoutInternals },
+  TableName extends DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
+    : never = never
+> = DefaultSchemaTableNameOrOptions extends { schema: keyof DatabaseWithoutInternals }
+  ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"][TableName] extends {
+      Insert: infer I
+    }
+    ? I
+    : never
+  : DefaultSchemaTableNameOrOptions extends keyof DefaultSchema["Tables"]
+  ? DefaultSchema["Tables"][DefaultSchemaTableNameOrOptions] extends {
+      Insert: infer I
+    }
+    ? I
+    : never
+  : never
+
+export type TablesUpdate<
+  DefaultSchemaTableNameOrOptions extends
+    | keyof DefaultSchema["Tables"]
+    | { schema: keyof DatabaseWithoutInternals },
+  TableName extends DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
+    : never = never
+> = DefaultSchemaTableNameOrOptions extends { schema: keyof DatabaseWithoutInternals }
+  ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"][TableName] extends {
+      Update: infer U
+    }
+    ? U
+    : never
+  : DefaultSchemaTableNameOrOptions extends keyof DefaultSchema["Tables"]
+  ? DefaultSchema["Tables"][DefaultSchemaTableNameOrOptions] extends {
+      Update: infer U
+    }
+    ? U
+    : never
+  : never
+
+export type Enums<
+  DefaultSchemaEnumNameOrOptions extends
+    | keyof DefaultSchema["Enums"]
+    | { schema: keyof DatabaseWithoutInternals },
+  EnumName extends DefaultSchemaEnumNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions["schema"]]["Enums"]
+    : never = never
+> = DefaultSchemaEnumNameOrOptions extends { schema: keyof DatabaseWithoutInternals }
+  ? DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions["schema"]]["Enums"][EnumName]
+  : DefaultSchemaEnumNameOrOptions extends keyof DefaultSchema["Enums"]
+  ? DefaultSchema["Enums"][DefaultSchemaEnumNameOrOptions]
+  : never
+
+export type CompositeTypes<
+  PublicCompositeTypeNameOrOptions extends
+    | keyof DefaultSchema["CompositeTypes"]
+    | { schema: keyof DatabaseWithoutInternals },
+  CompositeTypeName extends PublicCompositeTypeNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"]
+    : never = never
+> = PublicCompositeTypeNameOrOptions extends { schema: keyof DatabaseWithoutInternals }
+  ? DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"][CompositeTypeName]
+  : PublicCompositeTypeNameOrOptions extends keyof DefaultSchema["CompositeTypes"]
+  ? DefaultSchema["CompositeTypes"][PublicCompositeTypeNameOrOptions]
+  : never
+
+export const Constants = {
+  "graphql_public": {
+          Enums: {
+            
+          }
+        },"public": {
+          Enums: {
+            "artwork_status": ["draft", "outline_pending", "outline_ready", "painting", "completed"],"consent_kind": ["terms", "privacy", "photo_permission", "whatsapp_optin", "marketing"],"gift_status": ["draft", "awaiting_payment", "paid", "sent", "opened", "revoked"],"payment_status": ["created", "authorized", "captured", "failed", "refunded"],"persona_category": ["couple", "family", "fun"],"report_status": ["open", "actioned", "dismissed"]
+          }
+        }
+} as const
