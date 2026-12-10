@@ -119,19 +119,39 @@ export async function runIntake(
       } satisfies ToWorker);
     });
 
-  // Same pipeline on the page, for engines whose workers have no WebGL.
+  // Same pipeline on the page, for engines whose workers have no WebGL. It gets the same delegate
+  // choice as the worker (CPU on WebKit, where the GPU path can stall silently) and a stall timer.
   const runOnPage = async (blob: Blob): Promise<FromWorker> => {
     const pipeline = await import("./pipeline");
+    pipeline.setCpuOnly(cpuOnly());
     return new Promise<FromWorker>((resolve) => {
       const jobId = nextJob++;
+      let done = false;
+      let stall: ReturnType<typeof setTimeout>;
+      const finish = (msg: FromWorker) => {
+        if (done) return;
+        done = true;
+        clearTimeout(stall);
+        resolve(msg);
+      };
+      const arm = () => {
+        clearTimeout(stall);
+        stall = setTimeout(
+          () => finish({ type: "error", jobId, message: "stalled" }),
+          INTAKE_STALL_MS,
+        );
+      };
+      arm();
       pipeline
         .processPhoto(jobId, blob, (msg) => {
-          if (msg.type === "warm") return;
-          if (msg.type === "progress") cb.onStage?.(msg.stage);
-          else resolve(msg);
+          if (done || msg.type === "warm") return;
+          if (msg.type === "progress") {
+            arm();
+            cb.onStage?.(msg.stage);
+          } else finish(msg);
         })
         .catch((err: unknown) =>
-          resolve({ type: "error", jobId, message: err instanceof Error ? err.message : "failed" }),
+          finish({ type: "error", jobId, message: err instanceof Error ? err.message : "failed" }),
         );
     });
   };
