@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2048 2560">
+  <title>Cricket Captain (placeholder: replace with the artisan drawing)</title>
+  <g id="regions" fill="#ddd" opacity="0.5">
+    <path data-region="prop" d="M1584,1350 L1664,1350 L1724,2350 L1564,2350 Z"/>
+    <path data-region="prop" d="M364,2250 A60,60 0 1 0 484,2250 A60,60 0 1 0 364,2250 Z"/>
+    <path data-region="skin" d="M927.4,1159 L1120.6,1159 L1120.6,1481 L927.4,1481 Z"/>
+    <path data-region="attire" d="M927.4,1435 C754.9,1435 575.5,1458 575.5,1642 L611.4,2440 L1436.6,2440 L1472.5,1642 C1472.5,1458 1293.1,1435 1120.6,1435 C1082,1550 966,1550 927.4,1435 Z"/>
+    <path data-region="headwear" d="M736.5,676 C736.5,388.5 1311.5,388.5 1311.5,676 Z"/>
+    <path data-region="headwear" d="M730.8,676 C880.3,726.6 1282.8,726.6 1469.6,687.5 C1369,648.4 1139,653 730.8,676 Z"/>
+    <path data-region="hairmask" d="M736.5,676 C736.5,388.5 1311.5,388.5 1311.5,676 Z"/>
+  </g>
+  <g id="lines" fill="none" stroke="#000" stroke-width="8" stroke-linecap="round">
+    <path d="M1584,1350 L1664,1350 L1724,2350 L1564,2350 Z"/>
+    <path d="M364,2250 A60,60 0 1 0 484,2250 A60,60 0 1 0 364,2250 Z"/>
+    <path d="M927.4,1234.9 L927.4,1435"/>
+    <path d="M1120.6,1234.9 L1120.6,1435"/>
+    <path d="M927.4,1435 C754.9,1435 575.5,1458 575.5,1642 L611.4,2440 L1436.6,2440 L1472.5,1642 C1472.5,1458 1293.1,1435 1120.6,1435 C1082,1550 966,1550 927.4,1435 Z"/>
+    <path d="M1024,1522.4 L1024,2440"/>
+    <path d="M736.5,676 C736.5,388.5 1311.5,388.5 1311.5,676 Z"/>
+    <path d="M730.8,676 C880.3,726.6 1282.8,726.6 1469.6,687.5 C1369,648.4 1139,653 730.8,676 Z"/>
+    <path d="M1024,459.8 L1024,664.5"/>
+  </g>
+  <g id="anchors" fill="#e00">
+    <circle id="a-eyeL" cx="1139" cy="860" r="10"/>
+    <circle id="a-eyeR" cx="909" cy="860" r="10"/>
+    <circle id="a-chin" cx="1024" cy="1262.5" r="10"/>
+    <circle id="a-hairline" cx="1024" cy="607" r="10"/>
+  </g>
+</svg>

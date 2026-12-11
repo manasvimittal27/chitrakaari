@@ -10,7 +10,7 @@ import { flattenSubpath } from "../kits/svg/path";
 import { chaikin } from "./math/chaikin";
 import { orient } from "./math/polygon";
 import { mulberry32 } from "./math/rng";
-import { apply, invert } from "./math/similarity";
+import { apply, compose, invert, type Similarity } from "./math/similarity";
 import { rdp } from "./math/simplify";
 import type { Pt } from "./math/vec";
 import {
@@ -38,6 +38,19 @@ import { getRenderer, type RenderedLine } from "./style/renderer";
 import "./style/classic";
 import { buildRegionMap, type RegionMap } from "./raster/regions";
 import { writeSvg } from "./svg/write-svg";
+import {
+  cutHair,
+  fitPersona,
+  mapSilhouettes,
+  mapSlot,
+  occludeLines,
+  occluderRings,
+  type PersonaFit,
+  type PersonaInput,
+  personSlot,
+  templateFrame,
+  templatePaths,
+} from "./persona/compose";
 import { REKHA_VERSION } from "./version";
 
 export interface RekhaOptions {
@@ -61,7 +74,8 @@ export interface RekhaInput {
   mask: MaskLike;
   crop: CropRect;
   kit: StyleKit;
-  persona: null;
+  /** null = "Portrait only". */
+  persona: PersonaInput | null;
   options: RekhaOptions;
   /** Seeds the wobble; derive from artworkId + kit slug. */
   seed: number;
@@ -84,6 +98,8 @@ export interface RekhaPreview {
   engineVersion: string;
   options: RekhaOptions;
   timings: Record<string, number>;
+  /** How the face was fitted into the persona template (null for portrait only). */
+  personaFit: PersonaFit | null;
 }
 
 export interface RekhaFinal extends RekhaPreview {
@@ -121,15 +137,44 @@ export function render(prep: Prepared, opts: Partial<RekhaOptions>): RekhaPrevie
   t.caricature = now() - t0;
 
   t0 = now();
-  const paths = buildFeatures({
+  const persona = prep.input.persona;
+  let canonToOut: Similarity = prep.frame.canonToOut;
+  let silhouettes = prep.silhouettes;
+  let personaFit: PersonaFit | null = null;
+  let template: FeaturePath[] = [];
+  let occluders: Pt[][] = [];
+  if (persona) {
+    const win = kit.border?.regions.find((r) => r.region === "window");
+    const tf = templateFrame(win ? flattenSubpath(win.sub, 1) : null, OUT_W, OUT_H);
+    personaFit = fitPersona(
+      personSlot(car.points, canonToOut, silhouettes.hair),
+      mapSlot(tf, persona.template.slot),
+    );
+    canonToOut = compose(personaFit.T, canonToOut);
+    silhouettes = mapSilhouettes(personaFit.T, silhouettes);
+    if (persona.hair === "none") silhouettes = { ...silhouettes, hair: null };
+    else if (persona.hair === "under-headwear" && silhouettes.hair) {
+      const masks = persona.template.hairMask.map((m) =>
+        flattenSubpath(m, 1).map((p) => apply(tf, p)),
+      );
+      silhouettes = { ...silhouettes, hair: cutHair(silhouettes.hair, masks, OUT_W, OUT_H) };
+    }
+    template = templatePaths(persona.template, tf);
+    occluders = occluderRings(persona.template, tf);
+  }
+  let paths = buildFeatures({
     canon: car.points,
-    canonToOut: prep.frame.canonToOut,
-    silhouettes: prep.silhouettes,
+    canonToOut,
+    silhouettes,
     kit,
     detail: options.detail,
     frameBottom: kit.border ? windowBottom(kit.border) : OUT_H,
+    headOnly: !!persona,
   });
-  if (options.detail > 0 && prep.input.gray && prep.detailAllowed) {
+  if (persona) {
+    paths = [...template, ...occludeLines(paths, occluders)];
+  } else if (options.detail > 0 && prep.input.gray && prep.detailAllowed) {
+    // the detail layer traces the photo's clothes, so it is portrait-only
     paths.push(...detailPaths(prep.input.gray, prep.detailAllowed, options.detail));
   }
   if (kit.border) paths.push(...borderPaths(kit.border));
@@ -155,7 +200,7 @@ export function render(prep: Prepared, opts: Partial<RekhaOptions>): RekhaPrevie
     clips: paths.filter((p) => p.closed),
   });
   t.svg = now() - t0;
-  return { svg, paths, lines, engineVersion: REKHA_VERSION, options, timings: t };
+  return { svg, paths, lines, engineVersion: REKHA_VERSION, options, timings: t, personaFit };
 }
 
 export function finalise(preview: RekhaPreview): RekhaFinal {

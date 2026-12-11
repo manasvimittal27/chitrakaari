@@ -1,0 +1,23 @@
+{
+  "v": 1,
+  "slug": "morning-newspaper",
+  "name": "Morning Newspaper",
+  "description": "The first read of the day, before anyone else gets the paper.",
+  "category": "family",
+  "relationships": ["parent", "grandparent"],
+  "templates": {
+    "default": "assets/default.svg",
+    "warli": "assets/warli.svg"
+  },
+  "excludeKits": [],
+  "hair": "full",
+  "tags": ["newspaper", "morning"],
+  "contentAttested": true,
+  "credits": {
+    "artistName": "Placeholder (artisan to be commissioned)",
+    "artistLocation": "India",
+    "royaltyPercent": 0,
+    "consentRecorded": false
+  },
+  "hidden": false
+}

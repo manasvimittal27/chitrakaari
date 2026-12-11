@@ -1,0 +1,23 @@
+{
+  "v": 1,
+  "slug": "desi-superhero",
+  "name": "Desi Superhero",
+  "description": "Cape on, chest out: everyday hero of the household.",
+  "category": "fun",
+  "relationships": ["partner", "parent", "grandparent", "sibling", "friend", "myself"],
+  "templates": {
+    "default": "assets/default.svg",
+    "warli": "assets/warli.svg"
+  },
+  "excludeKits": [],
+  "hair": "full",
+  "tags": ["hero", "cape"],
+  "contentAttested": true,
+  "credits": {
+    "artistName": "Placeholder (artisan to be commissioned)",
+    "artistLocation": "India",
+    "royaltyPercent": 0,
+    "consentRecorded": false
+  },
+  "hidden": false
+}

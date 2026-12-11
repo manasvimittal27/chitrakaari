@@ -1,0 +1,23 @@
+{
+  "v": 1,
+  "slug": "raja-rani",
+  "name": "Raja and Rani",
+  "description": "The two of you crowned, side by side, like a royal court painting.",
+  "category": "couple",
+  "relationships": ["partner"],
+  "templates": {
+    "default": "assets/default.svg",
+    "warli": "assets/warli.svg"
+  },
+  "excludeKits": [],
+  "hair": "under-headwear",
+  "tags": ["royal", "crown"],
+  "contentAttested": true,
+  "credits": {
+    "artistName": "Placeholder (artisan to be commissioned)",
+    "artistLocation": "India",
+    "royaltyPercent": 0,
+    "consentRecorded": false
+  },
+  "hidden": false
+}

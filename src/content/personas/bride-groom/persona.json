@@ -1,0 +1,23 @@
+{
+  "v": 1,
+  "slug": "bride-groom",
+  "name": "Bride and Groom",
+  "description": "Wedding day garlands for the two of you, drawn in the folk style.",
+  "category": "couple",
+  "relationships": ["partner"],
+  "templates": {
+    "default": "assets/default.svg",
+    "warli": "assets/warli.svg"
+  },
+  "excludeKits": [],
+  "hair": "full",
+  "tags": ["wedding", "garland"],
+  "contentAttested": true,
+  "credits": {
+    "artistName": "Placeholder (artisan to be commissioned)",
+    "artistLocation": "India",
+    "royaltyPercent": 0,
+    "consentRecorded": false
+  },
+  "hidden": false
+}

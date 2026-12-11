@@ -125,3 +125,61 @@ texture). Everything else is data.
 3. `credits.consentRecorded` is true and the artist agreement is on file.
 4. Likeness gate re-run with the admin preview (≥ 70% for kits with facial features; Warli-like
    kits: 4 of 5 testers find it charming).
+
+## 8. Personas
+
+A persona puts the person's face into a scene (Raja and Rani, Monsoon Walk). Each lives in
+`src/content/personas/<slug>/` with a `persona.json` and one template SVG per kit variant.
+
+**Content rule:** no deities, religious figures, religious places or real people. The author sets
+`contentAttested: true`; the build also refuses a name, description or tag with a religious word.
+
+### Template SVG
+
+- `viewBox="0 0 2048 2560"`, ≤ 300 KB, ≤ 20,000 path commands, the SVG rules in section 1.
+- `<g id="lines">`: centrelines only. Rekha re-strokes them with the kit's line (the `template`
+  line spec, which defaults to the `face` spec), so template and face read as one drawing. Do not
+  draw line weight, shading or colour.
+- `<g id="regions">`: closed shapes with `data-region` one of `scene`, `ground`, `prop`, `attire`,
+  `skin` (necks, hands, a drawn partner's face), `hair` (a drawn partner's hair), `headwear`,
+  `jewel`, plus `hairmask` (not fillable: where the person's hair is hidden).
+- `<g id="anchors">`: the face slot, four circles, all in the **subject's** sense:
+
+| Anchor       | Where                                                          |
+| ------------ | -------------------------------------------------------------- |
+| `a-eyeL`     | Centre of the subject's left eye (the right side of the image) |
+| `a-eyeR`     | Centre of the subject's right eye (image left)                 |
+| `a-chin`     | Bottom of the chin, ≈ 1.75 × eye distance below the eyes       |
+| `a-hairline` | Where the forehead meets the hair, ≈ 1.1 × eye distance above  |
+
+Eye distance 80–700 px. Leave the head empty: Rekha draws the person's face, ears and (unless
+hidden) hair into it. Start the neck just above the chin anchor so it tucks under the jaw.
+
+- Headwear regions hide the person's lines under them. With `hair: "under-headwear"`, add a
+  `hairmask` shape covering the hair the headwear hides; the hair is re-traced without it.
+- Couples: only one face is fitted. Draw the partner completely (head, features, hair) in the
+  template, in the same line language.
+
+Fitting: a similarity transform (eyes weight 2, chin 1.5, hairline 0.5), rotation limited to
+±12° and scale to 0.8–1.25 × the eye-distance ratio. The neck is not bent, so draw necks upright.
+In a kit with a border the whole template is scaled into the border's window.
+
+### persona.json
+
+| Field             | Rule                                                                                           |
+| ----------------- | ---------------------------------------------------------------------------------------------- |
+| `v`, `slug`       | `1`; slug matches the folder                                                                   |
+| `name`            | 2–40 chars                                                                                     |
+| `description`     | 10–140 chars, shown on the card                                                                |
+| `category`        | `couple`, `family` or `fun`                                                                    |
+| `relationships`   | Phase 1 relationships it is offered for: partner, parent, grandparent, sibling, friend, myself |
+| `templates`       | `default` (required) plus optional per-kit variants keyed by kit slug, e.g. `warli`            |
+| `excludeKits`     | Kit slugs it must not be offered with                                                          |
+| `hair`            | `full`, `under-headwear` (needs a `hairmask`) or `none`                                        |
+| `tags`            | up to 12 lowercase tags                                                                        |
+| `contentAttested` | must be `true`                                                                                 |
+| `credits`         | `artistName`, `artistLocation`, `royaltyPercent`, `consentRecorded`                            |
+| `hidden`          | hidden personas compile and test but are not offered                                           |
+
+The Warli variant draws the body in the Warli grammar (triangle torso, stick limbs); the person's
+head becomes the Warli circle automatically.

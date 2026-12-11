@@ -1,0 +1,23 @@
+{
+  "v": 1,
+  "slug": "chai-terrace",
+  "name": "Chai on the Terrace",
+  "description": "Two cups of chai on the terrace railing at dusk.",
+  "category": "couple",
+  "relationships": ["partner", "friend", "sibling"],
+  "templates": {
+    "default": "assets/default.svg",
+    "warli": "assets/warli.svg"
+  },
+  "excludeKits": [],
+  "hair": "full",
+  "tags": ["chai", "terrace"],
+  "contentAttested": true,
+  "credits": {
+    "artistName": "Placeholder (artisan to be commissioned)",
+    "artistLocation": "India",
+    "royaltyPercent": 0,
+    "consentRecorded": false
+  },
+  "hidden": false
+}

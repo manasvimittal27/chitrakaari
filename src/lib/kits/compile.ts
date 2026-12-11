@@ -292,6 +292,9 @@ function toStyleKit(
     }
     features[f as KitFeature] = part;
   }
+  // Persona template lines are drawn exactly like the face line unless the kit says otherwise,
+  // so template and face read as one drawing.
+  if (!features.template && features.face) features.template = { ...features.face };
   return {
     v: 2,
     slug: k.slug,
