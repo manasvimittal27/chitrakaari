@@ -25,7 +25,7 @@ describe("webhook signature (raw body)", () => {
   });
 
   it("rejects a tampered body (amount changed)", () => {
-    const tampered = raw.replace('"amount":1900', '"amount":100');
+    const tampered = raw.replace(/"amount": ?1900/, '"amount": 100');
     expect(tampered).not.toBe(raw);
     expect(verifyWebhookSignature(tampered, sign(raw), SECRET)).toBe(false);
   });

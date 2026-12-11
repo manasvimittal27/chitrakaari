@@ -8,8 +8,8 @@
 const BOT_UA =
   /bot|crawl|spider|slurp|facebookexternalhit|facebookcatalog|whatsapp|telegram|twitterbot|linkedinbot|slackbot|discordbot|embedly|pinterest|skypeuripreview|vercel-screenshot|headlesschrome\/.*\bpreview\b/i;
 
-/** Public pages that never need an account (respondents in the likeness study). */
-const NO_SESSION_PATHS = /^\/likeness\//;
+/** Public pages that never need an account (likeness respondents, gift recipients). */
+const NO_SESSION_PATHS = /^\/(likeness|g)\//;
 
 export type RequestInfo = {
   method: string;
