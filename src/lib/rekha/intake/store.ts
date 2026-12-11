@@ -80,6 +80,19 @@ async function tx(stores: string[], mode: IDBTransactionMode) {
   return { t, complete };
 }
 
+/**
+ * Writes run one at a time, in call order. saveIntake awaits the photo bytes before its
+ * transaction, so without this a slow save of the previous photo could land after "Start over"
+ * cleared it and make a reload resume the old photo.
+ */
+let writes: Promise<unknown> = Promise.resolve();
+
+function serial<T>(write: () => Promise<T>): Promise<T> {
+  const next = writes.then(write, write);
+  writes = next.catch(() => undefined);
+  return next;
+}
+
 export function newIntake(artworkId: string, now = Date.now()): IntakeRecord {
   return {
     artworkId,
@@ -128,13 +141,16 @@ export function fromStored(stored: StoredRecord): IntakeRecord {
   };
 }
 
-export async function saveIntake(record: IntakeRecord): Promise<void> {
-  // Read the photo bytes before opening the transaction: an await inside it would let it commit.
-  const stored = await toStored({ ...record, updatedAt: Date.now() });
-  const { t, complete } = await tx([INTAKES, META], "readwrite");
-  t.objectStore(INTAKES).put(stored);
-  t.objectStore(META).put(record.artworkId, CURRENT_KEY);
-  await complete;
+export function saveIntake(record: IntakeRecord): Promise<void> {
+  // Read the photo bytes now, before the transaction: an await inside it would let it commit.
+  const stored = toStored({ ...record, updatedAt: Date.now() });
+  return serial(async () => {
+    const value = await stored;
+    const { t, complete } = await tx([INTAKES, META], "readwrite");
+    t.objectStore(INTAKES).put(value);
+    t.objectStore(META).put(record.artworkId, CURRENT_KEY);
+    await complete;
+  });
 }
 
 export async function loadIntake(artworkId: string): Promise<IntakeRecord | null> {
@@ -151,20 +167,24 @@ export async function loadCurrentIntake(): Promise<IntakeRecord | null> {
   return id ? loadIntake(id) : null;
 }
 
-export async function clearCurrentIntake(): Promise<void> {
-  const { t, complete } = await tx([META], "readwrite");
-  t.objectStore(META).delete(CURRENT_KEY);
-  await complete;
+export function clearCurrentIntake(): Promise<void> {
+  return serial(async () => {
+    const { t, complete } = await tx([META], "readwrite");
+    t.objectStore(META).delete(CURRENT_KEY);
+    await complete;
+  });
 }
 
 /** Forget everything about one creation (call after the gift is sent). */
-export async function deleteIntake(artworkId: string): Promise<void> {
-  const { t, complete } = await tx([INTAKES, META], "readwrite");
-  t.objectStore(INTAKES).delete(artworkId);
-  const meta = t.objectStore(META);
-  const current = (await done(meta.get(CURRENT_KEY))) as string | undefined;
-  if (current === artworkId) meta.delete(CURRENT_KEY);
-  await complete;
+export function deleteIntake(artworkId: string): Promise<void> {
+  return serial(async () => {
+    const { t, complete } = await tx([INTAKES, META], "readwrite");
+    t.objectStore(INTAKES).delete(artworkId);
+    const meta = t.objectStore(META);
+    const current = (await done(meta.get(CURRENT_KEY))) as string | undefined;
+    if (current === artworkId) meta.delete(CURRENT_KEY);
+    await complete;
+  });
 }
 
 /** Delete intakes not touched for INTAKE_TTL_MS. Returns how many were removed. */

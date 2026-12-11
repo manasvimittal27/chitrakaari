@@ -45,6 +45,17 @@ test("reload mid-flow restores the step, name and photo from IndexedDB", async (
   await expect(page.getByLabel(/permission to use their photo/)).not.toBeChecked();
 });
 
+test("start over, then reload, begins a fresh creation", async ({ page }) => {
+  await fillSubject(page, "Ravi", "Sibling");
+  await pickPhoto(page, PORTRAIT);
+  await expectFrameStep(page);
+  await page.getByRole("button", { name: "Start over" }).click();
+  // Start over clears IndexedDB before it shows the first step; reload only once that is done.
+  await expect(page.getByLabel("Their first name")).toBeVisible();
+  await page.reload();
+  await expect(page.getByLabel("Their first name")).toHaveValue("");
+});
+
 for (const [variant, title] of [
   ["two_faces", "We see more than one face"],
   ["no_face", "We couldn't find a face"],
