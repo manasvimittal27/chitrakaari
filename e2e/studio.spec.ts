@@ -1,4 +1,4 @@
-import { expect, type Page, type Request, test } from "@playwright/test";
+import { expect, type Locator, type Page, type Request, test } from "@playwright/test";
 
 import { dragArt, seedIntake, storedLog, tapArt, waitForStudio } from "./helpers/rekha-fixture";
 
@@ -19,6 +19,24 @@ async function pickColour(page: Page, name: string) {
   await page.getByRole("button", { name, exact: true }).click();
   await page.keyboard.press("Escape");
   await expect(page.getByTestId("supplies-sheet")).toHaveCount(0);
+}
+
+/** Text once it has stopped changing (the progress label trails the paint worker). */
+async function stableText(locator: Locator) {
+  let last = await locator.textContent();
+  await expect
+    .poll(
+      async () => {
+        await locator.page().waitForTimeout(400);
+        const now = await locator.textContent();
+        const same = now === last;
+        last = now;
+        return same;
+      },
+      { timeout: 15_000 },
+    )
+    .toBe(true);
+  return last;
 }
 
 async function waitForCursor(page: Page, id: string, cursor: number) {
@@ -83,8 +101,7 @@ test("closing the tab mid-painting loses nothing", async ({ page, context }) => 
   await tapArt(page, ...SPOTS[2]!);
   // IndexedDB is written per command: once it has both, close at once (no Storage flush yet).
   await waitForCursor(page, id, 2);
-  await page.waitForTimeout(400); // let the worker finish so the progress label is final
-  const painted = await page.getByTestId("progress").textContent();
+  const painted = await stableText(page.getByTestId("progress"));
   await page.close({ runBeforeUnload: true });
 
   const again = await context.newPage();
