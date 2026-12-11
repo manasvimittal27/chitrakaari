@@ -46,7 +46,7 @@ export function start(early: MessageEvent<ToOutlineWorker>[]) {
 }
 
 async function prepareEntry(req: PrepareRequest, withGray: boolean): Promise<Entry> {
-  const kit = getKit(req.kitSlug);
+  const kit = req.kit ?? getKit(req.kitSlug);
   if (!kit) throw new Error(`unknown kit ${req.kitSlug}`);
   const gray =
     withGray && req.photo ? await grayCrop(req.photo, req.crop, GRAY_W, GRAY_H) : undefined;
@@ -77,6 +77,7 @@ async function handle(msg: ToOutlineWorker) {
       const req: PrepareRequest = {
         artworkId: msg.artworkId,
         kitSlug: msg.kitSlug,
+        kit: msg.kit,
         landmarks: msg.landmarks,
         image: msg.image,
         mask: msg.mask,
@@ -124,6 +125,7 @@ async function handle(msg: ToOutlineWorker) {
             v: 1,
             engineVersion: out.engineVersion,
             kit: kit.slug,
+            kitVersion: kit.version,
             persona: entry.req.persona?.slug ?? null,
             width,
             height,

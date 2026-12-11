@@ -3,7 +3,8 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 
 import { type StyleCardData, StylePicker } from "@/components/style/style-picker";
-import { listedKits } from "@/lib/rekha/kits";
+import { publishedContent } from "@/lib/kits/server";
+import type { StyleKit } from "@/lib/rekha/style/kit";
 import { artworkParamsSchema } from "@/lib/validation/common";
 import { messages } from "@/messages/en";
 
@@ -11,7 +12,7 @@ const t = messages.create.style;
 
 export const metadata: Metadata = { title: t.heading };
 
-/** Style picker: one card per listed kit (src/content/kits); a new kit needs no code here. */
+/** Style picker: one card per published, active kit; a new kit needs no code here. */
 export default function StylePage({ params }: PageProps<"/create/[artworkId]/style">) {
   return (
     <section className="mx-auto flex w-full max-w-md flex-1 flex-col gap-4 px-4 py-8">
@@ -24,7 +25,7 @@ export default function StylePage({ params }: PageProps<"/create/[artworkId]/sty
   );
 }
 
-const STYLES: StyleCardData[] = listedKits().map((k) => ({
+const card = (k: StyleKit): StyleCardData => ({
   slug: k.slug,
   name: k.name,
   label: k.label,
@@ -35,10 +36,16 @@ const STYLES: StyleCardData[] = listedKits().map((k) => ({
   credit: k.credits.consentRecorded
     ? { artist: k.credits.artistName, place: k.credits.artistLocation }
     : null,
-}));
+});
 
 async function StyleCards({ params }: { params: Promise<{ artworkId: string }> }) {
   const parsed = artworkParamsSchema.safeParse(await params);
   if (!parsed.success) notFound();
-  return <StylePicker artworkId={parsed.data.artworkId} styles={STYLES} />;
+  const { kits } = await publishedContent();
+  return (
+    <StylePicker
+      artworkId={parsed.data.artworkId}
+      styles={kits.filter((k) => !k.hidden).map(card)}
+    />
+  );
 }

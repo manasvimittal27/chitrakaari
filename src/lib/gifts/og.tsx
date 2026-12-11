@@ -5,8 +5,6 @@ import sharp from "sharp";
 
 import type { AdminClient } from "@/lib/supabase/admin";
 
-import { styleCreditForSlug } from "@/lib/rekha/kits";
-
 import { isLive, loadGiftRecord } from "./public";
 
 export const OG_WIDTH = 1200;
@@ -181,7 +179,10 @@ export async function ensureGiftOgImage(
   const out = await renderGiftOgBytes({
     senderName: record.senderName,
     preview,
-    styleLabel: styleCreditForSlug(record.artwork.style?.slug).label,
+    // loaded here so the renderer stays importable without server env (unit tests)
+    styleLabel: (
+      await (await import("@/lib/kits/server")).publishedStyleCredit(record.artwork.style?.slug)
+    ).label,
   });
   const { error } = await admin.storage.from("og").upload(path, out.bytes, {
     contentType: out.contentType,

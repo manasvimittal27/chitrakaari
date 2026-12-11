@@ -34,7 +34,7 @@ import { fitStage } from "@/lib/canvas/view";
 import { StudioWorkerClient } from "@/lib/canvas/worker/client";
 import type { RegionSource, StudioState } from "@/lib/canvas/worker/protocol";
 import { currentDeviceClass } from "@/lib/rekha/intake/device";
-import { getKit } from "@/lib/rekha/kits";
+import { getKit, resolveKit } from "@/lib/rekha/kits";
 import { defaultKit } from "@/lib/rekha/kits";
 import type { StyleKit } from "@/lib/rekha/style/kit";
 import { loadOutline, saveOutline } from "@/lib/rekha/store";
@@ -185,9 +185,11 @@ export function Studio({ artworkId }: { artworkId: string }) {
       const local = await loadOutline(artworkId).catch(() => undefined);
       let regions: RegionSource;
       let kitSlug: string;
+      let kitVersion: string | undefined;
       if (local) {
         regions = { kind: "rle", bytes: local.regionsRle };
         kitSlug = local.regionsJson.kit;
+        kitVersion = local.regionsJson.kitVersion;
         linePng.current = local.linePng;
       } else {
         const remote = await loadRemoteOutline(supabase, artworkId).catch(() => null);
@@ -197,9 +199,10 @@ export function Studio({ artworkId }: { artworkId: string }) {
         }
         regions = { kind: "png", blob: remote.regionsPng };
         kitSlug = remote.regionsJson.kit;
+        kitVersion = remote.regionsJson.kitVersion;
         linePng.current = remote.linePng;
       }
-      const k = getKit(kitSlug) ?? classicKit;
+      const k = (await resolveKit(kitSlug, kitVersion)) ?? getKit(kitSlug) ?? classicKit;
       const storedLog = await loadLocalLog(artworkId).catch(() => undefined);
       let json = storedLog?.json ?? null;
       if (!json) json = await loadRemoteLog(supabase, artworkId).catch(() => null);
@@ -228,6 +231,7 @@ export function Studio({ artworkId }: { artworkId: string }) {
       const inited = await w.init({
         regions,
         kitSlug: k.slug,
+        kit: k,
         cmds: log?.cmds ?? [],
         cursor: log?.cursor ?? 0,
         defs: log?.defs ?? { motifs: {}, patterns: {} },

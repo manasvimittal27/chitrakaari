@@ -115,7 +115,9 @@ export interface PersonaSummary {
   hair: PersonaFile["hair"];
   hidden: boolean;
   credits: PersonaFile["credits"];
-  /** variant ("default" or kit slug) -> compiled template file name (content-hashed). */
+  /** Where the compiled templates are served ("/personas/<slug>" for repo personas). */
+  base: string;
+  /** variant ("default" or kit slug) -> compiled template file name under `base`. */
   templates: Record<string, string>;
   /** variant -> preview SVG URL (the original drawing, for the picker). */
   previews: Record<string, string>;
@@ -240,7 +242,9 @@ export function compilePersona(
     const preview = new TextEncoder().encode(previewSvg(res.template));
     const svgFile = `${src.hash(preview).slice(0, 8)}-${variant}.svg`;
     previews[variant] = `${src.publicBase}/${svgFile}`;
-    assets.push({ rel, file: svgFile, bytes: preview });
+    assets.push({ rel: "", file: svgFile, bytes: preview });
+    // the authored template, verbatim (admin edits start from it)
+    assets.push({ rel, file: `${src.hash(bytes).slice(0, 8)}-src-${variant}.svg`, bytes });
   }
   if (errors.length) return { ok: false, errors };
   return {
@@ -257,6 +261,7 @@ export function compilePersona(
       hair: p.hair,
       hidden: p.hidden,
       credits: p.credits,
+      base: src.publicBase,
       templates: files,
       previews,
     },

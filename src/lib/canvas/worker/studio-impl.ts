@@ -75,7 +75,7 @@ function present(rect: Rect | null) {
 
 async function init(req: InitRequest, reqId: number) {
   const t0 = performance.now();
-  const kit = getKit(req.kitSlug);
+  const kit = req.kit ?? getKit(req.kitSlug);
   if (!kit) throw new Error("unknown kit");
   const { width, height, ids } = await decodeRegions(req.regions);
   lookup = buildRegionLookup(ids, width, height);

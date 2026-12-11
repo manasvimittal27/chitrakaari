@@ -7,7 +7,7 @@ import { Suspense } from "react";
 import { SendFlow } from "@/components/send/send-flow";
 import { Button } from "@/components/ui/button";
 import { clientEnv } from "@/lib/env/client";
-import { styleCreditForSlug } from "@/lib/rekha/kits";
+import { publishedStyleCredit } from "@/lib/kits/server";
 import { getPaymentsConfig } from "@/lib/payments/config";
 import { GIFT_PRICE_PAISE } from "@/lib/payments/price";
 import { createClient } from "@/lib/supabase/server";
@@ -78,7 +78,7 @@ async function SendFor({ params }: { params: Promise<{ artworkId: string }> }) {
       artworkId={artworkId}
       previewUrl={signed?.signedUrl ?? null}
       subjectName={artwork.subject_name ?? ""}
-      style={styleCreditForSlug(artwork.art_styles?.slug)}
+      style={await publishedStyleCredit(artwork.art_styles?.slug)}
       gift={
         gift
           ? {

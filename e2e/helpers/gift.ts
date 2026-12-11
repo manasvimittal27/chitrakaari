@@ -6,7 +6,7 @@ import { expect, type BrowserContext, type Page } from "@playwright/test";
 import { dragArt, seedIntake, tapArt, waitForStudio } from "./rekha-fixture";
 
 /** Env for the local stack: CI exports it; locally it is read from .env.local. */
-function env(name: string): string {
+export function env(name: string): string {
   if (process.env[name]) return process.env[name]!;
   try {
     const file = readFileSync(path.join(__dirname, "../../.env.local"), "utf8");

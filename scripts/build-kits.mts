@@ -53,6 +53,12 @@ const readJson = (file: string, what: string): unknown => {
   }
 };
 
+const sourcesJson = (json: unknown, assets: { rel: string; file: string }[]) =>
+  JSON.stringify({
+    json,
+    files: Object.fromEntries(assets.filter((a) => a.rel).map((a) => [a.rel, a.file])),
+  });
+
 const slugs = readdirSync(contentDir, { withFileTypes: true })
   .filter((d) => d.isDirectory())
   .map((d) => d.name)
@@ -95,6 +101,8 @@ for (const slug of slugs) {
   kits.push(res.kit);
   mkdirSync(join(publicDir, slug), { recursive: true });
   for (const a of res.assets) writeFileSync(join(publicDir, slug, a.file), a.bytes);
+  // source file -> served file, so an admin edit can start from the repo version's assets
+  writeFileSync(join(publicDir, slug, "sources.json"), sourcesJson(json, res.assets));
 }
 
 if (failures.length) {
@@ -144,6 +152,7 @@ for (const slug of dirs(personaDir)) {
     writeFileSync(join(personaOut, slug, name), bytes);
   }
   for (const a of res.assets) writeFileSync(join(personaPublic, slug, a.file), a.bytes);
+  writeFileSync(join(personaPublic, slug, "sources.json"), sourcesJson(json, res.assets));
 }
 if (failures.length) {
   console.error(`\n✗ ${failures.length} persona problem(s):\n`);

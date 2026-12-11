@@ -73,6 +73,8 @@ jobs:
             echo "ADMIN_EMAILS=admin@test.local"
           } >> "$GITHUB_ENV"
       - run: pnpm build
+      - name: Publish repo kits and personas to the local database
+        run: pnpm kits:sync
       - name: Scan client bundle for secrets
         run: pnpm check:secrets
 

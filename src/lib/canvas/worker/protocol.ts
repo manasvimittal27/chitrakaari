@@ -1,3 +1,4 @@
+import type { StyleKit } from "../../rekha/style/kit";
 import type { Rect } from "../render/surface";
 import type { Command, LogDefs } from "../log/types";
 
@@ -9,6 +10,8 @@ export type RegionSource =
 export interface InitRequest {
   regions: RegionSource;
   kitSlug: string;
+  /** The compiled kit (may be a published admin version not in the bundle). */
+  kit?: StyleKit;
   /** Commands already in the log (the worker replays cmds[0..cursor)). */
   cmds: Command[];
   cursor: number;

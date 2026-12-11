@@ -43,8 +43,12 @@ export function getPersona(slug: string): PersonaSummary | null {
  * Personas to offer for a relationship (Phase 1 intake) and kit, in registry order. With no
  * relationship every listed persona is offered.
  */
-export function personasFor(relationship: string | null, kitSlug: string): PersonaSummary[] {
-  return PERSONAS.filter(
+export function personasFor(
+  relationship: string | null,
+  kitSlug: string,
+  from: readonly PersonaSummary[] = PERSONAS,
+): PersonaSummary[] {
+  return from.filter(
     (p) =>
       !p.hidden &&
       !p.excludeKits.includes(kitSlug) &&
@@ -54,7 +58,7 @@ export function personasFor(relationship: string | null, kitSlug: string): Perso
 
 /** Where the compiled template for this persona and kit is served. */
 export function templateUrl(p: PersonaSummary, kitSlug: string): string {
-  return `/personas/${p.slug}/${p.templates[templateFor(p, kitSlug)]}`;
+  return `${p.base}/${p.templates[templateFor(p, kitSlug)]}`;
 }
 
 export function previewUrl(p: PersonaSummary, kitSlug: string): string {
@@ -82,4 +86,26 @@ export function loadTemplate(p: PersonaSummary, kitSlug: string): Promise<Person
 export function styleCreditForSlug(slug: string | null | undefined): StyleCredit {
   const kit = (slug && getKit(slug)) || defaultKit();
   return styleCredit(kit);
+}
+
+const fetched = new Map<string, Promise<StyleKit | null>>();
+
+/**
+ * The kit an artwork was drawn with: the bundled copy when it is that version (always works
+ * offline), else the published version from the server, else the bundled copy of the same slug.
+ */
+export function resolveKit(slug: string, version?: string | null): Promise<StyleKit | null> {
+  const b = getKit(slug);
+  if (b && (!version || b.version === version)) return Promise.resolve(b);
+  if (!version || !/^[0-9a-f]{8}$/.test(version) || !/^[a-z0-9-]{2,40}$/.test(slug))
+    return Promise.resolve(b);
+  const key = `${slug}@${version}`;
+  let hit = fetched.get(key);
+  if (!hit) {
+    hit = fetch(`/api/kit-files/kit-json/${slug}/${version}/kit.json`)
+      .then((r) => (r.ok ? (r.json() as Promise<StyleKit>) : b))
+      .catch(() => b);
+    fetched.set(key, hit);
+  }
+  return hit;
 }

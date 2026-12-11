@@ -25,3 +25,6 @@ export async function wipeLocalStudy(studyId: string): Promise<number> {
   for (const s of all) await db.delete("subjects", s.subjectId);
   return all.length;
 }
+
+/** Every consented likeness subject on this device (admin previews of kits and personas). */
+export const allLocalSubjects = () => db.getAll<LocalSubject>("subjects");

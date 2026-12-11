@@ -9,7 +9,8 @@ import { currentDeviceClass } from "@/lib/rekha/intake/device";
 import { decodeMask } from "@/lib/rekha/intake/mask";
 import { clearCurrentIntake, type IntakeRecord, loadIntake } from "@/lib/rekha/intake/store";
 import { styleCredit } from "@/lib/kits/label";
-import { defaultKit, getKit, getPersona, loadTemplate, personasFor } from "@/lib/rekha/kits";
+import type { PersonaSummary } from "@/lib/kits/persona";
+import { defaultKit, getKit, loadTemplate, PERSONAS, personasFor } from "@/lib/rekha/kits";
 import type { PersonaInput } from "@/lib/rekha/persona/compose";
 import { saveOutline } from "@/lib/rekha/store";
 import type { StyleKit } from "@/lib/rekha/style/kit";
@@ -28,8 +29,12 @@ function kitFromParam(slug: string | null): StyleKit {
   return k && (!k.hidden || k === defaultKit()) ? k : defaultKit();
 }
 
-async function personaInput(slug: string | null, kit: StyleKit): Promise<PersonaInput | null> {
-  const p = slug ? getPersona(slug) : null;
+async function personaInput(
+  slug: string | null,
+  kit: StyleKit,
+  list: readonly PersonaSummary[],
+): Promise<PersonaInput | null> {
+  const p = slug ? list.find((x) => x.slug === slug) : null;
   if (!p || p.hidden || p.excludeKits.includes(kit.slug)) return null;
   return { slug: p.slug, hair: p.hair, template: await loadTemplate(p, kit.slug) };
 }
@@ -41,12 +46,22 @@ type Phase = "loading" | "missing" | "ready" | "saving" | "error";
  * Outline review: draws the Rekha outline on the device and re-renders live as the sliders move.
  * Nothing is sent anywhere until "Use this".
  */
-export function OutlineReview({ artworkId }: { artworkId: string }) {
+export function OutlineReview({
+  artworkId,
+  kit: publishedKit = null,
+  personas: personaList = PERSONAS,
+}: {
+  artworkId: string;
+  /** The published kit for ?style= (server-resolved); null falls back to the bundled copy. */
+  kit?: StyleKit | null;
+  /** Published personas (server-resolved). */
+  personas?: readonly PersonaSummary[];
+}) {
   const router = useRouter();
   const search = useSearchParams();
   const debug = search.get("debug") === "1";
   // The style is fixed for this page: "Try another style" goes back to the picker.
-  const [kit] = useState(() => kitFromParam(search.get("style")));
+  const [kit] = useState(() => publishedKit ?? kitFromParam(search.get("style")));
   const [personaSlug, setPersonaSlug] = useState<string | null>(() => search.get("persona"));
   const [relationship, setRelationship] = useState<string | null>(null);
   const [switching, setSwitching] = useState(false);
@@ -79,6 +94,7 @@ export function OutlineReview({ artworkId }: { artworkId: string }) {
       baseReq.current = {
         artworkId,
         kitSlug: kit.slug,
+        kit,
         landmarks: a.landmarks,
         image: { width: a.width, height: a.height },
         mask: decodeMask(a.mask),
@@ -86,7 +102,7 @@ export function OutlineReview({ artworkId }: { artworkId: string }) {
         photo: a.image,
       };
       // An unknown or unavailable persona (offline, removed) falls back to portrait only.
-      const persona = await personaInput(personaSlug, kit).catch(() => null);
+      const persona = await personaInput(personaSlug, kit, personaList).catch(() => null);
       if (cancelled) return;
       if (!persona && personaSlug) setPersonaSlug(null);
       const prepareMs = await w.prepare({ ...baseReq.current, persona });
@@ -106,7 +122,10 @@ export function OutlineReview({ artworkId }: { artworkId: string }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [artworkId, kit]);
 
-  const personas = useMemo(() => personasFor(relationship, kit.slug), [relationship, kit.slug]);
+  const personas = useMemo(
+    () => personasFor(relationship, kit.slug, personaList),
+    [relationship, kit.slug, personaList],
+  );
 
   async function choosePersona(slug: string | null) {
     const w = worker.current;
@@ -121,7 +140,7 @@ export function OutlineReview({ artworkId }: { artworkId: string }) {
     router.replace(`?${params.toString()}`, { scroll: false });
     trackEvent("persona_selected", { style: kit.slug, persona: slug ?? "portrait" });
     try {
-      const persona = await personaInput(slug, kit);
+      const persona = await personaInput(slug, kit, personaList);
       await w.prepare({ ...baseReq.current, persona });
       const res = await w.render(artworkId, options);
       if (res) {
