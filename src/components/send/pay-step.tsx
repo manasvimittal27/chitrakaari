@@ -1,12 +1,12 @@
 "use client";
 
-import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 
 import { startPayment } from "@/app/(app)/send/actions";
 import { Button } from "@/components/ui/button";
 import { trackEvent } from "@/lib/analytics/events";
 import { openCheckout } from "@/lib/payments/checkout-client";
+import { SITE } from "@/lib/site";
 import { messages } from "@/messages/en";
 
 import { Notice } from "./field";
@@ -206,9 +206,12 @@ export function PayStep({
       {retryable || phase === "still_confirming" || phase === "blocked" ? (
         <p className="text-sm text-muted-foreground">
           {t.support}{" "}
-          <Link className="underline" href={`/contact?gift=${giftId}`}>
+          <a
+            className="underline"
+            href={`mailto:${SITE.contactEmail}?subject=${encodeURIComponent(`Gift ${giftId}`)}`}
+          >
             {t.supportLink}
-          </Link>
+          </a>
           {" · "}
           <span>{t.giftId(giftId)}</span>
         </p>

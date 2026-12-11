@@ -359,6 +359,23 @@ export const en = {
     failed: "Something went wrong. Please try again.",
   },
   admin: {
+    payments: {
+      title: "Payments and refunds",
+      policy: "Policy: full refund if the gift link fails to open.",
+      lookupLabel: "Gift id",
+      lookup: "Look up",
+      notFound: "No gift with that id.",
+      gift: "Gift",
+      payment: "Payment",
+      status: "Status",
+      none: "No payment yet.",
+      reasonLabel: "Reason (kept with the refund)",
+      refund: "Full refund (₹19)",
+      refundConfirm:
+        "Refund this payment in full? The gift link will stop working once Razorpay confirms.",
+      requested: "Refund requested. The gift is withdrawn when Razorpay confirms it.",
+      failed: "Refund failed. Check the Razorpay dashboard.",
+    },
     likeness: {
       title: "Likeness study",
       intro:
