@@ -1,0 +1,25 @@
+{
+  "entity": "event",
+  "account_id": "acc_TestAccount01",
+  "event": "payment.failed",
+  "contains": ["payment"],
+  "payload": {
+    "payment": {
+      "entity": {
+        "id": "pay_TestPay000002",
+        "entity": "payment",
+        "amount": 1900,
+        "currency": "INR",
+        "status": "failed",
+        "order_id": "order_TestOrder00001",
+        "method": "upi",
+        "vpa": "failure@razorpay",
+        "error_code": "BAD_REQUEST_ERROR",
+        "error_description": "Payment failed",
+        "error_reason": "payment_failed",
+        "created_at": 1765418400
+      }
+    }
+  },
+  "created_at": 1765418401
+}

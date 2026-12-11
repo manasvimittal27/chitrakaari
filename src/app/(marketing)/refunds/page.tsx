@@ -17,14 +17,23 @@ export default function RefundsPage() {
       </section>
       <section>
         <h2>Refunds</h2>
-        <TodoLegal>
-          Eligibility (e.g. payment captured but gift link not delivered), how to request, timeline
-          (e.g. 5–7 working days to the original payment method).
-        </TodoLegal>
+        <p>
+          If your gift link does not open for the person you sent it to, we refund the full ₹
+          {SITE.pricePerPortraitInr} to your original payment method. Write to us with your gift id
+          (shown on the payment page and in My gifts) and we will check the link and start the
+          refund. Razorpay usually returns the money within 5–7 working days.
+        </p>
+        <p>
+          If you were charged twice for the same gift, the extra payment is refunded automatically.
+        </p>
+        <TodoLegal>Final legal wording and any other eligibility cases.</TodoLegal>
       </section>
       <section>
-        <h2>Cancellations</h2>
-        <TodoLegal>Whether a sent gift can be revoked, and whether that affects refunds.</TodoLegal>
+        <h2>Withdrawing a gift</h2>
+        <p>
+          You can withdraw a gift you sent from My gifts. The link then shows “This gift was
+          withdrawn”. Withdrawing a gift that opened normally does not refund the payment.
+        </p>
       </section>
       <section>
         <h2>Contact</h2>
@@ -33,7 +42,7 @@ export default function RefundsPage() {
           <a className="underline" href={`mailto:${SITE.contactEmail}`}>
             {SITE.contactEmail}
           </a>{" "}
-          with your gift link and payment reference.
+          with your gift id or gift link.
         </p>
       </section>
     </LegalPage>

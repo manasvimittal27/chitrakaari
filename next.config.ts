@@ -1,6 +1,7 @@
 import type { NextConfig } from "next";
 
 import { parseEnv, serverEnvSchema } from "./src/lib/env/schema";
+import { giftPageCsp, sendPageCsp } from "./src/lib/security/csp";
 
 // Fail the build (and `next dev`) immediately if the environment is incomplete.
 // SKIP_ENV_VALIDATION=1 exists only for `next typegen` (used by `pnpm typecheck`), which loads
@@ -8,6 +9,15 @@ import { parseEnv, serverEnvSchema } from "./src/lib/env/schema";
 if (process.env.SKIP_ENV_VALIDATION !== "1") {
   parseEnv(serverEnvSchema, process.env, "build");
 }
+
+const supabaseOrigin = (() => {
+  try {
+    return new URL(process.env.NEXT_PUBLIC_SUPABASE_URL ?? "").origin;
+  } catch {
+    return "https://supabase.invalid";
+  }
+})();
+const isDev = process.env.NODE_ENV === "development";
 
 const nextConfig: NextConfig = {
   cacheComponents: true,
@@ -43,6 +53,19 @@ const nextConfig: NextConfig = {
         headers: [
           { key: "Cache-Control", value: "public, max-age=31536000, immutable" },
           { key: "Cross-Origin-Resource-Policy", value: "same-origin" },
+        ],
+      },
+      {
+        // Razorpay Checkout lives here: scripts only from us + checkout.razorpay.com.
+        source: "/send/:path*",
+        headers: [{ key: "Content-Security-Policy", value: sendPageCsp(supabaseOrigin, isDev) }],
+      },
+      {
+        // Public gift pages: never indexed, no third-party scripts or frames.
+        source: "/g/:path*",
+        headers: [
+          { key: "Content-Security-Policy", value: giftPageCsp(supabaseOrigin, isDev) },
+          { key: "X-Robots-Tag", value: "noindex, nofollow" },
         ],
       },
       {

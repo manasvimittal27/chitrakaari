@@ -39,11 +39,12 @@ insert into public.artworks (id, user_id, photo_id, style_id, subject_name) valu
   ('b1000000-0000-0000-0000-00000000000b', '22222222-2222-2222-2222-222222222222',
    'b0000000-0000-0000-0000-00000000000b', (select id from art_styles where slug = 'madhubani'), 'Papa');
 
-insert into public.gifts (id, artwork_id, sender_id, sender_name, recipient_name, share_slug, status) values
+-- A's gift is still a draft (content editable); B's is paid and sent (content locked).
+insert into public.gifts (id, artwork_id, sender_id, sender_name, recipient_name, share_slug, status, paid_at) values
   ('a2000000-0000-0000-0000-00000000000a', 'a1000000-0000-0000-0000-00000000000a',
-   '11111111-1111-1111-1111-111111111111', 'A', 'Maa', 'slug-aaaaaaaaaaaa', 'sent'),
+   '11111111-1111-1111-1111-111111111111', 'A', 'Maa', 'slug-aaaaaaaaaaaa', 'draft', null),
   ('b2000000-0000-0000-0000-00000000000b', 'b1000000-0000-0000-0000-00000000000b',
-   '22222222-2222-2222-2222-222222222222', 'B', 'Papa', 'slug-bbbbbbbbbbbb', 'sent');
+   '22222222-2222-2222-2222-222222222222', 'B', 'Papa', 'slug-bbbbbbbbbbbb', 'sent', now());
 
 insert into public.payments (gift_id, user_id, provider_order_id, amount_paise, status) values
   ('a2000000-0000-0000-0000-00000000000a', '11111111-1111-1111-1111-111111111111', 'order_A', 1900, 'captured'),

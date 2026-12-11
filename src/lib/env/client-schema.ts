@@ -17,6 +17,11 @@ export const clientEnvSchema = z.object({
   NEXT_PUBLIC_POSTHOG_KEY: optional(z.string().min(1)),
   NEXT_PUBLIC_POSTHOG_HOST: optional(z.url()),
   NEXT_PUBLIC_SENTRY_DSN: optional(z.url()),
+  // Voice notes on gifts (MediaRecorder). Off by default.
+  NEXT_PUBLIC_VOICE_NOTES_ENABLED: z
+    .enum(["true", "false", "1", "0"])
+    .default("false")
+    .transform((v) => v === "true" || v === "1"),
 });
 
 export type ClientEnv = z.infer<typeof clientEnvSchema>;

@@ -22,6 +22,13 @@ export const RATE_LIMITS = {
   artworkDrafts: { limit: 30, windowSeconds: 24 * 60 * 60 },
   // Likeness test: opening + answering, per hashed IP.
   likenessRespondent: { limit: 120, windowSeconds: 60 * 60 },
+  // Phase 4: image-safety checks per user, gift page loads and asset refreshes per hashed IP,
+  // counted opens per viewer per gift, reports per hashed IP.
+  safetyChecks: { limit: 20, windowSeconds: 60 * 60 },
+  giftPage: { limit: 60, windowSeconds: 60 },
+  giftAssets: { limit: 20, windowSeconds: 60 },
+  giftOpenCount: { limit: 1, windowSeconds: 30 * 60 },
+  giftReports: { limit: 5, windowSeconds: 60 * 60 },
 } as const satisfies Record<string, RateLimitRule>;
 
 export class RateLimitUnavailableError extends Error {
