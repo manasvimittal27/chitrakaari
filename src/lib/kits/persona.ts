@@ -233,12 +233,14 @@ export function compilePersona(
       );
     }
     templates[variant] = res.template;
-    const h = src.hash(bytes).slice(0, 8);
     const json = new TextEncoder().encode(JSON.stringify(res.template));
     files[variant] = `${src.hash(json).slice(0, 8)}-${variant}.json`;
-    const svgFile = `${h}-${variant}.svg`;
+    // The picker thumbnail: the template's lines only (no anchors, no region tints), with an
+    // empty oval where the person's face goes.
+    const preview = new TextEncoder().encode(previewSvg(res.template));
+    const svgFile = `${src.hash(preview).slice(0, 8)}-${variant}.svg`;
     previews[variant] = `${src.publicBase}/${svgFile}`;
-    assets.push({ rel, file: svgFile, bytes });
+    assets.push({ rel, file: svgFile, bytes: preview });
   }
   if (errors.length) return { ok: false, errors };
   return {
@@ -264,4 +266,27 @@ export function compilePersona(
 /** The template variant for a kit: its own, else "default". */
 export function templateFor(summary: Pick<PersonaSummary, "templates">, kitSlug: string): string {
   return Object.hasOwn(summary.templates, kitSlug) ? kitSlug : "default";
+}
+
+const n1 = (v: number) => Math.round(v * 10) / 10;
+
+function subpathD(s: Subpath): string {
+  const d = s.d;
+  let out = `M${n1(d[0]!)} ${n1(d[1]!)}`;
+  for (let i = 2; i + 5 < d.length; i += 6) {
+    out += `C${n1(d[i]!)} ${n1(d[i + 1]!)} ${n1(d[i + 2]!)} ${n1(d[i + 3]!)} ${n1(d[i + 4]!)} ${n1(d[i + 5]!)}`;
+  }
+  return s.closed ? `${out}Z` : out;
+}
+
+/** A small, clean SVG of a template for the scene picker. */
+export function previewSvg(t: PersonaTemplate): string {
+  const { eyeL, eyeR, chin, hairline } = t.slot;
+  const cx = (eyeL[0] + eyeR[0] + chin[0] + hairline[0]) / 4;
+  const iod = Math.hypot(eyeL[0] - eyeR[0], eyeL[1] - eyeR[1]);
+  const cy = (hairline[1] + chin[1]) / 2;
+  const ry = (chin[1] - hairline[1]) / 2 + iod * 0.15;
+  const head = `<ellipse cx="${n1(cx)}" cy="${n1(cy)}" rx="${n1(iod * 1.05)}" ry="${n1(ry)}"/>`;
+  const paths = t.lines.map((s) => `<path d="${subpathD(s)}"/>`).join("");
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2048 2560"><g fill="none" stroke="#2b1b14" stroke-width="14" stroke-linecap="round" stroke-linejoin="round">${head}${paths}</g></svg>`;
 }

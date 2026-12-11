@@ -4,6 +4,7 @@
  * never need the network; persona templates are fetched on demand from /personas (immutable,
  * cached by the service worker). Adding a kit or persona needs no change here.
  */
+import { styleCredit, type StyleCredit } from "../../kits/label";
 import { type PersonaSummary, type PersonaTemplate, templateFor } from "../../kits/persona";
 import type { StyleKit } from "../style/kit";
 import registry from "./generated/registry.json";
@@ -75,4 +76,10 @@ export function loadTemplate(p: PersonaSummary, kitSlug: string): Promise<Person
     cache.set(url, hit);
   }
   return hit;
+}
+
+/** The label and credit for a style slug (from the bundled registry), for gift, share and OG. */
+export function styleCreditForSlug(slug: string | null | undefined): StyleCredit {
+  const kit = (slug && getKit(slug)) || defaultKit();
+  return styleCredit(kit);
 }

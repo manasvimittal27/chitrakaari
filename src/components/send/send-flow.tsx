@@ -6,6 +6,7 @@ import { useState } from "react";
 
 import { Button } from "@/components/ui/button";
 import { clearReply } from "@/lib/gifts/reply-store";
+import type { StyleCredit } from "@/lib/kits/label";
 import { messages } from "@/messages/en";
 
 import { AccountStep } from "./account-step";
@@ -19,6 +20,8 @@ export interface SendFlowProps {
   artworkId: string;
   previewUrl: string | null;
   subjectName: string;
+  /** "Madhubani-inspired" and the artist credit, for the share text. */
+  style: StyleCredit;
   gift: {
     id: string;
     status: string;
@@ -119,6 +122,7 @@ export function SendFlow(props: SendFlowProps) {
           giftUrl={`${props.siteUrl.replace(/\/$/, "")}/g/${shareSlug}`}
           recipientName={values.recipientName}
           senderName={values.senderName}
+          style={props.style}
         />
       ) : null}
 

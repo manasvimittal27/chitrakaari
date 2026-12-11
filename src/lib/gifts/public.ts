@@ -1,6 +1,7 @@
 import "server-only";
 
 import { ARTWORK_FILES } from "@/lib/canvas/files";
+import { styleCreditForSlug } from "@/lib/rekha/kits";
 import { OUTLINE_FILES } from "@/lib/rekha/upload";
 import type { AdminClient } from "@/lib/supabase/admin";
 import {
@@ -167,7 +168,7 @@ export function toPublicGift(record: GiftRecord, assets: PublicGiftAssets): Publ
     senderName: record.senderName,
     recipientName: record.recipientName,
     message: record.message,
-    style: record.artwork.style ?? { slug: "classic", name: "Classic line" },
+    style: styleCreditForSlug(record.artwork.style?.slug),
     paintSeconds: record.artwork.paintSeconds,
     paintMinutes: Math.max(1, Math.round(record.artwork.paintSeconds / 60)),
     strokeCount: record.artwork.strokeCount,

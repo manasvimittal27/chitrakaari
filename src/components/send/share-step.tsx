@@ -7,6 +7,7 @@ import { markGiftShared } from "@/app/(app)/send/actions";
 import { Button } from "@/components/ui/button";
 import { trackEvent } from "@/lib/analytics/events";
 import { buildShareText, buildWhatsAppUrl } from "@/lib/gifts/whatsapp";
+import type { StyleCredit } from "@/lib/kits/label";
 import { messages } from "@/messages/en";
 
 import { FieldError, inputClass, Notice } from "./field";
@@ -22,11 +23,13 @@ export function ShareStep({
   giftUrl,
   recipientName,
   senderName,
+  style,
 }: {
   giftId: string;
   giftUrl: string;
   recipientName: string;
   senderName: string;
+  style: StyleCredit;
 }) {
   const numberId = useId();
   const hintId = useId();
@@ -35,7 +38,7 @@ export function ShareStep({
   const [copied, setCopied] = useState(false);
   const [sent, setSent] = useState(false);
   const marked = useRef(false);
-  const text = buildShareText({ recipientName, senderName, url: giftUrl });
+  const text = buildShareText({ recipientName, senderName, url: giftUrl, style });
 
   function shared(channel: "whatsapp" | "whatsapp_number" | "web_share" | "copy") {
     trackEvent("gift_shared", { channel });

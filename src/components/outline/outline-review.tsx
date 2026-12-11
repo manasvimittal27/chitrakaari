@@ -8,16 +8,31 @@ import { trackEvent } from "@/lib/analytics/events";
 import { currentDeviceClass } from "@/lib/rekha/intake/device";
 import { decodeMask } from "@/lib/rekha/intake/mask";
 import { clearCurrentIntake, type IntakeRecord, loadIntake } from "@/lib/rekha/intake/store";
-import { defaultKit } from "@/lib/rekha/kits";
+import { styleCredit } from "@/lib/kits/label";
+import { defaultKit, getKit, getPersona, loadTemplate, personasFor } from "@/lib/rekha/kits";
+import type { PersonaInput } from "@/lib/rekha/persona/compose";
 import { saveOutline } from "@/lib/rekha/store";
+import type { StyleKit } from "@/lib/rekha/style/kit";
 import { logOutlineRun, uploadOutline } from "@/lib/rekha/upload";
 import { OutlineWorkerClient } from "@/lib/rekha/worker/client";
+import type { PrepareRequest } from "@/lib/rekha/worker/protocol";
 import { createClient } from "@/lib/supabase/client";
 import { messages } from "@/messages/en";
 
 import { LabelledSlider } from "./labelled-slider";
+import { PersonaGrid } from "./persona-grid";
 
-const classicKit = defaultKit();
+/** ?style= picks a listed kit; anything else (or nothing, as in Phase 2 links) is Classic line. */
+function kitFromParam(slug: string | null): StyleKit {
+  const k = slug ? getKit(slug) : null;
+  return k && (!k.hidden || k === defaultKit()) ? k : defaultKit();
+}
+
+async function personaInput(slug: string | null, kit: StyleKit): Promise<PersonaInput | null> {
+  const p = slug ? getPersona(slug) : null;
+  if (!p || p.hidden || p.excludeKits.includes(kit.slug)) return null;
+  return { slug: p.slug, hair: p.hair, template: await loadTemplate(p, kit.slug) };
+}
 
 const t = messages.outline;
 type Phase = "loading" | "missing" | "ready" | "saving" | "error";
@@ -28,10 +43,17 @@ type Phase = "loading" | "missing" | "ready" | "saving" | "error";
  */
 export function OutlineReview({ artworkId }: { artworkId: string }) {
   const router = useRouter();
-  const debug = useSearchParams().get("debug") === "1";
+  const search = useSearchParams();
+  const debug = search.get("debug") === "1";
+  // The style is fixed for this page: "Try another style" goes back to the picker.
+  const [kit] = useState(() => kitFromParam(search.get("style")));
+  const [personaSlug, setPersonaSlug] = useState<string | null>(() => search.get("persona"));
+  const [relationship, setRelationship] = useState<string | null>(null);
+  const [switching, setSwitching] = useState(false);
+  const baseReq = useRef<Omit<PrepareRequest, "persona"> | null>(null);
   const [phase, setPhase] = useState<Phase>("loading");
   const [svg, setSvg] = useState<string | null>(null);
-  const [options, setOptions] = useState(classicKit.defaults);
+  const [options, setOptions] = useState(kit.defaults);
   const [timing, setTiming] = useState<{ prepare?: number; render?: number; first?: number }>({});
   const [notice, setNotice] = useState<string | null>(null);
   const worker = useRef<OutlineWorkerClient | null>(null);
@@ -52,17 +74,23 @@ export function OutlineReview({ artworkId }: { artworkId: string }) {
         return;
       }
       intake.current = rec;
+      setRelationship(rec.subject?.relationship ?? null);
       const a = rec.analysis;
-      const prepareMs = await w.prepare({
+      baseReq.current = {
         artworkId,
-        kitSlug: classicKit.slug,
+        kitSlug: kit.slug,
         landmarks: a.landmarks,
         image: { width: a.width, height: a.height },
         mask: decodeMask(a.mask),
         crop: rec.crop ?? a.suggestedCrop,
         photo: a.image,
-      });
-      const res = await w.render(artworkId, classicKit.defaults);
+      };
+      // An unknown or unavailable persona (offline, removed) falls back to portrait only.
+      const persona = await personaInput(personaSlug, kit).catch(() => null);
+      if (cancelled) return;
+      if (!persona && personaSlug) setPersonaSlug(null);
+      const prepareMs = await w.prepare({ ...baseReq.current, persona });
+      const res = await w.render(artworkId, kit.defaults);
       if (cancelled || !res) return;
       firstMs.current = Math.round(performance.now() - started);
       setSvg(res.svg);
@@ -74,7 +102,40 @@ export function OutlineReview({ artworkId }: { artworkId: string }) {
       cancelled = true;
       w.terminate();
     };
-  }, [artworkId]);
+    // personaSlug is read once here; later changes go through choosePersona
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [artworkId, kit]);
+
+  const personas = useMemo(() => personasFor(relationship, kit.slug), [relationship, kit.slug]);
+
+  async function choosePersona(slug: string | null) {
+    const w = worker.current;
+    if (!w || !baseReq.current) return;
+    const previous = personaSlug;
+    setPersonaSlug(slug);
+    setSwitching(true);
+    const params = new URLSearchParams(search.toString());
+    params.set("style", kit.slug);
+    if (slug) params.set("persona", slug);
+    else params.delete("persona");
+    router.replace(`?${params.toString()}`, { scroll: false });
+    trackEvent("persona_selected", { style: kit.slug, persona: slug ?? "portrait" });
+    try {
+      const persona = await personaInput(slug, kit);
+      await w.prepare({ ...baseReq.current, persona });
+      const res = await w.render(artworkId, options);
+      if (res) {
+        setSvg(res.svg);
+        setTiming((s) => ({ ...s, render: res.ms }));
+      }
+    } catch {
+      // Template not reachable (offline before it was cached): keep the previous drawing.
+      setPersonaSlug(previous);
+      setNotice(t.sceneUnavailable);
+    } finally {
+      setSwitching(false);
+    }
+  }
 
   const url = useMemo(
     () => (svg ? URL.createObjectURL(new Blob([svg], { type: "image/svg+xml" })) : null),
@@ -112,8 +173,8 @@ export function OutlineReview({ artworkId }: { artworkId: string }) {
         uploaded: false,
       });
       trackEvent("outline_accepted", {
-        style: classicKit.slug,
-        persona: "portrait",
+        style: kit.slug,
+        persona: final.regionsJson.persona ?? "portrait",
         caricature: final.options.caricature,
         detail: final.options.detail,
       });
@@ -170,9 +231,14 @@ export function OutlineReview({ artworkId }: { artworkId: string }) {
 
   return (
     <div className="flex flex-col gap-5">
+      <p className="text-sm font-medium text-muted-foreground" data-testid="outline-style">
+        {t.styleBadge(styleCredit(kit).label)}
+      </p>
       <div
-        className="relative aspect-[4/5] w-full overflow-hidden rounded-xl border bg-[#FBF7EF]"
-        aria-busy={phase === "loading"}
+        className="relative aspect-[4/5] w-full overflow-hidden rounded-xl border"
+        // the kit's ground: Warli's rice-white lines need their ochre wall
+        style={{ background: kit.backgroundColor }}
+        aria-busy={phase === "loading" || switching}
       >
         {url ? (
           // eslint-disable-next-line @next/next/no-img-element -- local blob URL of an on-device SVG
@@ -208,21 +274,44 @@ export function OutlineReview({ artworkId }: { artworkId: string }) {
         onChange={(v) => void change({ ...options, caricature: v }, "caricature")}
         testId="slider-likeness"
       />
-      <LabelledSlider
-        label={t.detail}
-        hint={t.detailHint}
-        value={options.detail}
-        min={0}
-        max={1}
-        step={0.1}
-        valueText={options.detail === 0 ? t.off : `${Math.round(options.detail * 100)}%`}
-        onChange={(v) => void change({ ...options, detail: v }, "detail")}
-        testId="slider-detail"
+      {/* the detail layer traces the photo's clothes, so scenes leave it out */}
+      {!personaSlug && (
+        <LabelledSlider
+          label={t.detail}
+          hint={t.detailHint}
+          value={options.detail}
+          min={0}
+          max={1}
+          step={0.1}
+          valueText={options.detail === 0 ? t.off : `${Math.round(options.detail * 100)}%`}
+          onChange={(v) => void change({ ...options, detail: v }, "detail")}
+          testId="slider-detail"
+        />
+      )}
+      <PersonaGrid
+        personas={personas}
+        kitSlug={kit.slug}
+        value={personaSlug}
+        disabled={phase !== "ready" || switching}
+        onChange={(slug) => void choosePersona(slug)}
       />
       {notice && <p className="text-sm text-muted-foreground">{notice}</p>}
       <div className="flex flex-col gap-3">
-        <Button className="min-h-11" disabled={phase !== "ready"} onClick={() => void accept()}>
+        <Button
+          className="min-h-11"
+          disabled={phase !== "ready" || switching}
+          onClick={() => void accept()}
+        >
           {t.useThis}
+        </Button>
+        <Button
+          variant="outline"
+          className="min-h-11"
+          disabled={phase === "saving"}
+          onClick={() => router.push(`/create/${artworkId}/style`)}
+          data-testid="try-another-style"
+        >
+          {t.tryAnother}
         </Button>
         <Button
           variant="ghost"

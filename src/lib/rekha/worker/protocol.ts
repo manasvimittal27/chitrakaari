@@ -1,6 +1,7 @@
 import type { RegionInfo } from "../raster/regions";
 import type { RekhaOptions } from "../engine";
 import type { CropRect } from "../landmarks/normalise";
+import type { PersonaInput } from "../persona/compose";
 
 export interface PrepareRequest {
   artworkId: string;
@@ -15,6 +16,8 @@ export interface PrepareRequest {
   crop: CropRect;
   /** The cleaned photo (stays on the device), only read for the detail layer. */
   photo: Blob | null;
+  /** The persona template (fetched on the main thread, SW-cached); null = portrait only. */
+  persona: PersonaInput | null;
 }
 
 export type ToOutlineWorker =
@@ -26,6 +29,8 @@ export interface RegionsJson {
   v: 1;
   engineVersion: string;
   kit: string;
+  /** Persona slug, or null for portrait only (older outlines have no field). */
+  persona?: string | null;
   width: number;
   height: number;
   regions: RegionInfo[];

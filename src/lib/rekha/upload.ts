@@ -62,12 +62,17 @@ export async function uploadOutline(
     .select("id")
     .eq("slug", outline.regionsJson.kit)
     .maybeSingle();
+  const personaSlug = outline.regionsJson.persona ?? null;
+  const { data: persona } = personaSlug
+    ? await supabase.from("personas").select("id").eq("slug", personaSlug).maybeSingle()
+    : { data: null };
   const { error: upd } = await supabase
     .from("artworks")
     .update({
       outline_path: `${folder}/${OUTLINE_FILES.svg}`,
       regions_path: `${folder}/${OUTLINE_FILES.regionsPng}`,
       style_id: style?.id ?? null,
+      persona_id: persona?.id ?? null,
       status: "outline_ready",
     })
     .eq("id", artworkId);
@@ -85,7 +90,9 @@ export async function logOutlineRun(
     accepted,
   }: {
     artworkId: string;
-    outline: Pick<FinalOutline, "engineVersion" | "options"> & { regionsJson?: { kit: string } };
+    outline: Pick<FinalOutline, "engineVersion" | "options"> & {
+      regionsJson?: { kit: string; persona?: string | null };
+    };
     durationMs: number;
     deviceClass: DeviceClass;
     accepted: boolean;
@@ -96,6 +103,7 @@ export async function logOutlineRun(
     engine: REKHA_ENGINE,
     engine_version: outline.engineVersion,
     style_slug: outline.regionsJson?.kit ?? "classic",
+    persona_slug: outline.regionsJson?.persona ?? null,
     caricature_factor: outline.options.caricature,
     detail: outline.options.detail,
     duration_ms: Math.min(120_000, Math.max(0, Math.round(durationMs))),

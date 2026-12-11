@@ -107,12 +107,15 @@ export const en = {
     },
     style: {
       heading: "Pick a style",
-      intro: "More art styles from across India are coming soon.",
-      classic: {
-        name: "Classic line",
-        description: "One clean, gently tapered line, like a portrait drawn with a good pen.",
-        choose: "Draw it in Classic line",
-      },
+      intro:
+        "Each style follows how its artists draw: their lines, their colours, their motifs. You can try another one after you see the outline.",
+      story: "Story",
+      storyTitle: (name: string) => `About ${name}`,
+      choose: (name: string) => `Choose ${name}`,
+      sampleAlt: (label: string) => `A ${label} sample painting`,
+      palette: "Colours",
+      credit: (artist: string, place: string) => `Style guided by ${artist}, ${place}`,
+      close: "Close",
     },
   },
   outline: {
@@ -133,6 +136,12 @@ export const en = {
     retry: "Try again",
     uploadFailed: "Saved on this phone. We'll finish uploading when you're back online.",
     alt: "Line drawing of the portrait",
+    styleBadge: (label: string) => `${label} outline`,
+    scene: "Scene",
+    sceneHint: "Keep it a portrait, or put them in a scene.",
+    portraitOnly: "Portrait only",
+    tryAnother: "Try another style",
+    sceneUnavailable: "That scene needs a connection the first time. Try again when you're online.",
   },
   studio: {
     title: "Studio",
@@ -305,6 +314,8 @@ export const en = {
     madeIn: (minutes: number) =>
       `Made with love in ${minutes} ${minutes === 1 ? "minute" : "minutes"}`,
     credit: (sender: string) => `Outline by Chitrakaari, hand-painted by ${sender}`,
+    styleLine: (label: string, credit: string | null) =>
+      credit ? `${label} portrait · ${credit}` : `${label} portrait`,
     voiceNote: (sender: string) => `A voice note from ${sender}`,
     download: "Download",
     share: "Share",

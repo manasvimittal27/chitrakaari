@@ -56,7 +56,7 @@ async function prepareEntry(req: PrepareRequest, withGray: boolean): Promise<Ent
     mask: req.mask,
     crop: req.crop,
     kit,
-    persona: null,
+    persona: req.persona,
     seed: fnv1aString(`${req.artworkId}:${kit.slug}`),
     gray,
   });
@@ -82,6 +82,7 @@ async function handle(msg: ToOutlineWorker) {
         mask: msg.mask,
         crop: msg.crop,
         photo: msg.photo,
+        persona: msg.persona,
       };
       current = await prepareEntry(req, false);
       post({ type: "prepared", reqId: msg.reqId, ms: Math.round(now() - t0) });
@@ -123,6 +124,7 @@ async function handle(msg: ToOutlineWorker) {
             v: 1,
             engineVersion: out.engineVersion,
             kit: kit.slug,
+            persona: entry.req.persona?.slug ?? null,
             width,
             height,
             regions,
