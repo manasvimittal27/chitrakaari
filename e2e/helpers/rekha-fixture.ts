@@ -88,7 +88,8 @@ async function seedIntakeDirect(page: Page): Promise<string> {
             step: "submitted",
             subject: { name: "Asha", relationship: "parent" },
             analysis: {
-              image: new Blob([new Uint8Array(photo)], { type: "image/jpeg" }),
+              // Bytes, not a Blob: WebKit refuses Blobs in IndexedDB (see intake/store.ts).
+              image: { bytes: new Uint8Array(photo).buffer, type: "image/jpeg" },
               width: f.width,
               height: f.height,
               faceBox: { x: 0, y: 0, w: 1, h: 1 },
