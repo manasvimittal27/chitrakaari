@@ -1,0 +1,29 @@
+{
+  "entity": "event",
+  "account_id": "acc_TestAccount01",
+  "event": "refund.processed",
+  "contains": ["refund", "payment"],
+  "payload": {
+    "refund": {
+      "entity": {
+        "id": "rfnd_TestRefund0001",
+        "entity": "refund",
+        "amount": 1900,
+        "currency": "INR",
+        "payment_id": "pay_TestPay000001",
+        "status": "processed"
+      }
+    },
+    "payment": {
+      "entity": {
+        "id": "pay_TestPay000001",
+        "entity": "payment",
+        "amount": 1900,
+        "currency": "INR",
+        "status": "refunded",
+        "order_id": "order_TestOrder00001"
+      }
+    }
+  },
+  "created_at": 1765418500
+}

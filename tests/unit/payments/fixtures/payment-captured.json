@@ -1,0 +1,41 @@
+{
+  "entity": "event",
+  "account_id": "acc_TestAccount01",
+  "event": "payment.captured",
+  "contains": ["payment"],
+  "payload": {
+    "payment": {
+      "entity": {
+        "id": "pay_TestPay000001",
+        "entity": "payment",
+        "amount": 1900,
+        "currency": "INR",
+        "status": "captured",
+        "order_id": "order_TestOrder00001",
+        "invoice_id": null,
+        "international": false,
+        "method": "upi",
+        "amount_refunded": 0,
+        "refund_status": null,
+        "captured": true,
+        "description": "Chitrakaari portrait",
+        "card_id": null,
+        "bank": null,
+        "wallet": null,
+        "vpa": "success@razorpay",
+        "email": "sender@example.com",
+        "contact": "+919999999999",
+        "notes": {
+          "gift_id": "5b2f0a8e-1c7d-4d1e-9a3b-2c4d5e6f7a8b",
+          "user_id": "7c8d9e0f-1a2b-4c3d-8e4f-5a6b7c8d9e0f"
+        },
+        "fee": 45,
+        "tax": 7,
+        "error_code": null,
+        "error_description": null,
+        "created_at": 1765418400
+      }
+    }
+  },
+  "created_at": 1765418401
+}

@@ -1,0 +1,31 @@
+{
+  "entity": "event",
+  "account_id": "acc_TestAccount01",
+  "event": "order.paid",
+  "contains": ["payment", "order"],
+  "payload": {
+    "payment": {
+      "entity": {
+        "id": "pay_TestPay000001",
+        "entity": "payment",
+        "amount": 1900,
+        "currency": "INR",
+        "status": "captured",
+        "order_id": "order_TestOrder00001"
+      }
+    },
+    "order": {
+      "entity": {
+        "id": "order_TestOrder00001",
+        "entity": "order",
+        "amount": 1900,
+        "amount_paid": 1900,
+        "amount_due": 0,
+        "currency": "INR",
+        "receipt": "5b2f0a8e-1c7d-4d1e-9a3b-2c4d5e6f7a8b",
+        "status": "paid"
+      }
+    }
+  },
+  "created_at": 1765418401
+}
