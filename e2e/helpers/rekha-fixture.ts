@@ -1,7 +1,10 @@
 import { readFileSync } from "node:fs";
 import path from "node:path";
 
-import { expect, type Page } from "@playwright/test";
+import { expect, type Page, test } from "@playwright/test";
+
+import { expectFrameStep, fillSubject, pickPhoto } from "./create-flow";
+import { PORTRAIT } from "./photos";
 
 /**
  * Puts a finished Phase 1 intake (landmarks, mask and crop from tests/fixtures, plus the
@@ -20,11 +23,45 @@ const fixture = JSON.parse(
 };
 const photo = [...readFileSync(path.join(__dirname, "../fixtures/portrait.jpg"))];
 
+/**
+ * Fast path: write the fixture intake straight into IndexedDB. If the browser refuses that write
+ * (Playwright's WebKit rejects it), fall back to the real /create flow, which reaches the same
+ * state the way a person does.
+ */
 export async function seedIntake(page: Page): Promise<string> {
+  try {
+    return await seedIntakeDirect(page);
+  } catch (err) {
+    console.log(
+      `[${test.info().project.name}] direct intake seed failed (${String(err)}); using /create`,
+    );
+    return seedIntakeViaCreate(page);
+  }
+}
+
+async function seedIntakeViaCreate(page: Page): Promise<string> {
+  await fillSubject(page);
+  await pickPhoto(page, PORTRAIT);
+  await expectFrameStep(page);
+  await page.getByRole("button", { name: "Continue" }).click();
+  await page.getByLabel(/permission to use their photo/).check();
+  await page.getByLabel("I am 18 or older").check();
+  await page.getByRole("button", { name: "Continue to styles" }).click();
+  await expect(page).toHaveURL(/\/create\/[0-9a-f-]{36}\/style$/, { timeout: 30_000 });
+  return page.url().split("/create/")[1]!.split("/")[0]!;
+}
+
+async function seedIntakeDirect(page: Page): Promise<string> {
   await page.goto("/offline.html");
   return page.evaluate(
     ({ f, photo }) =>
       new Promise<string>((resolve, reject) => {
+        const fail = (where: string, e: unknown) =>
+          reject(
+            new Error(
+              `${where}: ${e instanceof DOMException ? `${e.name} ${e.message}` : String(e)}`,
+            ),
+          );
         const artworkId = crypto.randomUUID();
         const req = indexedDB.open("chitrakaari-intake", 1);
         req.onupgradeneeded = () => {
@@ -33,8 +70,15 @@ export async function seedIntake(page: Page): Promise<string> {
             .createIndex("updatedAt", "updatedAt");
           req.result.createObjectStore("meta");
         };
-        req.onerror = () => reject(req.error);
+        req.onerror = () => fail("open", req.error);
         req.onsuccess = () => {
+          try {
+            write();
+          } catch (e) {
+            fail("put", e);
+          }
+        };
+        const write = () => {
           const now = Date.now();
           const t = req.result.transaction(["intakes", "meta"], "readwrite");
           t.objectStore("intakes").put({
@@ -63,7 +107,8 @@ export async function seedIntake(page: Page): Promise<string> {
           });
           t.objectStore("meta").put(artworkId, "current");
           t.oncomplete = () => resolve(artworkId);
-          t.onerror = () => reject(t.error);
+          t.onerror = (ev) => fail("write", (ev.target as IDBRequest | null)?.error ?? t.error);
+          t.onabort = () => fail("abort", t.error);
         };
       }),
     { f: fixture, photo },
