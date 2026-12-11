@@ -94,18 +94,54 @@ export function newIntake(artworkId: string, now = Date.now()): IntakeRecord {
   };
 }
 
+/**
+ * The photo is stored as bytes, not as a Blob: WebKit can fail to store Blobs in IndexedDB
+ * ("Error preparing Blob/File data to be stored in object store"), which lost the step on reload.
+ * Records written as Blobs earlier still load.
+ */
+interface StoredImage {
+  bytes: ArrayBuffer;
+  type: string;
+}
+
+type StoredAnalysis = Omit<IntakeAnalysis, "image"> & { image: Blob | StoredImage };
+type StoredRecord = Omit<IntakeRecord, "analysis"> & { analysis: StoredAnalysis | null };
+
+export async function toStored(record: IntakeRecord): Promise<StoredRecord> {
+  if (!record.analysis) return { ...record, analysis: null };
+  const { image } = record.analysis;
+  return {
+    ...record,
+    analysis: { ...record.analysis, image: { bytes: await image.arrayBuffer(), type: image.type } },
+  };
+}
+
+export function fromStored(stored: StoredRecord): IntakeRecord {
+  if (!stored.analysis) return { ...stored, analysis: null };
+  const { image } = stored.analysis;
+  return {
+    ...stored,
+    analysis: {
+      ...stored.analysis,
+      image: image instanceof Blob ? image : new Blob([image.bytes], { type: image.type }),
+    },
+  };
+}
+
 export async function saveIntake(record: IntakeRecord): Promise<void> {
+  // Read the photo bytes before opening the transaction: an await inside it would let it commit.
+  const stored = await toStored({ ...record, updatedAt: Date.now() });
   const { t, complete } = await tx([INTAKES, META], "readwrite");
-  t.objectStore(INTAKES).put({ ...record, updatedAt: Date.now() });
+  t.objectStore(INTAKES).put(stored);
   t.objectStore(META).put(record.artworkId, CURRENT_KEY);
   await complete;
 }
 
 export async function loadIntake(artworkId: string): Promise<IntakeRecord | null> {
   const { t } = await tx([INTAKES], "readonly");
-  const rec = (await done(t.objectStore(INTAKES).get(artworkId))) as IntakeRecord | undefined;
+  const rec = (await done(t.objectStore(INTAKES).get(artworkId))) as StoredRecord | undefined;
   if (!rec || Date.now() - rec.createdAt > INTAKE_TTL_MS) return null;
-  return rec;
+  return fromStored(rec);
 }
 
 /** The creation the person was last working on, if it is still fresh. */

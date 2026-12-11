@@ -35,9 +35,25 @@ export async function makeVariant(page: Page, variant: Variant) {
         ctx.ellipse(w / 2, img.height, w * 0.7, img.height * 0.35, 0, 0, Math.PI * 2);
         ctx.fill();
       } else {
-        if (variant === "blurry") ctx.filter = "blur(10px)";
-        if (variant === "dark") ctx.filter = "brightness(0.12)";
-        ctx.drawImage(img, 0, 0);
+        // No ctx.filter: WebKit's canvas ignores it, which left the "blurry" and "dark" photos sharp.
+        if (variant === "blurry") {
+          // Shrink then stretch back with smoothing: a strong, engine-independent blur.
+          const small = document.createElement("canvas");
+          small.width = Math.max(1, Math.round(img.width / 12));
+          small.height = Math.max(1, Math.round(img.height / 12));
+          const sctx = small.getContext("2d")!;
+          sctx.imageSmoothingQuality = "high";
+          sctx.drawImage(img, 0, 0, small.width, small.height);
+          ctx.imageSmoothingQuality = "high";
+          ctx.drawImage(small, 0, 0, img.width, img.height);
+        } else {
+          ctx.drawImage(img, 0, 0);
+        }
+        if (variant === "dark") {
+          // Same as brightness(0.12): black at 88% over the photo keeps 12% of every channel.
+          ctx.fillStyle = "rgba(0, 0, 0, 0.88)";
+          ctx.fillRect(0, 0, w, img.height);
+        }
         if (variant === "two_faces") ctx.drawImage(img, img.width, 0);
       }
       const blob = await new Promise<Blob>((r) => canvas.toBlob((b) => r(b!), "image/jpeg", 0.92));
