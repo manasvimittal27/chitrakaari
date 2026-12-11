@@ -10,11 +10,17 @@ export interface RenderedLine {
   rings: Pt[][];
   /** Clip the line to this closed path id (iris inside the eye). */
   clipTo?: string;
+  /** Rasterise on its own (not in the shared non-zero pass): solid ink fills. */
+  separate?: boolean;
+  /** Border line: drawn outside the portrait window too. */
+  frame?: boolean;
 }
 
 export interface StyleRenderer {
   slug: string;
   renderFeature(path: FeaturePath, kit: StyleKit, rng: Rng): RenderedLine | null;
+  /** Solid ink fill for paths marked `solid` (drawn under the outline). */
+  renderSolid?(path: FeaturePath, kit: StyleKit): RenderedLine | null;
 }
 
 const registry = new Map<string, StyleRenderer>();

@@ -67,7 +67,7 @@ export const DEFAULT_ANCHORS: Record<StampFeature, Record<string, number | null>
   browLeft: { inner: 336, peak: 334, outer: 300, under: 282 },
   browRight: { inner: 107, peak: 105, outer: 70, under: 52 },
   nose: { bridge: 168, tip: 1, alaL: 358, alaR: 129, base: 2 },
-  lips: { cornerL: 291, cornerR: 61, top: 0, bottom: 17, centre: 13 },
+  lips: { cornerL: 291, cornerR: 61, top: 0, bottom: 17 },
   ear: { top: null, lobe: null, front: null },
 };
 

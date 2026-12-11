@@ -63,7 +63,7 @@ outer corner of the eye).
 | eyeLeft / eyeRight   | `outer` 263 / 33, `inner` 362 / 133, `top` 386 / 159 (upper lid middle), `bottom` 374 / 145, `iris` 473 / 468 (iris centre)                       | `eye_white`, `iris`, `pupil` |
 | browLeft / browRight | `inner` 336 / 107, `peak` 334 / 105, `outer` 300 / 70, `under` 282 / 52 (lower edge, middle)                                                      | `brow`                       |
 | nose                 | `bridge` 168 (between the brows), `tip` 1, `alaL` 358 (subject's left wing), `alaR` 129, `base` 2                                                 | none                         |
-| lips                 | `cornerL` 291 (subject's left corner), `cornerR` 61, `top` 0 (top of the upper lip), `bottom` 17, `centre` 13 (where the lips meet)               | `lip_upper`, `lip_lower`     |
+| lips                 | `cornerL` 291 (subject's left corner), `cornerR` 61, `top` 0 (top of the upper lip, middle), `bottom` 17 (bottom of the lower lip, middle)        | `lip_upper`, `lip_lower`     |
 | ear                  | `top`, `lobe`, `front` (where the ear meets the face). Ears have no landmarks; these are matched to the ear outline. Draw the subject's left ear. | `ear`                        |
 
 A kit can override a landmark for one anchor (`"anchors": { "top": 387 }`) but rarely should.
@@ -80,8 +80,10 @@ A feature without a stamp is drawn by Rekha's own Phase 2 code in the kit's line
 ## 4. Border
 
 `viewBox="0 0 2048 2560"` (the full painting), ≤ 300 KB, at most 20,000 path commands. `lines`
-are redrawn in the kit line; `regions` must use `data-region="border"` and become fillable.
-Keep the portrait area (roughly 200 px inside each edge) clear.
+are redrawn in the kit line; fillable tiles use `data-region="border"`. The border must also have
+**exactly one** closed `data-region="window"` shape: the opening the portrait shows through. The
+person's drawing is clipped to the window, and the Warli figure is fitted above its bottom edge.
+Keep the window at least 1600 × 2100 px so the face is not cramped.
 
 ## 5. Sample painting
 

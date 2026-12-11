@@ -2,6 +2,7 @@
  * "classic": one clean tapered line per feature (the line renderer every kit uses). Kits change
  * it only through data: weight, taper, tip, wobble and the double-line offset.
  */
+import { orient } from "../math/polygon";
 import type { Pt } from "../math/vec";
 import { lineSpec } from "./kit";
 import { registerRenderer, type StyleRenderer } from "./renderer";
@@ -31,7 +32,17 @@ export const classicRenderer: StyleRenderer = {
         rings.push(...strokeOutline(pts, widths, closed));
       }
     }
-    return { id: path.id, rings, clipTo: path.clipTo };
+    return path.feature === "border"
+      ? { id: path.id, rings, frame: true }
+      : { id: path.id, rings, clipTo: path.clipTo };
+  },
+  renderSolid(path) {
+    if (!path.solid || !path.closed) return null;
+    const rings = [
+      orient(path.points.slice(), true),
+      ...(path.holes ?? []).map((h) => orient(h.slice(), false)),
+    ];
+    return { id: `${path.id}-ink`, rings, separate: true };
   },
 };
 

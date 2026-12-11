@@ -277,5 +277,6 @@
     <path data-region="border" d="M1928,2256.8 L2008,2287.4 L1928,2317.9 Z"/>
     <path data-region="border" d="M1928,2317.9 L2008,2348.4 L1928,2378.9 Z"/>
     <path data-region="border" d="M1928,2378.9 L2008,2409.5 L1928,2440 Z"/>
+    <path data-region="window" d="M120,120 H1928 V2440 H120 Z"/>
   </g>
 </svg>

@@ -6,6 +6,8 @@
 import type { Subpath } from "./svg/path.ts";
 import type { StampFeature } from "./schema.ts";
 
+export type { StampFeature };
+
 export type Pt2 = [number, number];
 
 export interface LineSpec {

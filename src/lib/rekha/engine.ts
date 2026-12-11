@@ -6,7 +6,9 @@
  *   render()   per slider change: caricature -> features -> style -> SVG   (target < 60 ms)
  *   finalise() on "Use this": region map + line layer at 2048 x 2560
  */
+import { flattenSubpath } from "../kits/svg/path";
 import { chaikin } from "./math/chaikin";
+import { orient } from "./math/polygon";
 import { mulberry32 } from "./math/rng";
 import { apply, invert } from "./math/similarity";
 import { rdp } from "./math/simplify";
@@ -125,18 +127,24 @@ export function render(prep: Prepared, opts: Partial<RekhaOptions>): RekhaPrevie
     silhouettes: prep.silhouettes,
     kit,
     detail: options.detail,
+    frameBottom: kit.border ? windowBottom(kit.border) : OUT_H,
   });
   if (options.detail > 0 && prep.input.gray && prep.detailAllowed) {
     paths.push(...detailPaths(prep.input.gray, prep.detailAllowed, options.detail));
   }
+  if (kit.border) paths.push(...borderPaths(kit.border));
   t.features = now() - t0;
 
   t0 = now();
   const renderer = getRenderer(kit.renderer);
   const rng = mulberry32((seed ^ kit.lines.wobbleSeed) >>> 0);
-  const lines = paths
-    .map((p) => renderer.renderFeature(p, kit, rng))
-    .filter((l): l is RenderedLine => !!l);
+  const lines: RenderedLine[] = [];
+  for (const p of paths) {
+    const solid = p.solid ? renderer.renderSolid?.(p, kit) : null;
+    if (solid) lines.push(solid);
+    const l = renderer.renderFeature(p, kit, rng);
+    if (l) lines.push(l);
+  }
   const svg = writeSvg({
     width: OUT_W,
     height: OUT_H,
@@ -163,6 +171,53 @@ export function renderOutline(
 ): RekhaPreview | RekhaFinal {
   const preview = render(prepare(input), input.options);
   return regions ? finalise(preview) : preview;
+}
+
+/** The kit's border, already in output px: redrawn in the kit line, its tiles fillable. */
+export function borderPaths(border: NonNullable<StyleKit["border"]>): FeaturePath[] {
+  const out: FeaturePath[] = [];
+  border.lines.forEach((sub, i) => {
+    const pts = flattenSubpath(sub, 0.75);
+    if (pts.length > 1)
+      out.push({
+        id: `border-line-${i}`,
+        feature: "border",
+        closed: sub.closed,
+        points: pts,
+        line: true,
+      });
+  });
+  border.regions.forEach((r, i) => {
+    const pts = flattenSubpath(r.sub, 0.75);
+    if (pts.length < 3) return;
+    if (r.region === "window") {
+      out.push({
+        id: "window",
+        feature: "border",
+        closed: true,
+        points: orient(pts, true),
+        line: false,
+      });
+    } else {
+      out.push({
+        id: `border-${i}`,
+        feature: "border",
+        closed: true,
+        points: orient(pts, true),
+        region: "border",
+        line: false,
+      });
+    }
+  });
+  return out;
+}
+
+function windowBottom(border: NonNullable<StyleKit["border"]>): number {
+  const w = border.regions.find((r) => r.region === "window");
+  if (!w) return OUT_H;
+  let y = 0;
+  for (let i = 1; i < w.sub.d.length; i += 2) y = Math.max(y, w.sub.d[i]!);
+  return y;
 }
 
 // ---- detail layer helpers -------------------------------------------------------------------

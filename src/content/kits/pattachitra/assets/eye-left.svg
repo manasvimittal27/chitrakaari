@@ -11,8 +11,8 @@
     <path data-region="pupil" d="M387.3,490 A42.75,42.75 0 1 0 472.8,490 A42.75,42.75 0 1 0 387.3,490 Z"/>
   </g>
   <g id="anchors" fill="#e00">
-    <circle id="a-outer" cx="800" cy="480" r="8"/>
-    <circle id="a-inner" cx="80" cy="540" r="8"/>
+    <circle id="a-outer" cx="744.5" cy="481.5" r="8"/>
+    <circle id="a-inner" cx="132.5" cy="532.5" r="8"/>
     <circle id="a-top" cx="430" cy="380" r="8"/>
     <circle id="a-bottom" cx="430" cy="600" r="8"/>
     <circle id="a-iris" cx="430" cy="490" r="8"/>

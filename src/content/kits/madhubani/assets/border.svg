@@ -225,5 +225,6 @@
     <path data-region="border" d="M1898,2191.3 L2008,2227.7 L1898,2264.2 Z"/>
     <path data-region="border" d="M1898,2264.2 L2008,2300.6 L1898,2337.1 Z"/>
     <path data-region="border" d="M1898,2337.1 L2008,2373.5 L1898,2410 Z"/>
+    <path data-region="window" d="M150,150 H1898 V2410 H150 Z"/>
   </g>
 </svg>

@@ -219,9 +219,15 @@ export function compileKit(json: unknown, src: KitSource, expectedSlug?: string)
           region: r.region,
           sub: roundSubpath(r.sub),
         }));
-        const bad = regions.find((r) => r.region !== "border");
-        if (bad)
-          errors.push(`borderSvg: regions must use data-region="border", got "${bad.region}"`);
+        const bad = regions.find((r) => r.region !== "border" && r.region !== "window");
+        if (bad) {
+          errors.push(`borderSvg: regions must be "border" or "window", got "${bad.region}"`);
+        }
+        if (regions.filter((r) => r.region === "window").length !== 1) {
+          errors.push(
+            'borderSvg: needs exactly one data-region="window" shape (the portrait opening)',
+          );
+        }
         border = { lines: got.svg.lines.map((s) => roundSubpath(s)), regions };
       }
     }

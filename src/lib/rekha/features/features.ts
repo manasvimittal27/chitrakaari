@@ -21,12 +21,19 @@ import {
   RIGHT_BROW,
   RIGHT_EYE,
   CHIN,
+  FOREHEAD,
+  CHEEK_RIGHT,
+  CHEEK_LEFT,
 } from "../landmarks/indices";
 import type { Silhouettes, Shape } from "../silhouette/silhouettes";
-import type { StyleKit } from "../style/kit";
+import type { CompiledStamp, StampFeature } from "../../kits/compiled";
+import { lineSpec, type StyleKit } from "../style/kit";
 import { circle, curve, joinRows, pick } from "./curves";
 import { blendFace } from "./face-blend";
+import { hairPaths } from "./hair";
+import { placeStamp, type StampOptions } from "./stamps";
 import type { FeaturePath } from "./types";
+import { warliFigure } from "./warli";
 
 export interface FeatureInput {
   /** 478 caricatured landmarks in the canonical frame. */
@@ -35,6 +42,12 @@ export interface FeatureInput {
   silhouettes: Silhouettes;
   kit: StyleKit;
   detail: number;
+  /** Bottom of the portrait window in output px (Warli fits its figure above it). */
+  frameBottom?: number;
+  /** Persona mode: the template supplies the body, so neck, arms and clothes are dropped. */
+  headOnly?: boolean;
+  /** Filled in with stamps that needed a smoother warp (analytics / tuning). */
+  report?: { regularised: string[] };
 }
 
 const MOUTH_OPEN_RATIO = 0.06;
@@ -45,14 +58,33 @@ export function buildFeatures(input: FeatureInput): FeaturePath[] {
   const paths: FeaturePath[] = [];
   const toOut = (p: Pt) => apply(T, p);
 
-  // ---- silhouettes ----------------------------------------------------------------------
-  if (sil.clothes) paths.push(shapePath("clothes", "clothes", sil.clothes, "clothes"));
-
   const ovalOut = curve(pick(canon, FACE_OVAL), true, T, 3);
   const noseOut = toOut(canon[NOSE_TIP]!);
   const down = normalize([-T.b, T.a]); // canonical (0, 1) direction in output px
   const unit = Math.hypot(T.a, T.b);
   const chinOut = toOut(canon[CHIN]!);
+  const hairCtx = { centre: noseOut, down, weight: lineSpec(kit, "pattern").weight };
+
+  // ---- Warli: geometric figure, the person's own hair, no facial features -----------------
+  if (kit.figure === "warli-geometric") {
+    const fig = warliFigure({
+      ovalOut,
+      chin: chinOut,
+      forehead: toOut(canon[FOREHEAD]!),
+      cheekR: toOut(canon[CHEEK_RIGHT]!),
+      cheekL: toOut(canon[CHEEK_LEFT]!),
+      down,
+      silhouettes: sil,
+      bottom: input.frameBottom ?? 2560,
+    });
+    paths.push(...fig.paths.filter((p) => !input.headOnly || p.id === "face"));
+    if (sil.hair) paths.push(...hairPaths(sil.hair, kit, hairCtx));
+    return paths;
+  }
+
+  // ---- silhouettes ----------------------------------------------------------------------
+  if (sil.clothes && !input.headOnly)
+    paths.push(shapePath("clothes", "clothes", sil.clothes, "clothes"));
 
   // Neck: the body-skin shape touching the lower face; the rest are "skin" (arms, hands).
   let neckIndex = -1;
@@ -66,10 +98,12 @@ export function buildFeatures(input: FeatureInput): FeaturePath[] {
       neckIndex = i;
     }
   });
-  sil.skin.forEach((s, i) => {
-    if (i === neckIndex) paths.push(shapePath("neck", "neck", s, "neck"));
-    else paths.push(shapePath(`skin-${i}`, "skin", s, "skin"));
-  });
+  if (!input.headOnly) {
+    sil.skin.forEach((s, i) => {
+      if (i === neckIndex) paths.push(shapePath("neck", "neck", s, "neck"));
+      else paths.push(shapePath(`skin-${i}`, "skin", s, "skin"));
+    });
+  }
 
   const face = chaikin(blendFace(ovalOut, sil.face?.outer ?? null, noseOut, down), true, 1);
   paths.push({
@@ -82,15 +116,57 @@ export function buildFeatures(input: FeatureInput): FeaturePath[] {
   });
 
   // ---- ears (mask face skin bulging past the landmark oval at cheek height) ---------------
-  if (sil.face) paths.push(...ears(sil.face.outer, ovalOut, canon, T));
+  const show = kit.features.show;
+  const stamped = (
+    f: StampFeature,
+    o: StampOptions,
+    targets?: Record<string, Pt>,
+  ): FeaturePath[] | null => {
+    const st = kit.stamps[f];
+    if (!st) return null;
+    const placed = placeStamp(st, targets ?? landmarkTargets(st, canon, T), o);
+    if (!placed) return null;
+    if (placed.regularised) input.report?.regularised.push(o.id);
+    return placed.paths;
+  };
 
-  if (sil.hair) paths.push(shapePath("hair", "hair", sil.hair, "hair"));
+  if (sil.face && show) {
+    for (const ear of ears(sil.face.outer, ovalOut, canon, T)) {
+      const side = ear.id === "ear-l" ? "l" : "r";
+      const viaStamp = kit.stamps.ear
+        ? stamped(
+            "ear",
+            { id: ear.id, feature: "ear", mirror: side === "r", regionIds: { ear: ear.id } },
+            earTargets(ear.points, down),
+          )
+        : null;
+      paths.push(...(viaStamp ?? [ear]));
+    }
+  }
+
+  if (sil.hair) {
+    if (kit.hair.fill === "none" && kit.hair.outline === "silhouette") {
+      paths.push(shapePath("hair", "hair", sil.hair, "hair")); // Phase 2 path, byte-identical
+    } else {
+      paths.push(...hairPaths(sil.hair, kit, hairCtx));
+    }
+  }
+  if (!show) return paths;
 
   // ---- brows --------------------------------------------------------------------------------
   for (const [side, brow] of [
     ["r", RIGHT_BROW],
     ["l", LEFT_BROW],
   ] as const) {
+    const viaStamp = stamped(side === "l" ? "browLeft" : "browRight", {
+      id: `brow-${side}`,
+      feature: "brow",
+      regionIds: { brow: `brow-${side}` },
+    });
+    if (viaStamp) {
+      paths.push(...viaStamp);
+      continue;
+    }
     const top = curve(pick(canon, brow.upper), false, T);
     const bottom = curve(pick(canon, brow.lower), false, T);
     paths.push({
@@ -107,10 +183,24 @@ export function buildFeatures(input: FeatureInput): FeaturePath[] {
   for (const [side, eye] of [
     ["r", RIGHT_EYE],
     ["l", LEFT_EYE],
-  ] as const)
-    paths.push(...eyePaths(side, eye, canon, T, kit));
+  ] as const) {
+    const viaStamp = stamped(side === "l" ? "eyeLeft" : "eyeRight", {
+      id: `eye-${side}`,
+      feature: "eye",
+      regionIds: { eye_white: `eye-${side}`, iris: `iris-${side}`, pupil: `pupil-${side}` },
+      clip: { iris: `eye-${side}`, pupil: `eye-${side}` },
+      drop: kit.features.pupils ? [] : ["pupil"],
+    });
+    paths.push(...(viaStamp ?? eyePaths(side, eye, canon, T, kit)));
+  }
 
   // ---- nose ---------------------------------------------------------------------------------
+  const noseStamp = stamped("nose", { id: "nose", feature: "nose" });
+  if (noseStamp) {
+    paths.push(...noseStamp);
+    paths.push(...(stamped("lips", lipOpts) ?? lipPaths(canon, T, kit)));
+    return paths;
+  }
   paths.push({
     id: "nose",
     feature: "nose",
@@ -130,8 +220,46 @@ export function buildFeatures(input: FeatureInput): FeaturePath[] {
   }
 
   // ---- lips ---------------------------------------------------------------------------------
-  paths.push(...lipPaths(canon, T, kit));
+  paths.push(...(stamped("lips", lipOpts) ?? lipPaths(canon, T, kit)));
   return paths;
+}
+
+const lipOpts: StampOptions = {
+  id: "lips",
+  feature: "lips",
+  regionIds: { lip_upper: "lip-upper", lip_lower: "lip-lower" },
+};
+
+/** Stamp anchor targets from the (caricatured) landmarks, in output px. */
+function landmarkTargets(
+  st: CompiledStamp,
+  canon: readonly Pt[],
+  T: Similarity,
+): Record<string, Pt> {
+  const out: Record<string, Pt> = {};
+  for (const [name, idx] of Object.entries(st.landmarks)) {
+    if (idx === null) continue;
+    const p = canon[idx];
+    if (p) out[name] = apply(T, p);
+  }
+  return out;
+}
+
+/**
+ * Ear anchors from the ear contour (ears have no mesh landmarks): `top` and `lobe` are its
+ * extremes along the face's vertical, `front` the middle of where it meets the face.
+ */
+export function earTargets(arc: readonly Pt[], down: Pt): Record<string, Pt> {
+  let top = arc[0]!;
+  let lobe = arc[0]!;
+  const h = (p: Pt) => p[0] * down[0] + p[1] * down[1];
+  for (const p of arc) {
+    if (h(p) < h(top)) top = p;
+    if (h(p) > h(lobe)) lobe = p;
+  }
+  const a = arc[0]!;
+  const b = arc[arc.length - 1]!;
+  return { top, lobe, front: [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2] };
 }
 
 function normalize(p: Pt): Pt {

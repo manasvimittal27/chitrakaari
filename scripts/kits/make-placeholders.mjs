@@ -50,7 +50,7 @@ function write(kit, name, body) {
 // ---------------------------------------------------------------- feature stamps -----------
 
 /** Almond eye. `tail` extends the outer corner (Madhubani flick, Pattachitra long fish eye). */
-function eye({ inner, outer, top, bottom, irisR, tail = 0, title }) {
+function eye({ inner, outer, top, bottom, irisR, tail = 0, grow = 0, title }) {
   const [ix, iy] = inner;
   const [ox, oy] = outer;
   // control height so the curve's midpoint passes through the top / bottom anchor
@@ -65,6 +65,11 @@ function eye({ inner, outer, top, bottom, irisR, tail = 0, title }) {
     lines.push(
       `M${ox},${oy} C${ox + tail * 0.4},${oy - 15} ${ox + tail * 0.8},${oy - 25} ${ox + tail},${oy - 40}`,
     );
+  // anchors sit `grow` of the way in from the drawn corners, so the stamp draws the eye larger
+  // than the person's own (Madhubani's oversized almond)
+  const towards = (p, q) => [f(p[0] + (q[0] - p[0]) * grow), f(p[1] + (q[1] - p[1]) * grow)];
+  inner = towards(inner, iris);
+  outer = towards(outer, iris);
   return svg({
     title,
     lines,
@@ -126,7 +131,6 @@ function lips({ bow, title }) {
       cornerR: [200, 500],
       top: [500, 430],
       bottom: [500, 612],
-      centre: [500, 515],
     },
   });
 }
@@ -334,6 +338,7 @@ function border({ outer, inner, kind, count, title }) {
   band(inner, H - outer, W - inner, H - inner, count, true);
   band(outer, inner, inner, H - inner, ny, false);
   band(W - outer, inner, W - inner, H - inner, ny, false);
+  regions.push({ r: "window", d: rect(inner) });
   return svg({ w: W, h: H, title, lines, regions });
 }
 
@@ -368,6 +373,7 @@ const STAMPS = {
       top: [500, 300],
       bottom: [500, 680],
       irisR: 150,
+      grow: 0.22,
       tail: 110,
       title: "Madhubani large almond eye (subject's left)",
     }),
@@ -383,6 +389,7 @@ const STAMPS = {
       top: [430, 380],
       bottom: [430, 600],
       irisR: 95,
+      grow: 0.15,
       tail: 180,
       title: "Pattachitra elongated eye (subject's left)",
     }),
