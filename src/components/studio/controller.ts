@@ -8,6 +8,7 @@ import { getStroke } from "perfect-freehand";
 
 import { ActiveTime } from "@/lib/canvas/active-time";
 import { MAX_POINTS } from "@/lib/canvas/log/codec";
+import { ensureDefs } from "@/lib/canvas/log/defs";
 import { pushCommand, redo, undo } from "@/lib/canvas/log/history";
 import type { Command, LogPoint, StrokeLog } from "@/lib/canvas/log/types";
 import { intToHex } from "@/lib/canvas/log/types";
@@ -16,6 +17,8 @@ import type { Rect } from "@/lib/canvas/render/surface";
 import type { StudioState } from "@/lib/canvas/worker/protocol";
 import type { StudioWorkerClient } from "@/lib/canvas/worker/client";
 import { clampView, IDENTITY, type View, viewTransform, zoomAbout } from "@/lib/canvas/view";
+import type { CompiledMotif } from "@/lib/kits/compiled";
+import { patternPlacements } from "@/lib/canvas/render/motif";
 import type { BrushPreset, StyleKit } from "@/lib/rekha/style/kit";
 import type { StudioTool } from "@/lib/analytics/events";
 
@@ -29,6 +32,12 @@ export interface ToolSettings {
   /** 0..100 */
   soft: number;
   stayInside: boolean;
+  /** Stamp tool: motif, size (px) and rotation (degrees). */
+  motifId: string | null;
+  stampSize: number;
+  stampRot: number;
+  /** Pattern brush. */
+  patternId: string | null;
 }
 
 export interface ControllerEvents {
@@ -36,6 +45,8 @@ export interface ControllerEvents {
   onCommand: (cmd: Command, log: StrokeLog) => void;
   onPicked: (color: number) => void;
   onFill: () => void;
+  onStamp?: (motifId: string) => void;
+  onPattern?: (patternId: string) => void;
 }
 
 const TAP_SLOP = 10;
@@ -187,6 +198,11 @@ export class StudioController {
       moved: false,
       cancelled: false,
     };
+    if (tool === "stamp" || tool === "pattern") {
+      this.stage.setPointerCapture?.(e.pointerId);
+      this.addPoint(e);
+      this.schedule();
+    }
     if (tool === "brush" || tool === "eraser") {
       this.stage.setPointerCapture?.(e.pointerId);
       this.addPoint(e);
@@ -209,7 +225,14 @@ export class StudioController {
     if (!s || s.id !== e.pointerId || s.cancelled) return;
     if (Math.hypot(e.clientX - s.startX, e.clientY - s.startY) > TAP_SLOP) s.moved = true;
     const { tool } = this.settings;
-    if (tool !== "brush" && tool !== "eraser") return;
+    if (tool === "stamp") {
+      // the ghost follows the finger; only the last position counts
+      s.pts.length = 0;
+      this.addPoint(e);
+      this.schedule();
+      return;
+    }
+    if (tool !== "brush" && tool !== "eraser" && tool !== "pattern") return;
     this.time.touch(performance.now());
     const events = e.getCoalescedEvents?.() ?? [e];
     for (const ce of events.length ? events : [e]) this.addPoint(ce);
@@ -228,6 +251,8 @@ export class StudioController {
     else if (tool === "eyedropper" && !s.moved) void this.pick(x, y);
     else if ((tool === "brush" || tool === "eraser") && s.pts.length)
       this.commitStroke(s.pts, s.clip);
+    else if (tool === "stamp" && s.pts.length) this.commitStamp(s.pts[s.pts.length - 1]!);
+    else if (tool === "pattern" && s.pts.length) this.commitPattern(s.pts);
   };
 
   private cancel = (e: PointerEvent) => {
@@ -268,6 +293,36 @@ export class StudioController {
     return this.kit.brushes.find((b) => b.id === id) ?? this.kit.brushes[0]!;
   }
 
+  private motif(id: string | null): CompiledMotif | null {
+    return this.kit.motifs.find((m) => m.id === id) ?? null;
+  }
+
+  /** Ghost of a motif on the overlay (Canvas 2D; the real pixels come from the worker). */
+  private drawMotif(m: CompiledMotif, x: number, y: number, size: number, rot: number) {
+    const g = this.overlay;
+    g.save();
+    g.translate(x, y);
+    g.rotate((rot * Math.PI) / 180);
+    g.scale(size, size);
+    const path = (subs: CompiledMotif["lines"]) => {
+      const p = new Path2D();
+      for (const sp of subs) {
+        const d = sp.d;
+        p.moveTo(d[0]!, d[1]!);
+        for (let i = 2; i + 5 < d.length; i += 6)
+          p.bezierCurveTo(d[i]!, d[i + 1]!, d[i + 2]!, d[i + 3]!, d[i + 4]!, d[i + 5]!);
+        if (sp.closed) p.closePath();
+      }
+      return p;
+    };
+    g.fillStyle = g.strokeStyle = intToHex(this.settings.color);
+    g.lineWidth = m.lineWeight;
+    g.lineCap = g.lineJoin = "round";
+    g.stroke(path(m.lines));
+    if (m.fills.length) g.fill(path(m.fills));
+    g.restore();
+  }
+
   private drawPreview() {
     this.raf = 0;
     this.clearOverlay();
@@ -279,6 +334,24 @@ export class StudioController {
     const box = this.stageBox();
     const k = (box.width / this.size.width) * this.view.scale * this.dpr;
     g.setTransform(k, 0, 0, k, this.view.x * this.dpr, this.view.y * this.dpr);
+    if (tool === "stamp") {
+      const m = this.motif(this.settings.motifId);
+      const p = s.pts[s.pts.length - 1]!;
+      if (m) {
+        g.globalAlpha = 0.75;
+        this.drawMotif(m, p[0], p[1], this.settings.stampSize, this.settings.stampRot);
+        g.globalAlpha = 1;
+      }
+      return;
+    }
+    if (tool === "pattern") {
+      const pat = this.kit.patterns.find((x) => x.id === this.settings.patternId);
+      const m = pat ? this.motif(pat.motifId) : null;
+      if (pat && m)
+        for (const pl of patternPlacements(s.pts, pat.spacing, pat.size, pat.rotateWithPath))
+          this.drawMotif(m, pl.x, pl.y, pl.size, pl.rot);
+      return;
+    }
     const outline = getStroke(
       s.pts.map(([x, y, p]) => [x, y, Math.max(0.05, p / 255)]),
       {
@@ -327,6 +400,7 @@ export class StudioController {
   }
 
   private run(cmd: Command) {
+    if (!ensureDefs(this.log.defs, this.kit, cmd)) return;
     this.log = pushCommand(this.log, cmd);
     this.events.onCommand(cmd, this.log);
     const log = this.log;
@@ -349,11 +423,40 @@ export class StudioController {
 
   private commitStroke(pts: LogPoint[], clip: number | null) {
     const { tool, color, brush, size, soft } = this.settings;
-    const cmd: Command =
-      tool === "eraser"
-        ? { t: "erase", size, soft, clip, pts, ts: this.ts() }
-        : { t: "stroke", tool: "brush", brush, color, size, soft, clip, pts, ts: this.ts() };
+    let cmd: Command;
+    if (tool === "eraser") {
+      cmd = { t: "erase", size, soft, clip, pts, ts: this.ts() };
+    } else {
+      cmd = { t: "stroke", tool: "brush", brush, color, size, soft, clip, pts, ts: this.ts() };
+      const preset = this.brushPreset(brush);
+      if (preset.texture && preset.texture !== "none") cmd.texture = preset.texture;
+      if (preset.texture === "kalam" && preset.inkFlow) cmd.ink = Math.round(preset.inkFlow * 100);
+    }
     this.run(cmd);
+  }
+
+  private commitStamp([x, y]: LogPoint) {
+    const { motifId, stampSize, stampRot, color } = this.settings;
+    if (!motifId) return;
+    this.run({
+      t: "stamp",
+      motifId,
+      x,
+      y,
+      s: Math.round(Math.min(2048, Math.max(4, stampSize))),
+      r: Math.round(stampRot * 100),
+      color,
+      ts: this.ts(),
+    });
+    this.events.onStamp?.(motifId);
+  }
+
+  private commitPattern(pts: LogPoint[]) {
+    const { patternId, color } = this.settings;
+    const pat = this.kit.patterns.find((p) => p.id === patternId);
+    if (!pat) return;
+    this.run({ t: "pattern", patternId: pat.id, pts, spacing: pat.spacing, color, ts: this.ts() });
+    this.events.onPattern?.(pat.id);
   }
 
   private async pick(x: number, y: number) {

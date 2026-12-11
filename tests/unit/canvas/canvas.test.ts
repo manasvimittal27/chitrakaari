@@ -95,7 +95,7 @@ describe("stroke log codec", () => {
 
   it("rejects bad versions and oversized logs", () => {
     const enc = JSON.parse(logToJson(sampleLog())) as Record<string, unknown>;
-    expect(() => decodeLog({ ...enc, v: 2 })).toThrow();
+    expect(() => decodeLog({ ...enc, v: 3 })).toThrow();
     expect(() => decodeLog("nope")).toThrow();
   });
 

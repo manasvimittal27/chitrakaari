@@ -167,6 +167,88 @@ export function SuppliesSheet({
             />
           </section>
 
+          {kit.enabledTools.includes("stamp") && kit.motifs.length > 0 && (
+            <section aria-labelledby="sp-motifs" className="flex flex-col gap-2">
+              <h3 id="sp-motifs" className="font-medium">
+                {t.motifs}
+              </h3>
+              <p className="-mt-1 text-sm text-muted-foreground">{t.motifHint}</p>
+              <div className="flex flex-wrap gap-2" role="radiogroup" aria-labelledby="sp-motifs">
+                {kit.motifs.map((m) => (
+                  <button
+                    key={m.id}
+                    type="button"
+                    role="radio"
+                    aria-checked={settings.motifId === m.id}
+                    aria-label={m.name}
+                    data-testid={`motif-${m.id}`}
+                    onClick={() =>
+                      onChange({ motifId: m.id, stampSize: m.defaultSize, tool: "stamp" })
+                    }
+                    className={cn(
+                      "flex size-14 items-center justify-center rounded-xl border bg-white p-1 outline-none focus-visible:ring-[3px] focus-visible:ring-ring",
+                      settings.motifId === m.id
+                        ? "border-foreground ring-2 ring-foreground"
+                        : "border-border",
+                    )}
+                  >
+                    {/* eslint-disable-next-line @next/next/no-img-element -- static kit asset */}
+                    <img src={m.url} alt="" className="size-full object-contain" />
+                  </button>
+                ))}
+              </div>
+              <LabelledSlider
+                label={t.stampSize}
+                value={settings.stampSize}
+                min={24}
+                max={1024}
+                step={4}
+                valueText={`${settings.stampSize}`}
+                onChange={(stampSize) => onChange({ stampSize })}
+                testId="stamp-size"
+              />
+              <LabelledSlider
+                label={t.stampTurn}
+                value={settings.stampRot}
+                min={-180}
+                max={180}
+                step={5}
+                valueText={`${settings.stampRot}°`}
+                onChange={(stampRot) => onChange({ stampRot })}
+                testId="stamp-turn"
+              />
+            </section>
+          )}
+
+          {kit.enabledTools.includes("pattern") && kit.patterns.length > 0 && (
+            <section aria-labelledby="sp-patterns" className="flex flex-col gap-2">
+              <h3 id="sp-patterns" className="font-medium">
+                {t.patterns}
+              </h3>
+              <p className="-mt-1 text-sm text-muted-foreground">{t.patternHint}</p>
+              <div className="flex flex-wrap gap-2" role="radiogroup" aria-labelledby="sp-patterns">
+                {kit.patterns.map((p) => (
+                  <button
+                    key={p.id}
+                    type="button"
+                    role="radio"
+                    aria-checked={settings.patternId === p.id}
+                    data-testid={`pattern-${p.id}`}
+                    onClick={() => onChange({ patternId: p.id, tool: "pattern" })}
+                    className={cn(
+                      "min-h-11 rounded-full border px-4 outline-none focus-visible:ring-[3px] focus-visible:ring-ring",
+                      settings.patternId === p.id
+                        ? "border-foreground bg-foreground text-background"
+                        : "border-border",
+                    )}
+                  >
+                    {p.name}
+                  </button>
+                ))}
+              </div>
+            </section>
+          )}
+
           <section aria-labelledby="sp-brushes" className="flex flex-col gap-2">
             <h3 id="sp-brushes" className="font-medium">
               {t.brushes}

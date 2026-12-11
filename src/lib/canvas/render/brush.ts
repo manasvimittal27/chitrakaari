@@ -115,18 +115,71 @@ export function brushShape(cmd: StrokeCommand, presets: readonly BrushPreset[]):
   return { size: cmd.size, thinning: p.thinning, smoothing: p.smoothing, streamline: p.streamline };
 }
 
+/**
+ * Kalam pen: the nib runs out of ink along the stroke. Pressure (and so width) falls with arc
+ * length; every new stroke is freshly inked. `ink` 0..100; 100 thins to 30% over ~30 brush widths.
+ */
+export function kalamPressure(pts: readonly LogPoint[], size: number, ink: number): LogPoint[] {
+  if (!ink) return pts.slice();
+  let s = 0;
+  const run = size * 30;
+  return pts.map((p, i) => {
+    if (i > 0) s += Math.hypot(p[0] - pts[i - 1]![0], p[1] - pts[i - 1]![1]);
+    const f = Math.max(0.3, 1 - (ink / 100) * (s / run));
+    return [p[0], p[1], Math.max(1, Math.round(p[2] * f)), p[3]] as LogPoint;
+  });
+}
+
+function hash3(x: number, y: number, seed: number): number {
+  let h = (Math.imul(x, 374761393) + Math.imul(y, 668265263) + Math.imul(seed, 2246822519)) >>> 0;
+  h = Math.imul(h ^ (h >>> 13), 1274126177) >>> 0;
+  return (h ^ (h >>> 16)) & 255;
+}
+
+/**
+ * Dry bamboo stick (Warli): the paste skips on the wall. Coverage is broken by integer value noise
+ * (coarse 8 px cells blended with 2 px grain), seeded from the stroke, so replays are identical.
+ */
+export function dryBamboo(cov: Uint8Array, rect: Rect, seed: number) {
+  const [rx, ry, rw, rh] = rect;
+  for (let y = 0; y < rh; y++) {
+    const ay = ry + y;
+    const cy = ay >> 3;
+    const fy = ay & 7;
+    for (let x = 0; x < rw; x++) {
+      const i = y * rw + x;
+      const a = cov[i]!;
+      if (!a) continue;
+      const ax = rx + x;
+      const cx = ax >> 3;
+      const fx = ax & 7;
+      const top = hash3(cx, cy, seed) * (8 - fx) + hash3(cx + 1, cy, seed) * fx;
+      const bot = hash3(cx, cy + 1, seed) * (8 - fx) + hash3(cx + 1, cy + 1, seed) * fx;
+      const coarse = (top * (8 - fy) + bot * fy) >> 6; // 0..255
+      const keep = (coarse * 3 + hash3(ax >> 1, ay >> 1, seed)) >> 2;
+      const k = Math.min(255, Math.max(0, (keep - 64) * 3));
+      cov[i] = (a * k + 127) / 255;
+    }
+  }
+}
+
 export function drawStroke(
   s: Surface,
   l: RegionLookup,
   cmd: StrokeCommand,
   presets: readonly BrushPreset[],
 ): Rect | null {
+  const pts = cmd.texture === "kalam" ? kalamPressure(cmd.pts, cmd.size, cmd.ink ?? 0) : cmd.pts;
   const res = strokeCoverage(
-    strokePolygon(cmd.pts, brushShape(cmd, presets)),
+    strokePolygon(pts, brushShape(cmd, presets)),
     s,
     softRadius(cmd.soft, cmd.size),
   );
   if (!res) return null;
+  if (cmd.texture === "dry-bamboo") {
+    const p0 = cmd.pts[0]!;
+    dryBamboo(res.cov, res.rect, (p0[0] * 4099 + p0[1] * 131 + cmd.pts.length) | 0);
+  }
   const r = (cmd.color >> 16) & 0xff;
   const g = (cmd.color >> 8) & 0xff;
   const b = cmd.color & 0xff;

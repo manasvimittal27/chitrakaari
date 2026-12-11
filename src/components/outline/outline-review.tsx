@@ -112,6 +112,8 @@ export function OutlineReview({ artworkId }: { artworkId: string }) {
         uploaded: false,
       });
       trackEvent("outline_accepted", {
+        style: classicKit.slug,
+        persona: "portrait",
         caricature: final.options.caricature,
         detail: final.options.detail,
       });

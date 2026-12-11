@@ -8,7 +8,9 @@ import { decodeRegionsRle, regionsToRgba, rgbaToRegions } from "../../rekha/rast
 import { getKit } from "../../rekha/kits";
 import { hashTyped } from "../../rekha/math/hash";
 import { rgbaToPng } from "../../rekha/worker/png";
+import { ensureDefs } from "../log/defs";
 import { emptyLog } from "../log/types";
+import type { StyleKit } from "../../rekha/style/kit";
 import { Painter } from "../render/painter";
 import { paintedPixelShare } from "../render/progress";
 import { buildRegionLookup, type RegionLookup } from "../render/regions";
@@ -29,6 +31,7 @@ let painter: Painter | null = null;
 let lookup: RegionLookup | null = null;
 let view: OffscreenCanvasRenderingContext2D | null = null;
 let image: ImageData | null = null;
+let kitInUse: StyleKit | null = null;
 
 async function decodeRegions(src: RegionSource) {
   if (src.kind === "rle") return decodeRegionsRle(src.bytes);
@@ -79,9 +82,11 @@ async function init(req: InitRequest, reqId: number) {
   const surface: Surface = createSurface(width, height);
   const regionsHash = hashTyped(ids);
   const discarded = req.expectedHash !== null && req.expectedHash !== regionsHash;
+  kitInUse = kit;
+  const base = emptyLog(kit.slug, "", regionsHash, kit.version);
   const log = discarded
-    ? emptyLog(kit.slug, "", regionsHash)
-    : { ...emptyLog(kit.slug, "", regionsHash), cmds: req.cmds, cursor: req.cursor };
+    ? base
+    : { ...base, defs: structuredClone(req.defs), cmds: req.cmds, cursor: req.cursor };
   painter = new Painter({ surface, regions: lookup, brushes: kit.brushes }, log);
   image = new ImageData(surface.data as Uint8ClampedArray<ArrayBuffer>, width, height);
   if (req.canvas) {
@@ -131,6 +136,8 @@ async function handle(msg: ToStudioWorker) {
   if (!painter || !lookup) throw new Error("not initialised");
   switch (msg.type) {
     case "apply":
+      // stamps and patterns embed their motif in the log on first use (same as the main thread)
+      if (!ensureDefs(painter.log.defs, kitInUse!, msg.cmd)) throw new Error("unknown motif");
       present(painter.apply(msg.cmd));
       post({ type: "state", reqId: msg.reqId, state: state() });
       return;

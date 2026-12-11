@@ -62,7 +62,7 @@ export class Painter {
 
   private applyTop(cmd: Command): Rect | null {
     const s = this.ctx.surface;
-    const bounds = commandBounds(this.ctx, cmd);
+    const bounds = commandBounds(this.ctx, cmd, this.log.defs);
     const rect = bounds ? clampRect(bounds, s) : null;
     let patch: Patch | null = null;
     if (rect) {
@@ -74,7 +74,7 @@ export class Painter {
       }
     }
     this.patches.push(patch);
-    applyCommand(this.ctx, cmd);
+    applyCommand(this.ctx, cmd, this.log.defs);
     return rect;
   }
 

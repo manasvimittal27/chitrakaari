@@ -1,5 +1,5 @@
 import type { Rect } from "../render/surface";
-import type { Command } from "../log/types";
+import type { Command, LogDefs } from "../log/types";
 
 export type RegionSource =
   | { kind: "rle"; bytes: Uint8Array }
@@ -12,6 +12,8 @@ export interface InitRequest {
   /** Commands already in the log (the worker replays cmds[0..cursor)). */
   cmds: Command[];
   cursor: number;
+  /** Motif and pattern definitions saved with the log (v2). */
+  defs: LogDefs;
   /** regionsHash the log was painted on; on a mismatch the log is not replayed (discarded: true). */
   expectedHash: string | null;
   /** Paint canvas transferred with transferControlToOffscreen, when supported. */
