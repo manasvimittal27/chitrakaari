@@ -7,10 +7,12 @@ import { buildRegionLookup } from "@/lib/canvas/render/regions";
 import { createSurface } from "@/lib/canvas/render/surface";
 import { finalise, prepare, render, type RekhaInput } from "@/lib/rekha/engine";
 import { decodeMask } from "@/lib/rekha/intake/mask";
-import { classicKit } from "@/lib/rekha/kits/classic.kit";
+import { defaultKit } from "@/lib/rekha/kits";
 import { checkRegionInvariant } from "@/lib/rekha/raster/regions";
 
 import { syntheticInput } from "../../fixtures/rekha-synthetic";
+
+const classicKit = defaultKit();
 
 /**
  * "Fill never leaks" over 20 outlines: the real fixture portrait at all five likeness factors and

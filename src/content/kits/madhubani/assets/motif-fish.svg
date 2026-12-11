@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <title>Fish (placeholder: replace with the artisan drawing)</title>
+  <g id="lines" fill="none" stroke="#000" stroke-width="12" stroke-linecap="round">
+    <path d="M20,100 C60,40 130,40 160,100 C130,160 60,160 20,100 Z"/>
+    <path d="M160,100 L190,70 L190,130 Z"/>
+    <path d="M70,70 C85,100 85,100 70,130"/>
+    <path d="M100,65 C115,100 115,100 100,135"/>
+  </g>
+  <g id="regions" fill="#ccc" opacity="0.4">
+    <path data-region="fill" d="M38,92 A7,7 0 1 0 52,92 A7,7 0 1 0 38,92 Z"/>
+  </g>
+</svg>

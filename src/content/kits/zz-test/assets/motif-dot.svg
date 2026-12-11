@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <title>Dot (placeholder: replace with the artisan drawing)</title>
+  <g id="lines" fill="none" stroke="#000" stroke-width="12" stroke-linecap="round">
+    <path d="M50,50 L50.5,50"/>
+  </g>
+  <g id="regions" fill="#ccc" opacity="0.4">
+    <path data-region="fill" d="M20,50 A30,30 0 1 0 80,50 A30,30 0 1 0 20,50 Z"/>
+  </g>
+</svg>

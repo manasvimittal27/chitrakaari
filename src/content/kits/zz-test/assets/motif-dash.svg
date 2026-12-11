@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <title>Dash (placeholder: replace with the artisan drawing)</title>
+  <g id="lines" fill="none" stroke="#000" stroke-width="12" stroke-linecap="round">
+    <path d="M15,50 L85,50"/>
+  </g>
+</svg>

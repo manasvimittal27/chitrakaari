@@ -1,0 +1,242 @@
+{
+  "v": 2,
+  "slug": "madhubani",
+  "name": "Madhubani",
+  "labelSuffix": "-inspired",
+  "region": "Mithila, Bihar",
+  "story": "Madhubani comes from the Mithila region of Bihar, where women have long painted the walls and floors of their homes for weddings and festivals. Figures are drawn with a bold double outline, large almond eyes and arched brows, and every empty space is filled with fine lines, fish, peacocks and lotuses. Colours came from turmeric, marigold, safflower, leaves and lamp soot.",
+  "sample": "assets/sample.svg",
+  "hidden": false,
+  "palette": [
+    {
+      "name": "Turmeric Yellow",
+      "hex": "#E3A21A",
+      "origin": "turmeric root",
+      "group": "skin"
+    },
+    {
+      "name": "Marigold Orange",
+      "hex": "#E8731C",
+      "origin": "marigold flowers",
+      "group": "cloth"
+    },
+    {
+      "name": "Kusum Red",
+      "hex": "#C1272D",
+      "origin": "kusum (safflower) flowers",
+      "group": "cloth"
+    },
+    {
+      "name": "Leaf Green",
+      "hex": "#3E7B3A",
+      "origin": "bean and leaf juice",
+      "group": "cloth"
+    },
+    {
+      "name": "Soot Black",
+      "hex": "#1B1B1B",
+      "origin": "lamp soot",
+      "group": "hair"
+    },
+    {
+      "name": "Neel Indigo",
+      "hex": "#1F3A93",
+      "origin": "indigo plant",
+      "group": "accent"
+    },
+    {
+      "name": "Gulabi Pink",
+      "hex": "#D94F7B",
+      "origin": "rose and kusum mix",
+      "group": "accent"
+    },
+    {
+      "name": "Rice Paper",
+      "hex": "#F6EEDC",
+      "origin": "handmade paper",
+      "group": "ground"
+    }
+  ],
+  "paperTexture": {
+    "base": "#F6EEDC",
+    "grain": 0.45,
+    "seed": 11
+  },
+  "backgroundColor": "#F6EEDC",
+  "lineColor": "#1B1B1B",
+  "borderSvg": "assets/border.svg",
+  "enabledTools": ["fill", "brush", "eraser", "eyedropper", "stamp", "pattern"],
+  "brushes": [
+    {
+      "id": "fine",
+      "name": "Fine",
+      "size": 10,
+      "softness": 0.1,
+      "thinning": 0.55,
+      "smoothing": 0.5,
+      "streamline": 0.5
+    },
+    {
+      "id": "round",
+      "name": "Round",
+      "size": 28,
+      "softness": 0.25,
+      "thinning": 0.5,
+      "smoothing": 0.55,
+      "streamline": 0.5
+    },
+    {
+      "id": "wash",
+      "name": "Soft wash",
+      "size": 70,
+      "softness": 0.8,
+      "thinning": 0.2,
+      "smoothing": 0.6,
+      "streamline": 0.6
+    },
+    {
+      "id": "liner",
+      "name": "Fine-nib liner",
+      "size": 6,
+      "softness": 0.0,
+      "thinning": 0.3,
+      "smoothing": 0.6,
+      "streamline": 0.55,
+      "texture": "kalam",
+      "inkFlow": 0.2
+    }
+  ],
+  "motifs": [
+    {
+      "id": "fish",
+      "name": "Fish",
+      "svgPath": "assets/motif-fish.svg",
+      "defaultSize": 220
+    },
+    {
+      "id": "peacock",
+      "name": "Peacock",
+      "svgPath": "assets/motif-peacock.svg",
+      "defaultSize": 280
+    },
+    {
+      "id": "lotus",
+      "name": "Lotus",
+      "svgPath": "assets/motif-lotus.svg",
+      "defaultSize": 200
+    },
+    {
+      "id": "dot",
+      "name": "Dot",
+      "svgPath": "assets/motif-dot.svg",
+      "defaultSize": 24
+    }
+  ],
+  "patterns": [
+    {
+      "id": "dots",
+      "name": "Dotted line",
+      "motifId": "dot",
+      "spacing": 22,
+      "size": 12,
+      "rotateWithPath": false
+    }
+  ],
+  "credits": {
+    "artistName": "Placeholder artist",
+    "artistLocation": "To be confirmed",
+    "royaltyPercent": 0,
+    "consentRecorded": false
+  },
+  "defaults": {
+    "caricature": 1.15,
+    "detail": 0
+  },
+  "line": {
+    "weight": 5,
+    "taper": [0.12, 0.12],
+    "tip": 0.4,
+    "doubleLineOffset": 9,
+    "wobbleAmplitude": 1.2,
+    "wobbleWavelength": 90,
+    "wobbleSeed": 1103,
+    "perFeature": {
+      "hair": {
+        "weight": 6
+      },
+      "face": {
+        "weight": 6
+      },
+      "clothes": {
+        "weight": 6
+      },
+      "eye": {
+        "weight": 4.5,
+        "doubleLineOffset": 0
+      },
+      "iris": {
+        "weight": 4,
+        "doubleLineOffset": 0
+      },
+      "brow": {
+        "weight": 4.5,
+        "doubleLineOffset": 0
+      },
+      "nose": {
+        "weight": 4.5,
+        "doubleLineOffset": 0
+      },
+      "lips": {
+        "weight": 4.5,
+        "doubleLineOffset": 0
+      },
+      "pattern": {
+        "weight": 3,
+        "doubleLineOffset": 0
+      },
+      "detail": {
+        "weight": 2.5,
+        "doubleLineOffset": 0,
+        "taper": [0.3, 0.3],
+        "tip": 0.2
+      }
+    }
+  },
+  "featureStamps": {
+    "eyeLeft": {
+      "svg": "assets/eye-left.svg"
+    },
+    "eyeRight": {
+      "mirrorOf": "eyeLeft"
+    },
+    "browLeft": {
+      "svg": "assets/brow-left.svg"
+    },
+    "browRight": {
+      "mirrorOf": "browLeft"
+    },
+    "nose": {
+      "svg": "assets/nose.svg"
+    },
+    "lips": {
+      "svg": "assets/lips.svg"
+    },
+    "ear": {
+      "svg": "assets/ear.svg"
+    }
+  },
+  "hairStyle": {
+    "outline": "silhouette-smooth",
+    "fill": "parallel-lines",
+    "spacing": 18,
+    "angleFrom": "parting"
+  },
+  "faceRules": {
+    "showFeatures": true,
+    "figure": "natural",
+    "pupils": true,
+    "pupilRatio": 0.45,
+    "noseBridge": "never",
+    "mouthLine": true
+  }
+}

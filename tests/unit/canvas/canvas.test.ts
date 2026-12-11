@@ -12,8 +12,10 @@ import { Painter } from "@/lib/canvas/render/painter";
 import { clampView, IDENTITY, zoomAbout } from "@/lib/canvas/view";
 import { pressureFromEvent } from "@/lib/canvas/pressure";
 import { ActiveTime } from "@/lib/canvas/active-time";
-import { classicKit } from "@/lib/rekha/kits/classic.kit";
+import { defaultKit } from "@/lib/rekha/kits";
 import { hashTyped } from "@/lib/rekha/math/hash";
+
+const classicKit = defaultKit();
 
 const W = 200;
 const H = 250;

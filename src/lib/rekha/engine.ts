@@ -133,7 +133,7 @@ export function render(prep: Prepared, opts: Partial<RekhaOptions>): RekhaPrevie
 
   t0 = now();
   const renderer = getRenderer(kit.renderer);
-  const rng = mulberry32(seed);
+  const rng = mulberry32((seed ^ kit.lines.wobbleSeed) >>> 0);
   const lines = paths
     .map((p) => renderer.renderFeature(p, kit, rng))
     .filter((l): l is RenderedLine => !!l);

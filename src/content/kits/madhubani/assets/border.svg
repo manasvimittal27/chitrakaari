@@ -1,0 +1,229 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2048 2560">
+  <title>Madhubani border (placeholder: replace with the artisan drawing)</title>
+  <g id="lines" fill="none" stroke="#000" stroke-width="8" stroke-linecap="round">
+    <path d="M40,40 H2008 V2520 H40 Z"/>
+    <path d="M150,150 H1898 V2410 H150 Z"/>
+    <path d="M150,150 L186.4,40 L222.8,150 Z"/>
+    <path d="M222.8,150 L259.3,40 L295.7,150 Z"/>
+    <path d="M295.7,150 L332.1,40 L368.5,150 Z"/>
+    <path d="M368.5,150 L404.9,40 L441.3,150 Z"/>
+    <path d="M441.3,150 L477.8,40 L514.2,150 Z"/>
+    <path d="M514.2,150 L550.6,40 L587,150 Z"/>
+    <path d="M587,150 L623.4,40 L659.8,150 Z"/>
+    <path d="M659.8,150 L696.3,40 L732.7,150 Z"/>
+    <path d="M732.7,150 L769.1,40 L805.5,150 Z"/>
+    <path d="M805.5,150 L841.9,40 L878.3,150 Z"/>
+    <path d="M878.3,150 L914.8,40 L951.2,150 Z"/>
+    <path d="M951.2,150 L987.6,40 L1024,150 Z"/>
+    <path d="M1024,150 L1060.4,40 L1096.8,150 Z"/>
+    <path d="M1096.8,150 L1133.3,40 L1169.7,150 Z"/>
+    <path d="M1169.7,150 L1206.1,40 L1242.5,150 Z"/>
+    <path d="M1242.5,150 L1278.9,40 L1315.3,150 Z"/>
+    <path d="M1315.3,150 L1351.8,40 L1388.2,150 Z"/>
+    <path d="M1388.2,150 L1424.6,40 L1461,150 Z"/>
+    <path d="M1461,150 L1497.4,40 L1533.8,150 Z"/>
+    <path d="M1533.8,150 L1570.3,40 L1606.7,150 Z"/>
+    <path d="M1606.7,150 L1643.1,40 L1679.5,150 Z"/>
+    <path d="M1679.5,150 L1715.9,40 L1752.3,150 Z"/>
+    <path d="M1752.3,150 L1788.8,40 L1825.2,150 Z"/>
+    <path d="M1825.2,150 L1861.6,40 L1898,150 Z"/>
+    <path d="M150,2410 L186.4,2520 L222.8,2410 Z"/>
+    <path d="M222.8,2410 L259.3,2520 L295.7,2410 Z"/>
+    <path d="M295.7,2410 L332.1,2520 L368.5,2410 Z"/>
+    <path d="M368.5,2410 L404.9,2520 L441.3,2410 Z"/>
+    <path d="M441.3,2410 L477.8,2520 L514.2,2410 Z"/>
+    <path d="M514.2,2410 L550.6,2520 L587,2410 Z"/>
+    <path d="M587,2410 L623.4,2520 L659.8,2410 Z"/>
+    <path d="M659.8,2410 L696.3,2520 L732.7,2410 Z"/>
+    <path d="M732.7,2410 L769.1,2520 L805.5,2410 Z"/>
+    <path d="M805.5,2410 L841.9,2520 L878.3,2410 Z"/>
+    <path d="M878.3,2410 L914.8,2520 L951.2,2410 Z"/>
+    <path d="M951.2,2410 L987.6,2520 L1024,2410 Z"/>
+    <path d="M1024,2410 L1060.4,2520 L1096.8,2410 Z"/>
+    <path d="M1096.8,2410 L1133.3,2520 L1169.7,2410 Z"/>
+    <path d="M1169.7,2410 L1206.1,2520 L1242.5,2410 Z"/>
+    <path d="M1242.5,2410 L1278.9,2520 L1315.3,2410 Z"/>
+    <path d="M1315.3,2410 L1351.8,2520 L1388.2,2410 Z"/>
+    <path d="M1388.2,2410 L1424.6,2520 L1461,2410 Z"/>
+    <path d="M1461,2410 L1497.4,2520 L1533.8,2410 Z"/>
+    <path d="M1533.8,2410 L1570.3,2520 L1606.7,2410 Z"/>
+    <path d="M1606.7,2410 L1643.1,2520 L1679.5,2410 Z"/>
+    <path d="M1679.5,2410 L1715.9,2520 L1752.3,2410 Z"/>
+    <path d="M1752.3,2410 L1788.8,2520 L1825.2,2410 Z"/>
+    <path d="M1825.2,2410 L1861.6,2520 L1898,2410 Z"/>
+    <path d="M150,150 L40,186.5 L150,222.9 Z"/>
+    <path d="M150,222.9 L40,259.4 L150,295.8 Z"/>
+    <path d="M150,295.8 L40,332.3 L150,368.7 Z"/>
+    <path d="M150,368.7 L40,405.2 L150,441.6 Z"/>
+    <path d="M150,441.6 L40,478.1 L150,514.5 Z"/>
+    <path d="M150,514.5 L40,551 L150,587.4 Z"/>
+    <path d="M150,587.4 L40,623.9 L150,660.3 Z"/>
+    <path d="M150,660.3 L40,696.8 L150,733.2 Z"/>
+    <path d="M150,733.2 L40,769.7 L150,806.1 Z"/>
+    <path d="M150,806.1 L40,842.6 L150,879 Z"/>
+    <path d="M150,879 L40,915.5 L150,951.9 Z"/>
+    <path d="M150,951.9 L40,988.4 L150,1024.8 Z"/>
+    <path d="M150,1024.8 L40,1061.3 L150,1097.7 Z"/>
+    <path d="M150,1097.7 L40,1134.2 L150,1170.6 Z"/>
+    <path d="M150,1170.6 L40,1207.1 L150,1243.5 Z"/>
+    <path d="M150,1243.5 L40,1280 L150,1316.5 Z"/>
+    <path d="M150,1316.5 L40,1352.9 L150,1389.4 Z"/>
+    <path d="M150,1389.4 L40,1425.8 L150,1462.3 Z"/>
+    <path d="M150,1462.3 L40,1498.7 L150,1535.2 Z"/>
+    <path d="M150,1535.2 L40,1571.6 L150,1608.1 Z"/>
+    <path d="M150,1608.1 L40,1644.5 L150,1681 Z"/>
+    <path d="M150,1681 L40,1717.4 L150,1753.9 Z"/>
+    <path d="M150,1753.9 L40,1790.3 L150,1826.8 Z"/>
+    <path d="M150,1826.8 L40,1863.2 L150,1899.7 Z"/>
+    <path d="M150,1899.7 L40,1936.1 L150,1972.6 Z"/>
+    <path d="M150,1972.6 L40,2009 L150,2045.5 Z"/>
+    <path d="M150,2045.5 L40,2081.9 L150,2118.4 Z"/>
+    <path d="M150,2118.4 L40,2154.8 L150,2191.3 Z"/>
+    <path d="M150,2191.3 L40,2227.7 L150,2264.2 Z"/>
+    <path d="M150,2264.2 L40,2300.6 L150,2337.1 Z"/>
+    <path d="M150,2337.1 L40,2373.5 L150,2410 Z"/>
+    <path d="M1898,150 L2008,186.5 L1898,222.9 Z"/>
+    <path d="M1898,222.9 L2008,259.4 L1898,295.8 Z"/>
+    <path d="M1898,295.8 L2008,332.3 L1898,368.7 Z"/>
+    <path d="M1898,368.7 L2008,405.2 L1898,441.6 Z"/>
+    <path d="M1898,441.6 L2008,478.1 L1898,514.5 Z"/>
+    <path d="M1898,514.5 L2008,551 L1898,587.4 Z"/>
+    <path d="M1898,587.4 L2008,623.9 L1898,660.3 Z"/>
+    <path d="M1898,660.3 L2008,696.8 L1898,733.2 Z"/>
+    <path d="M1898,733.2 L2008,769.7 L1898,806.1 Z"/>
+    <path d="M1898,806.1 L2008,842.6 L1898,879 Z"/>
+    <path d="M1898,879 L2008,915.5 L1898,951.9 Z"/>
+    <path d="M1898,951.9 L2008,988.4 L1898,1024.8 Z"/>
+    <path d="M1898,1024.8 L2008,1061.3 L1898,1097.7 Z"/>
+    <path d="M1898,1097.7 L2008,1134.2 L1898,1170.6 Z"/>
+    <path d="M1898,1170.6 L2008,1207.1 L1898,1243.5 Z"/>
+    <path d="M1898,1243.5 L2008,1280 L1898,1316.5 Z"/>
+    <path d="M1898,1316.5 L2008,1352.9 L1898,1389.4 Z"/>
+    <path d="M1898,1389.4 L2008,1425.8 L1898,1462.3 Z"/>
+    <path d="M1898,1462.3 L2008,1498.7 L1898,1535.2 Z"/>
+    <path d="M1898,1535.2 L2008,1571.6 L1898,1608.1 Z"/>
+    <path d="M1898,1608.1 L2008,1644.5 L1898,1681 Z"/>
+    <path d="M1898,1681 L2008,1717.4 L1898,1753.9 Z"/>
+    <path d="M1898,1753.9 L2008,1790.3 L1898,1826.8 Z"/>
+    <path d="M1898,1826.8 L2008,1863.2 L1898,1899.7 Z"/>
+    <path d="M1898,1899.7 L2008,1936.1 L1898,1972.6 Z"/>
+    <path d="M1898,1972.6 L2008,2009 L1898,2045.5 Z"/>
+    <path d="M1898,2045.5 L2008,2081.9 L1898,2118.4 Z"/>
+    <path d="M1898,2118.4 L2008,2154.8 L1898,2191.3 Z"/>
+    <path d="M1898,2191.3 L2008,2227.7 L1898,2264.2 Z"/>
+    <path d="M1898,2264.2 L2008,2300.6 L1898,2337.1 Z"/>
+    <path d="M1898,2337.1 L2008,2373.5 L1898,2410 Z"/>
+  </g>
+  <g id="regions" fill="#ccc" opacity="0.4">
+    <path data-region="border" d="M150,150 L186.4,40 L222.8,150 Z"/>
+    <path data-region="border" d="M222.8,150 L259.3,40 L295.7,150 Z"/>
+    <path data-region="border" d="M295.7,150 L332.1,40 L368.5,150 Z"/>
+    <path data-region="border" d="M368.5,150 L404.9,40 L441.3,150 Z"/>
+    <path data-region="border" d="M441.3,150 L477.8,40 L514.2,150 Z"/>
+    <path data-region="border" d="M514.2,150 L550.6,40 L587,150 Z"/>
+    <path data-region="border" d="M587,150 L623.4,40 L659.8,150 Z"/>
+    <path data-region="border" d="M659.8,150 L696.3,40 L732.7,150 Z"/>
+    <path data-region="border" d="M732.7,150 L769.1,40 L805.5,150 Z"/>
+    <path data-region="border" d="M805.5,150 L841.9,40 L878.3,150 Z"/>
+    <path data-region="border" d="M878.3,150 L914.8,40 L951.2,150 Z"/>
+    <path data-region="border" d="M951.2,150 L987.6,40 L1024,150 Z"/>
+    <path data-region="border" d="M1024,150 L1060.4,40 L1096.8,150 Z"/>
+    <path data-region="border" d="M1096.8,150 L1133.3,40 L1169.7,150 Z"/>
+    <path data-region="border" d="M1169.7,150 L1206.1,40 L1242.5,150 Z"/>
+    <path data-region="border" d="M1242.5,150 L1278.9,40 L1315.3,150 Z"/>
+    <path data-region="border" d="M1315.3,150 L1351.8,40 L1388.2,150 Z"/>
+    <path data-region="border" d="M1388.2,150 L1424.6,40 L1461,150 Z"/>
+    <path data-region="border" d="M1461,150 L1497.4,40 L1533.8,150 Z"/>
+    <path data-region="border" d="M1533.8,150 L1570.3,40 L1606.7,150 Z"/>
+    <path data-region="border" d="M1606.7,150 L1643.1,40 L1679.5,150 Z"/>
+    <path data-region="border" d="M1679.5,150 L1715.9,40 L1752.3,150 Z"/>
+    <path data-region="border" d="M1752.3,150 L1788.8,40 L1825.2,150 Z"/>
+    <path data-region="border" d="M1825.2,150 L1861.6,40 L1898,150 Z"/>
+    <path data-region="border" d="M150,2410 L186.4,2520 L222.8,2410 Z"/>
+    <path data-region="border" d="M222.8,2410 L259.3,2520 L295.7,2410 Z"/>
+    <path data-region="border" d="M295.7,2410 L332.1,2520 L368.5,2410 Z"/>
+    <path data-region="border" d="M368.5,2410 L404.9,2520 L441.3,2410 Z"/>
+    <path data-region="border" d="M441.3,2410 L477.8,2520 L514.2,2410 Z"/>
+    <path data-region="border" d="M514.2,2410 L550.6,2520 L587,2410 Z"/>
+    <path data-region="border" d="M587,2410 L623.4,2520 L659.8,2410 Z"/>
+    <path data-region="border" d="M659.8,2410 L696.3,2520 L732.7,2410 Z"/>
+    <path data-region="border" d="M732.7,2410 L769.1,2520 L805.5,2410 Z"/>
+    <path data-region="border" d="M805.5,2410 L841.9,2520 L878.3,2410 Z"/>
+    <path data-region="border" d="M878.3,2410 L914.8,2520 L951.2,2410 Z"/>
+    <path data-region="border" d="M951.2,2410 L987.6,2520 L1024,2410 Z"/>
+    <path data-region="border" d="M1024,2410 L1060.4,2520 L1096.8,2410 Z"/>
+    <path data-region="border" d="M1096.8,2410 L1133.3,2520 L1169.7,2410 Z"/>
+    <path data-region="border" d="M1169.7,2410 L1206.1,2520 L1242.5,2410 Z"/>
+    <path data-region="border" d="M1242.5,2410 L1278.9,2520 L1315.3,2410 Z"/>
+    <path data-region="border" d="M1315.3,2410 L1351.8,2520 L1388.2,2410 Z"/>
+    <path data-region="border" d="M1388.2,2410 L1424.6,2520 L1461,2410 Z"/>
+    <path data-region="border" d="M1461,2410 L1497.4,2520 L1533.8,2410 Z"/>
+    <path data-region="border" d="M1533.8,2410 L1570.3,2520 L1606.7,2410 Z"/>
+    <path data-region="border" d="M1606.7,2410 L1643.1,2520 L1679.5,2410 Z"/>
+    <path data-region="border" d="M1679.5,2410 L1715.9,2520 L1752.3,2410 Z"/>
+    <path data-region="border" d="M1752.3,2410 L1788.8,2520 L1825.2,2410 Z"/>
+    <path data-region="border" d="M1825.2,2410 L1861.6,2520 L1898,2410 Z"/>
+    <path data-region="border" d="M150,150 L40,186.5 L150,222.9 Z"/>
+    <path data-region="border" d="M150,222.9 L40,259.4 L150,295.8 Z"/>
+    <path data-region="border" d="M150,295.8 L40,332.3 L150,368.7 Z"/>
+    <path data-region="border" d="M150,368.7 L40,405.2 L150,441.6 Z"/>
+    <path data-region="border" d="M150,441.6 L40,478.1 L150,514.5 Z"/>
+    <path data-region="border" d="M150,514.5 L40,551 L150,587.4 Z"/>
+    <path data-region="border" d="M150,587.4 L40,623.9 L150,660.3 Z"/>
+    <path data-region="border" d="M150,660.3 L40,696.8 L150,733.2 Z"/>
+    <path data-region="border" d="M150,733.2 L40,769.7 L150,806.1 Z"/>
+    <path data-region="border" d="M150,806.1 L40,842.6 L150,879 Z"/>
+    <path data-region="border" d="M150,879 L40,915.5 L150,951.9 Z"/>
+    <path data-region="border" d="M150,951.9 L40,988.4 L150,1024.8 Z"/>
+    <path data-region="border" d="M150,1024.8 L40,1061.3 L150,1097.7 Z"/>
+    <path data-region="border" d="M150,1097.7 L40,1134.2 L150,1170.6 Z"/>
+    <path data-region="border" d="M150,1170.6 L40,1207.1 L150,1243.5 Z"/>
+    <path data-region="border" d="M150,1243.5 L40,1280 L150,1316.5 Z"/>
+    <path data-region="border" d="M150,1316.5 L40,1352.9 L150,1389.4 Z"/>
+    <path data-region="border" d="M150,1389.4 L40,1425.8 L150,1462.3 Z"/>
+    <path data-region="border" d="M150,1462.3 L40,1498.7 L150,1535.2 Z"/>
+    <path data-region="border" d="M150,1535.2 L40,1571.6 L150,1608.1 Z"/>
+    <path data-region="border" d="M150,1608.1 L40,1644.5 L150,1681 Z"/>
+    <path data-region="border" d="M150,1681 L40,1717.4 L150,1753.9 Z"/>
+    <path data-region="border" d="M150,1753.9 L40,1790.3 L150,1826.8 Z"/>
+    <path data-region="border" d="M150,1826.8 L40,1863.2 L150,1899.7 Z"/>
+    <path data-region="border" d="M150,1899.7 L40,1936.1 L150,1972.6 Z"/>
+    <path data-region="border" d="M150,1972.6 L40,2009 L150,2045.5 Z"/>
+    <path data-region="border" d="M150,2045.5 L40,2081.9 L150,2118.4 Z"/>
+    <path data-region="border" d="M150,2118.4 L40,2154.8 L150,2191.3 Z"/>
+    <path data-region="border" d="M150,2191.3 L40,2227.7 L150,2264.2 Z"/>
+    <path data-region="border" d="M150,2264.2 L40,2300.6 L150,2337.1 Z"/>
+    <path data-region="border" d="M150,2337.1 L40,2373.5 L150,2410 Z"/>
+    <path data-region="border" d="M1898,150 L2008,186.5 L1898,222.9 Z"/>
+    <path data-region="border" d="M1898,222.9 L2008,259.4 L1898,295.8 Z"/>
+    <path data-region="border" d="M1898,295.8 L2008,332.3 L1898,368.7 Z"/>
+    <path data-region="border" d="M1898,368.7 L2008,405.2 L1898,441.6 Z"/>
+    <path data-region="border" d="M1898,441.6 L2008,478.1 L1898,514.5 Z"/>
+    <path data-region="border" d="M1898,514.5 L2008,551 L1898,587.4 Z"/>
+    <path data-region="border" d="M1898,587.4 L2008,623.9 L1898,660.3 Z"/>
+    <path data-region="border" d="M1898,660.3 L2008,696.8 L1898,733.2 Z"/>
+    <path data-region="border" d="M1898,733.2 L2008,769.7 L1898,806.1 Z"/>
+    <path data-region="border" d="M1898,806.1 L2008,842.6 L1898,879 Z"/>
+    <path data-region="border" d="M1898,879 L2008,915.5 L1898,951.9 Z"/>
+    <path data-region="border" d="M1898,951.9 L2008,988.4 L1898,1024.8 Z"/>
+    <path data-region="border" d="M1898,1024.8 L2008,1061.3 L1898,1097.7 Z"/>
+    <path data-region="border" d="M1898,1097.7 L2008,1134.2 L1898,1170.6 Z"/>
+    <path data-region="border" d="M1898,1170.6 L2008,1207.1 L1898,1243.5 Z"/>
+    <path data-region="border" d="M1898,1243.5 L2008,1280 L1898,1316.5 Z"/>
+    <path data-region="border" d="M1898,1316.5 L2008,1352.9 L1898,1389.4 Z"/>
+    <path data-region="border" d="M1898,1389.4 L2008,1425.8 L1898,1462.3 Z"/>
+    <path data-region="border" d="M1898,1462.3 L2008,1498.7 L1898,1535.2 Z"/>
+    <path data-region="border" d="M1898,1535.2 L2008,1571.6 L1898,1608.1 Z"/>
+    <path data-region="border" d="M1898,1608.1 L2008,1644.5 L1898,1681 Z"/>
+    <path data-region="border" d="M1898,1681 L2008,1717.4 L1898,1753.9 Z"/>
+    <path data-region="border" d="M1898,1753.9 L2008,1790.3 L1898,1826.8 Z"/>
+    <path data-region="border" d="M1898,1826.8 L2008,1863.2 L1898,1899.7 Z"/>
+    <path data-region="border" d="M1898,1899.7 L2008,1936.1 L1898,1972.6 Z"/>
+    <path data-region="border" d="M1898,1972.6 L2008,2009 L1898,2045.5 Z"/>
+    <path data-region="border" d="M1898,2045.5 L2008,2081.9 L1898,2118.4 Z"/>
+    <path data-region="border" d="M1898,2118.4 L2008,2154.8 L1898,2191.3 Z"/>
+    <path data-region="border" d="M1898,2191.3 L2008,2227.7 L1898,2264.2 Z"/>
+    <path data-region="border" d="M1898,2264.2 L2008,2300.6 L1898,2337.1 Z"/>
+    <path data-region="border" d="M1898,2337.1 L2008,2373.5 L1898,2410 Z"/>
+  </g>
+</svg>

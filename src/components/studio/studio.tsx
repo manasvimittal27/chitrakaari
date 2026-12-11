@@ -33,7 +33,7 @@ import { StudioWorkerClient } from "@/lib/canvas/worker/client";
 import type { RegionSource, StudioState } from "@/lib/canvas/worker/protocol";
 import { currentDeviceClass } from "@/lib/rekha/intake/device";
 import { getKit } from "@/lib/rekha/kits";
-import { classicKit } from "@/lib/rekha/kits/classic.kit";
+import { defaultKit } from "@/lib/rekha/kits";
 import type { StyleKit } from "@/lib/rekha/style/kit";
 import { loadOutline, saveOutline } from "@/lib/rekha/store";
 import { uploadOutline } from "@/lib/rekha/upload";
@@ -46,6 +46,8 @@ import { pushRecent } from "./color";
 import { StudioController, type Tool, type ToolSettings } from "./controller";
 import { SignSheet } from "./sign-sheet";
 import { SuppliesSheet } from "./supplies-sheet";
+
+const classicKit = defaultKit();
 
 const t = messages.studio;
 const ART_W = 2048;

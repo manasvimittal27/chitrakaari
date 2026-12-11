@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <title>Maang tikka (placeholder: replace with the artisan drawing)</title>
+  <g id="lines" fill="none" stroke="#000" stroke-width="12" stroke-linecap="round">
+    <path d="M100,10 L100,100"/>
+    <path d="M100,100 C70,110 70,160 100,180 C130,160 130,110 100,100 Z"/>
+  </g>
+  <g id="regions" fill="#ccc" opacity="0.4">
+    <path data-region="fill" d="M86,140 A14,14 0 1 0 114,140 A14,14 0 1 0 86,140 Z"/>
+  </g>
+</svg>

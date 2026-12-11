@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1000">
+  <title>Test eye (placeholder: replace with the artisan drawing)</title>
+  <g id="lines" fill="none" stroke="#000" stroke-width="12" stroke-linecap="round">
+    <path d="M200,500 C320,300 680,300 800,500 C680,700 320,700 200,500 Z"/>
+    <path d="M380,500 A120,120 0 1 0 620,500 A120,120 0 1 0 380,500 Z"/>
+  </g>
+  <g id="regions" fill="#ccc" opacity="0.4">
+    <path data-region="eye_white" d="M200,500 C320,300 680,300 800,500 C680,700 320,700 200,500 Z"/>
+    <path data-region="iris" d="M380,500 A120,120 0 1 0 620,500 A120,120 0 1 0 380,500 Z"/>
+    <path data-region="pupil" d="M446,500 A54,54 0 1 0 554,500 A54,54 0 1 0 446,500 Z"/>
+  </g>
+  <g id="anchors" fill="#e00">
+    <circle id="a-outer" cx="800" cy="500" r="8"/>
+    <circle id="a-inner" cx="200" cy="500" r="8"/>
+    <circle id="a-top" cx="500" cy="350" r="8"/>
+    <circle id="a-bottom" cx="500" cy="650" r="8"/>
+    <circle id="a-iris" cx="500" cy="500" r="8"/>
+  </g>
+</svg>

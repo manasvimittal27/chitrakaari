@@ -51,3 +51,7 @@ supabase/.branches
 
 # on-device models (fetched by scripts/fetch-models.mjs)
 /public/models/
+
+# compiled style kits (pnpm kits)
+/src/lib/rekha/kits/generated/
+/public/kits/

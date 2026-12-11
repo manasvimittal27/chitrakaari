@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1000">
+  <title>Madhubani large almond eye (subject's left) (placeholder: replace with the artisan drawing)</title>
+  <g id="lines" fill="none" stroke="#000" stroke-width="12" stroke-linecap="round">
+    <path d="M150,520 C290,230 710,230 850,500 C710,736.7 290,736.7 150,520 Z"/>
+    <path d="M350,490 A150,150 0 1 0 650,490 A150,150 0 1 0 350,490 Z"/>
+    <path d="M850,500 C894,485 938,475 960,460"/>
+  </g>
+  <g id="regions" fill="#ccc" opacity="0.4">
+    <path data-region="eye_white" d="M150,520 C290,230 710,230 850,500 C710,736.7 290,736.7 150,520 Z"/>
+    <path data-region="iris" d="M350,490 A150,150 0 1 0 650,490 A150,150 0 1 0 350,490 Z"/>
+    <path data-region="pupil" d="M432.5,490 A67.5,67.5 0 1 0 567.5,490 A67.5,67.5 0 1 0 432.5,490 Z"/>
+  </g>
+  <g id="anchors" fill="#e00">
+    <circle id="a-outer" cx="850" cy="500" r="8"/>
+    <circle id="a-inner" cx="150" cy="520" r="8"/>
+    <circle id="a-top" cx="500" cy="300" r="8"/>
+    <circle id="a-bottom" cx="500" cy="680" r="8"/>
+    <circle id="a-iris" cx="500" cy="490" r="8"/>
+  </g>
+</svg>

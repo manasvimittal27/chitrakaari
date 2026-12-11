@@ -7,13 +7,15 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { decodeMask } from "../rekha/intake/mask";
 import type { IntakeAnalysis } from "../rekha/intake/protocol";
 import { renderOutline } from "../rekha/engine";
-import { classicKit } from "../rekha/kits/classic.kit";
+import { defaultKit } from "../rekha/kits";
 import { fnv1aString } from "../rekha/math/hash";
 import { REKHA_VERSION } from "../rekha/version";
 import type { Database } from "../supabase/database.types";
 import { LIKENESS_FACTORS } from "./assign";
 import { likenessRenderPath } from "./paths";
 import { canonicalMesh, shapeSignature } from "./shape";
+
+const classicKit = defaultKit();
 
 export async function renderAndUpload(
   supabase: SupabaseClient<Database>,

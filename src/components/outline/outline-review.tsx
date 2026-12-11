@@ -8,7 +8,7 @@ import { trackEvent } from "@/lib/analytics/events";
 import { currentDeviceClass } from "@/lib/rekha/intake/device";
 import { decodeMask } from "@/lib/rekha/intake/mask";
 import { clearCurrentIntake, type IntakeRecord, loadIntake } from "@/lib/rekha/intake/store";
-import { classicKit } from "@/lib/rekha/kits/classic.kit";
+import { defaultKit } from "@/lib/rekha/kits";
 import { saveOutline } from "@/lib/rekha/store";
 import { logOutlineRun, uploadOutline } from "@/lib/rekha/upload";
 import { OutlineWorkerClient } from "@/lib/rekha/worker/client";
@@ -16,6 +16,8 @@ import { createClient } from "@/lib/supabase/client";
 import { messages } from "@/messages/en";
 
 import { LabelledSlider } from "./labelled-slider";
+
+const classicKit = defaultKit();
 
 const t = messages.outline;
 type Phase = "loading" | "missing" | "ready" | "saving" | "error";

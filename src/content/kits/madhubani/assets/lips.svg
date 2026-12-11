@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1000">
+  <title>Madhubani lips (placeholder: replace with the artisan drawing)</title>
+  <g id="lines" fill="none" stroke="#000" stroke-width="12" stroke-linecap="round">
+    <path d="M200,500 C300,400 420,360 500,430 C580,360 700,400 800,500"/>
+    <path d="M200,500 C400,530 600,530 800,500"/>
+    <path d="M200,500 C350,650 650,650 800,500"/>
+  </g>
+  <g id="regions" fill="#ccc" opacity="0.4">
+    <path data-region="lip_upper" d="M200,500 C300,400 420,360 500,430 C580,360 700,400 800,500 C600,530 400,530 200,500 Z"/>
+    <path data-region="lip_lower" d="M200,500 C400,530 600,530 800,500 C650,650 350,650 200,500 Z"/>
+  </g>
+  <g id="anchors" fill="#e00">
+    <circle id="a-cornerL" cx="800" cy="500" r="8"/>
+    <circle id="a-cornerR" cx="200" cy="500" r="8"/>
+    <circle id="a-top" cx="500" cy="430" r="8"/>
+    <circle id="a-bottom" cx="500" cy="612" r="8"/>
+    <circle id="a-centre" cx="500" cy="515" r="8"/>
+  </g>
+</svg>

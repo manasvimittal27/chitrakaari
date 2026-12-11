@@ -14,8 +14,10 @@ import {
 import { MEAN_FACE } from "@/lib/rekha/landmarks/mean-face";
 import { pointInRing } from "@/lib/rekha/math/polygon";
 import type { Pt } from "@/lib/rekha/math/vec";
-import { classicKit } from "@/lib/rekha/kits/classic.kit";
+import { defaultKit } from "@/lib/rekha/kits";
 import type { RekhaInput } from "@/lib/rekha/engine";
+
+const classicKit = defaultKit();
 
 export const IMAGE_W = 1200;
 export const IMAGE_H = 1500;

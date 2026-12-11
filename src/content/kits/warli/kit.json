@@ -1,0 +1,152 @@
+{
+  "v": 2,
+  "slug": "warli",
+  "name": "Warli",
+  "labelSuffix": "-inspired",
+  "region": "Sahyadri, Maharashtra",
+  "story": "Warli painting belongs to the Warli community of the Sahyadri hills in Maharashtra. On walls washed with red earth or cow dung, people are drawn with a circle for the head and two triangles for the body, painted in white rice paste with a chewed bamboo stick. Scenes show harvests, weddings and the tarpa dance, where everyone joins hands in a circle.",
+  "sample": "assets/sample.svg",
+  "hidden": false,
+  "palette": [
+    {
+      "name": "Rice Paste White",
+      "hex": "#F4EFE6",
+      "origin": "ground rice paste",
+      "group": "accent"
+    },
+    {
+      "name": "Geru Red",
+      "hex": "#8B3A2B",
+      "origin": "red ochre earth",
+      "group": "ground"
+    },
+    {
+      "name": "Mud Brown",
+      "hex": "#6B4226",
+      "origin": "cow dung and mud wash",
+      "group": "ground"
+    }
+  ],
+  "paperTexture": {
+    "base": "#8B3A2B",
+    "grain": 0.55,
+    "seed": 23
+  },
+  "backgroundColor": "#8B3A2B",
+  "lineColor": "#F4EFE6",
+  "borderSvg": "assets/border.svg",
+  "enabledTools": ["fill", "brush", "eraser", "stamp", "pattern"],
+  "brushes": [
+    {
+      "id": "bamboo",
+      "name": "Bamboo stick",
+      "size": 9,
+      "softness": 0.0,
+      "thinning": 0.1,
+      "smoothing": 0.5,
+      "streamline": 0.5,
+      "texture": "dry-bamboo"
+    },
+    {
+      "id": "bamboo-wide",
+      "name": "Wide bamboo",
+      "size": 22,
+      "softness": 0.0,
+      "thinning": 0.1,
+      "smoothing": 0.55,
+      "streamline": 0.5,
+      "texture": "dry-bamboo"
+    },
+    {
+      "id": "fill-brush",
+      "name": "Rice paste",
+      "size": 40,
+      "softness": 0.15,
+      "thinning": 0.2,
+      "smoothing": 0.6,
+      "streamline": 0.6
+    }
+  ],
+  "motifs": [
+    {
+      "id": "triangle-figure",
+      "name": "Figure",
+      "svgPath": "assets/motif-triangle-figure.svg",
+      "defaultSize": 260
+    },
+    {
+      "id": "tarpa-circle",
+      "name": "Tarpa circle",
+      "svgPath": "assets/motif-tarpa-circle.svg",
+      "defaultSize": 420
+    },
+    {
+      "id": "dot",
+      "name": "Dot",
+      "svgPath": "assets/motif-dot.svg",
+      "defaultSize": 24
+    },
+    {
+      "id": "dash",
+      "name": "Dash",
+      "svgPath": "assets/motif-dash.svg",
+      "defaultSize": 30
+    }
+  ],
+  "patterns": [
+    {
+      "id": "dots",
+      "name": "Dots",
+      "motifId": "dot",
+      "spacing": 24,
+      "size": 12,
+      "rotateWithPath": false
+    },
+    {
+      "id": "dashes",
+      "name": "Dashes",
+      "motifId": "dash",
+      "spacing": 30,
+      "size": 22,
+      "rotateWithPath": true
+    }
+  ],
+  "credits": {
+    "artistName": "Placeholder artist",
+    "artistLocation": "To be confirmed",
+    "royaltyPercent": 0,
+    "consentRecorded": false
+  },
+  "defaults": {
+    "caricature": 1.0,
+    "detail": 0
+  },
+  "line": {
+    "weight": 7,
+    "taper": [0.05, 0.05],
+    "tip": 0.6,
+    "doubleLineOffset": 0,
+    "wobbleAmplitude": 1.8,
+    "wobbleWavelength": 60,
+    "wobbleSeed": 2207,
+    "perFeature": {
+      "pattern": {
+        "weight": 4
+      }
+    }
+  },
+  "featureStamps": {},
+  "hairStyle": {
+    "outline": "silhouette-smooth",
+    "fill": "none",
+    "spacing": 20,
+    "angleFrom": "vertical"
+  },
+  "faceRules": {
+    "showFeatures": false,
+    "figure": "warli-geometric",
+    "pupils": false,
+    "noseBridge": "never",
+    "mouthLine": false
+  }
+}

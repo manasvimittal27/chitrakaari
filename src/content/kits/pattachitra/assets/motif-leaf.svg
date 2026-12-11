@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <title>Vine leaf (placeholder: replace with the artisan drawing)</title>
+  <g id="lines" fill="none" stroke="#000" stroke-width="12" stroke-linecap="round">
+    <path d="M0,50 L100,50"/>
+    <path d="M50,50 C55,25 70,15 85,15 C80,35 70,45 50,50"/>
+  </g>
+  <g id="regions" fill="#ccc" opacity="0.4">
+    <path data-region="fill" d="M50,50 C55,25 70,15 85,15 C80,35 70,45 50,50 Z"/>
+  </g>
+</svg>

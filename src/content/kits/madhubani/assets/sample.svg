@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 1000">
+  <title>Madhubani sample (placeholder: replace with a finished painting, 800x1000)</title>
+  <rect width="800" height="1000" fill="#F6EEDC"/>
+  <rect x="30" y="30" width="740" height="940" fill="none" stroke="#1B1B1B" stroke-width="10"/>
+  <rect x="70" y="70" width="660" height="860" fill="none" stroke="#1B1B1B" stroke-width="4"/>
+  <ellipse cx="400" cy="420" rx="170" ry="210" fill="#E3A21A" stroke="#1B1B1B" stroke-width="8"/>
+  <path d="M230,400 C230,180 570,180 570,400 C520,280 280,280 230,400 Z" fill="#1B1B1B"/>
+  <path d="M300,420 C330,390 370,390 390,420 C370,440 330,440 300,420 Z" fill="#fff" stroke="#1B1B1B" stroke-width="6"/>
+  <path d="M410,420 C430,390 470,390 500,420 C470,440 430,440 410,420 Z" fill="#fff" stroke="#1B1B1B" stroke-width="6"/>
+  <path d="M350,540 C380,560 420,560 450,540" fill="none" stroke="#C1272D" stroke-width="12"/>
+  <path d="M180,930 C200,700 600,700 620,930 Z" fill="#3E7B3A" stroke="#1B1B1B" stroke-width="8"/>
+</svg>

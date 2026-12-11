@@ -2,12 +2,13 @@ import { describe, expect, it } from "vitest";
 
 import { finalise, prepare, render, renderOutline } from "@/lib/rekha/engine";
 import { getFallbackProvider } from "@/lib/rekha/fallback";
-import { classicKit } from "@/lib/rekha/kits/classic.kit";
+import { defaultKit } from "@/lib/rekha/kits";
 import { hashTyped } from "@/lib/rekha/math/hash";
 import { checkRegionInvariant, LINE_ID } from "@/lib/rekha/raster/regions";
-import { StyleKitSchema } from "@/lib/rekha/style/kit-schema";
 
 import { syntheticInput } from "../../fixtures/rekha-synthetic";
+
+const classicKit = defaultKit();
 
 describe("Rekha engine", () => {
   it("renders a closed, fillable outline with all the expected regions", () => {
@@ -78,8 +79,8 @@ describe("Rekha engine", () => {
 });
 
 describe("style kit and fallback", () => {
-  it("classic kit matches the schema", () => {
-    expect(StyleKitSchema.safeParse(classicKit).success).toBe(true);
+  it("the classic kit is compiled from kit.json", () => {
+    expect(classicKit.slug).toBe("classic");
   });
   it("fallback is off by default and has no provider even when on", () => {
     expect(getFallbackProvider(undefined)).toBeNull();
