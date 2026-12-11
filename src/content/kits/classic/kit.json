@@ -1,0 +1,232 @@
+{
+  "v": 2,
+  "slug": "classic",
+  "name": "Classic line",
+  "labelSuffix": "-inspired",
+  "region": "Chitrakaari studio",
+  "story": "Classic line is the clean, gently tapered outline Chitrakaari drew before the folk-art kits arrived. It keeps every feature of the face simple and open, so the painting is all yours: choose any colours, mix your own, and fill or brush the regions at your own pace. Paintings started in Classic line keep this style.",
+  "sample": "assets/sample.svg",
+  "hidden": true,
+  "palette": [
+    {
+      "name": "Fair Skin",
+      "hex": "#F3D2B8",
+      "origin": "studio mix",
+      "group": "skin"
+    },
+    {
+      "name": "Warm Skin",
+      "hex": "#E8B48F",
+      "origin": "studio mix",
+      "group": "skin"
+    },
+    {
+      "name": "Wheat Skin",
+      "hex": "#D9A066",
+      "origin": "studio mix",
+      "group": "skin"
+    },
+    {
+      "name": "Dusky Skin",
+      "hex": "#B97A4E",
+      "origin": "studio mix",
+      "group": "skin"
+    },
+    {
+      "name": "Deep Skin",
+      "hex": "#8D5A3B",
+      "origin": "studio mix",
+      "group": "skin"
+    },
+    {
+      "name": "Kohl Black",
+      "hex": "#1E1A1A",
+      "origin": "kajal soot",
+      "group": "hair"
+    },
+    {
+      "name": "Chestnut",
+      "hex": "#5A3825",
+      "origin": "studio mix",
+      "group": "hair"
+    },
+    {
+      "name": "Silver",
+      "hex": "#B9B6B0",
+      "origin": "studio mix",
+      "group": "hair"
+    },
+    {
+      "name": "Sindoor Red",
+      "hex": "#C0392B",
+      "origin": "sindoor",
+      "group": "accent"
+    },
+    {
+      "name": "Rose Lips",
+      "hex": "#C96A6A",
+      "origin": "studio mix",
+      "group": "accent"
+    },
+    {
+      "name": "Haldi Yellow",
+      "hex": "#E3A21A",
+      "origin": "turmeric",
+      "group": "cloth"
+    },
+    {
+      "name": "Mehendi Green",
+      "hex": "#4F7A3A",
+      "origin": "henna leaf",
+      "group": "cloth"
+    },
+    {
+      "name": "Peacock Blue",
+      "hex": "#1F6F8B",
+      "origin": "studio mix",
+      "group": "cloth"
+    },
+    {
+      "name": "Indigo",
+      "hex": "#2E3A87",
+      "origin": "indigo plant",
+      "group": "cloth"
+    },
+    {
+      "name": "Marigold",
+      "hex": "#F08A24",
+      "origin": "marigold flowers",
+      "group": "cloth"
+    },
+    {
+      "name": "Paper White",
+      "hex": "#FBF7EF",
+      "origin": "handmade paper",
+      "group": "ground"
+    }
+  ],
+  "paperTexture": {
+    "base": "#FBF7EF",
+    "grain": 0.35,
+    "seed": 7
+  },
+  "backgroundColor": "#FBF7EF",
+  "lineColor": "#1E1A1A",
+  "borderSvg": null,
+  "enabledTools": ["fill", "brush", "eraser", "eyedropper"],
+  "brushes": [
+    {
+      "id": "fine",
+      "name": "Fine",
+      "size": 10,
+      "softness": 0.1,
+      "thinning": 0.55,
+      "smoothing": 0.5,
+      "streamline": 0.5
+    },
+    {
+      "id": "round",
+      "name": "Round",
+      "size": 28,
+      "softness": 0.25,
+      "thinning": 0.5,
+      "smoothing": 0.55,
+      "streamline": 0.5
+    },
+    {
+      "id": "wash",
+      "name": "Soft wash",
+      "size": 70,
+      "softness": 0.8,
+      "thinning": 0.2,
+      "smoothing": 0.6,
+      "streamline": 0.6
+    }
+  ],
+  "motifs": [],
+  "patterns": [],
+  "credits": {
+    "artistName": "Chitrakaari studio",
+    "artistLocation": "India",
+    "royaltyPercent": 0,
+    "consentRecorded": true
+  },
+  "defaults": {
+    "caricature": 1.15,
+    "detail": 0
+  },
+  "line": {
+    "weight": 6,
+    "taper": [0.18, 0.18],
+    "tip": 0.3,
+    "doubleLineOffset": 0,
+    "wobbleAmplitude": 0,
+    "wobbleWavelength": 120,
+    "wobbleSeed": 0,
+    "perFeature": {
+      "hair": {
+        "weight": 7
+      },
+      "face": {
+        "weight": 7
+      },
+      "neck": {
+        "weight": 7
+      },
+      "skin": {
+        "weight": 7
+      },
+      "clothes": {
+        "weight": 7
+      },
+      "eye": {
+        "weight": 4.5
+      },
+      "upper_lid": {
+        "weight": 5.5,
+        "taper": [0.08, 0.3]
+      },
+      "iris": {
+        "weight": 4
+      },
+      "brow": {
+        "weight": 4.5
+      },
+      "nose": {
+        "weight": 4.5,
+        "taper": [0.25, 0.25]
+      },
+      "nose_bridge": {
+        "weight": 3.5,
+        "taper": [0.35, 0.35]
+      },
+      "lips": {
+        "weight": 4.5
+      },
+      "mouth_line": {
+        "weight": 5,
+        "taper": [0.2, 0.2]
+      },
+      "detail": {
+        "weight": 2.5,
+        "taper": [0.3, 0.3],
+        "tip": 0.2
+      }
+    }
+  },
+  "featureStamps": {},
+  "hairStyle": {
+    "outline": "silhouette",
+    "fill": "none",
+    "spacing": 20,
+    "angleFrom": "parting"
+  },
+  "faceRules": {
+    "showFeatures": true,
+    "figure": "natural",
+    "pupils": true,
+    "pupilRatio": 0.42,
+    "noseBridge": "detail",
+    "mouthLine": true
+  }
+}

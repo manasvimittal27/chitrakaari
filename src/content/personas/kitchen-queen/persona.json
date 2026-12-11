@@ -1,0 +1,23 @@
+{
+  "v": 1,
+  "slug": "kitchen-queen",
+  "name": "Kitchen Queen",
+  "description": "Ladle in hand and the pot on the boil: the ruler of the kitchen.",
+  "category": "family",
+  "relationships": ["parent", "grandparent", "sibling", "myself"],
+  "templates": {
+    "default": "assets/default.svg",
+    "warli": "assets/warli.svg"
+  },
+  "excludeKits": [],
+  "hair": "full",
+  "tags": ["kitchen", "cooking"],
+  "contentAttested": true,
+  "credits": {
+    "artistName": "Placeholder (artisan to be commissioned)",
+    "artistLocation": "India",
+    "royaltyPercent": 0,
+    "consentRecorded": false
+  },
+  "hidden": false
+}

@@ -1,5 +1,6 @@
+import type { StyleKit } from "../../rekha/style/kit";
 import type { Rect } from "../render/surface";
-import type { Command } from "../log/types";
+import type { Command, LogDefs } from "../log/types";
 
 export type RegionSource =
   | { kind: "rle"; bytes: Uint8Array }
@@ -9,9 +10,13 @@ export type RegionSource =
 export interface InitRequest {
   regions: RegionSource;
   kitSlug: string;
+  /** The compiled kit (may be a published admin version not in the bundle). */
+  kit?: StyleKit;
   /** Commands already in the log (the worker replays cmds[0..cursor)). */
   cmds: Command[];
   cursor: number;
+  /** Motif and pattern definitions saved with the log (v2). */
+  defs: LogDefs;
   /** regionsHash the log was painted on; on a mismatch the log is not replayed (discarded: true). */
   expectedHash: string | null;
   /** Paint canvas transferred with transferControlToOffscreen, when supported. */

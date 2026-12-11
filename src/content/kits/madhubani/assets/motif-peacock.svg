@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <title>Peacock (placeholder: replace with the artisan drawing)</title>
+  <g id="lines" fill="none" stroke="#000" stroke-width="12" stroke-linecap="round">
+    <path d="M60,150 C60,110 90,95 110,110 C130,125 120,160 90,165 C70,168 60,160 60,150 Z"/>
+    <path d="M110,110 C115,80 105,60 120,40"/>
+    <path d="M120,40 L135,30"/>
+    <path d="M60,150 C30,120 25,80 40,60"/>
+    <path d="M70,165 C30,160 10,130 15,100"/>
+    <path d="M90,165 L80,190"/>
+    <path d="M100,163 L105,190"/>
+  </g>
+  <g id="regions" fill="#ccc" opacity="0.4">
+    <path data-region="fill" d="M32,58 A8,8 0 1 0 48,58 A8,8 0 1 0 32,58 Z"/>
+    <path data-region="fill" d="M7,98 A8,8 0 1 0 23,98 A8,8 0 1 0 7,98 Z"/>
+    <path data-region="fill" d="M119,32 A6,6 0 1 0 131,32 A6,6 0 1 0 119,32 Z"/>
+  </g>
+</svg>

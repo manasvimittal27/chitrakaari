@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2048 2560">
+  <title>Monsoon Walk (Warli) (placeholder: replace with the artisan drawing)</title>
+  <g id="regions" fill="#ddd" opacity="0.5">
+    <path data-region="prop" d="M270,750 C270,190 1790,190 1790,750 Z"/>
+    <path data-region="ground" d="M130,2470 A900,70 0 1 0 1930,2470 A900,70 0 1 0 130,2470 Z"/>
+    <path data-region="attire" d="M453,1280 L947,1280 L700,1717 Z"/>
+    <path data-region="attire" d="M700,1717 L909,2078 L491,2078 Z"/>
+    <path data-region="skin" d="M1160.5,966.5 A199.5,199.5 0 1 0 1559.5,966.5 A199.5,199.5 0 1 0 1160.5,966.5 Z"/>
+    <path data-region="attire" d="M1113,1280 L1607,1280 L1360,1717 Z"/>
+    <path data-region="attire" d="M1360,1717 L1569,2078 L1151,2078 Z"/>
+  </g>
+  <g id="lines" fill="none" stroke="#000" stroke-width="8" stroke-linecap="round">
+    <path d="M270,750 C270,190 1790,190 1790,750 Z"/>
+    <path d="M1030,750 L1030,1500 C1030,1580 940,1580 940,1500"/>
+    <path d="M180,1500 L150,1600"/>
+    <path d="M390,1620 L360,1720"/>
+    <path d="M600,1740 L570,1840"/>
+    <path d="M810,1500 L780,1600"/>
+    <path d="M1020,1620 L990,1720"/>
+    <path d="M1230,1740 L1200,1840"/>
+    <path d="M1440,1500 L1410,1600"/>
+    <path d="M1650,1620 L1620,1720"/>
+    <path d="M1860,1740 L1830,1840"/>
+    <path d="M130,2470 A900,70 0 1 0 1930,2470 A900,70 0 1 0 130,2470 Z"/>
+    <path d="M700,1223 L700,1280"/>
+    <path d="M453,1280 L947,1280 L700,1717 Z"/>
+    <path d="M700,1717 L909,2078 L491,2078 Z"/>
+    <path d="M462.5,1299 L339,1489 L472,1622"/>
+    <path d="M937.5,1299 L1061,1489 L928,1622"/>
+    <path d="M624,2078 L605,2440 L529,2440"/>
+    <path d="M776,2078 L795,2440 L871,2440"/>
+    <path d="M1160.5,966.5 A199.5,199.5 0 1 0 1559.5,966.5 A199.5,199.5 0 1 0 1160.5,966.5 Z"/>
+    <path d="M1360,1223 L1360,1280"/>
+    <path d="M1113,1280 L1607,1280 L1360,1717 Z"/>
+    <path d="M1360,1717 L1569,2078 L1151,2078 Z"/>
+    <path d="M1122.5,1299 L999,1489 L1132,1622"/>
+    <path d="M1597.5,1299 L1721,1489 L1588,1622"/>
+    <path d="M1284,2078 L1265,2440 L1189,2440"/>
+    <path d="M1436,2078 L1455,2440 L1531,2440"/>
+  </g>
+  <g id="anchors" fill="#e00">
+    <circle id="a-eyeL" cx="795" cy="900" r="10"/>
+    <circle id="a-eyeR" cx="605" cy="900" r="10"/>
+    <circle id="a-chin" cx="700" cy="1232.5" r="10"/>
+    <circle id="a-hairline" cx="700" cy="691" r="10"/>
+  </g>
+</svg>

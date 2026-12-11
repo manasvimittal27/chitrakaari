@@ -6,14 +6,18 @@
  *    /create so the intake flow opens offline.
  * Phase 2: worker scripts are re-wrapped (see workerScript) so two workers that share one bootstrap
  *   script never swap their #params.
+ * Phase 3: cache-first for style kit and persona files (/kits, /personas, /api/kit-files). They are
+ *   content-hashed or versioned and immutable, so a scene picked once keeps working offline.
  * Nothing user-specific is ever cached: no API responses, no Server Action responses, no photos.
  * Bump VERSION to roll out changes; model caches are keyed by model version instead.
  */
-const VERSION = "v3";
+const VERSION = "v4";
 const CACHE = `chitrakaari-offline-${VERSION}`;
 const ASSETS = `chitrakaari-assets-${VERSION}`;
 const MODELS_VERSION = "v1"; // keep in sync with src/lib/rekha/intake/models.manifest.json
 const MODELS = `chitrakaari-models-${MODELS_VERSION}`;
+// Content-addressed, so this cache never needs a version bump.
+const KITS = "chitrakaari-kits";
 const OFFLINE_URL = "/offline.html";
 const PRECACHE = [OFFLINE_URL, "/icons/icon-192.png"];
 const OFFLINE_PAGES = ["/create"];
@@ -28,7 +32,7 @@ self.addEventListener("install", (event) => {
 });
 
 self.addEventListener("activate", (event) => {
-  const keep = new Set([CACHE, ASSETS, MODELS]);
+  const keep = new Set([CACHE, ASSETS, MODELS, KITS]);
   event.waitUntil(
     caches
       .keys()
@@ -96,6 +100,17 @@ self.addEventListener("fetch", (event) => {
   }
   if (url.pathname.startsWith(`/models/${MODELS_VERSION}/`)) {
     event.respondWith(cacheFirst(MODELS, request));
+    return;
+  }
+  if (
+    (url.pathname.startsWith("/kits/") || url.pathname.startsWith("/personas/")) &&
+    !url.pathname.endsWith("/sources.json")
+  ) {
+    event.respondWith(cacheFirst(KITS, request));
+    return;
+  }
+  if (url.pathname.startsWith("/api/kit-files/")) {
+    event.respondWith(cacheFirst(KITS, request));
     return;
   }
   if (url.pathname.startsWith("/_next/static/")) {

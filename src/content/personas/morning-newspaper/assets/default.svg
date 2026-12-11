@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2048 2560">
+  <title>Morning Newspaper (placeholder: replace with the artisan drawing)</title>
+  <g id="regions" fill="#ddd" opacity="0.5">
+    <path data-region="prop" d="M604,1620 L1444,1580 L1464,2160 L624,2200 Z"/>
+    <path data-region="scene" d="M1640,300 A110,110 0 1 0 1860,300 A110,110 0 1 0 1640,300 Z"/>
+    <path data-region="skin" d="M927.4,1159 L1120.6,1159 L1120.6,1481 L927.4,1481 Z"/>
+    <path data-region="attire" d="M927.4,1435 C754.9,1435 575.5,1458 575.5,1642 L611.4,2440 L1436.6,2440 L1472.5,1642 C1472.5,1458 1293.1,1435 1120.6,1435 C1082,1550 966,1550 927.4,1435 Z"/>
+  </g>
+  <g id="lines" fill="none" stroke="#000" stroke-width="8" stroke-linecap="round">
+    <path d="M604,1620 L1444,1580 L1464,2160 L624,2200 Z"/>
+    <path d="M694,1720 L1354,1690"/>
+    <path d="M694,1790 L1354,1760"/>
+    <path d="M694,1860 L1354,1830"/>
+    <path d="M694,1930 L1354,1900"/>
+    <path d="M694,2000 L1354,1970"/>
+    <path d="M694,2070 L1354,2040"/>
+    <path d="M1640,300 A110,110 0 1 0 1860,300 A110,110 0 1 0 1640,300 Z"/>
+    <path d="M927.4,1234.9 L927.4,1435"/>
+    <path d="M1120.6,1234.9 L1120.6,1435"/>
+    <path d="M927.4,1435 C754.9,1435 575.5,1458 575.5,1642 L611.4,2440 L1436.6,2440 L1472.5,1642 C1472.5,1458 1293.1,1435 1120.6,1435 C1082,1550 966,1550 927.4,1435 Z"/>
+    <path d="M1024,1522.4 L1024,2440"/>
+  </g>
+  <g id="anchors" fill="#e00">
+    <circle id="a-eyeL" cx="1139" cy="860" r="10"/>
+    <circle id="a-eyeR" cx="909" cy="860" r="10"/>
+    <circle id="a-chin" cx="1024" cy="1262.5" r="10"/>
+    <circle id="a-hairline" cx="1024" cy="607" r="10"/>
+  </g>
+</svg>

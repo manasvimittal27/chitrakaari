@@ -28,11 +28,16 @@ export interface AnalyticsEvents {
   consent_given: Record<string, never>;
   outline_rendered: { ms: number; device_class: DeviceClass };
   outline_slider_used: { slider: "caricature" | "detail" };
-  outline_accepted: { caricature: number; detail: number };
+  style_viewed: { style: string };
+  style_selected: { style: string };
+  persona_selected: { style: string; persona: string };
+  outline_accepted: { style: string; persona: string; caricature: number; detail: number };
   outline_restarted: Record<string, never>;
   studio_opened: { restored: boolean };
   first_stroke: { tool: StudioTool };
   tool_used: { tool: StudioTool };
+  stamp_used: { style: string; motif: string };
+  pattern_used: { style: string; pattern: string };
   painting_completed: { paint_seconds: number; stroke_count: number };
   // Phase 4. No names, messages, phone numbers or slugs.
   gift_composed: { message_length: number };
@@ -47,7 +52,7 @@ export interface AnalyticsEvents {
   paint_back_clicked: Record<string, never>;
 }
 
-export type StudioTool = "fill" | "brush" | "eraser" | "eyedropper";
+export type StudioTool = "fill" | "brush" | "eraser" | "eyedropper" | "stamp" | "pattern";
 
 export function trackEvent<E extends keyof AnalyticsEvents>(event: E, props: AnalyticsEvents[E]) {
   track(event, props as Record<string, string | number>);

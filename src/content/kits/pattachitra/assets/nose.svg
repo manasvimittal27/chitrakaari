@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1000">
+  <title>Pattachitra nose (placeholder: replace with the artisan drawing)</title>
+  <g id="lines" fill="none" stroke="#000" stroke-width="12" stroke-linecap="round">
+    <path d="M490,100 C478,380 460,500 570,760 C590,800 650,815 680,800"/>
+    <path d="M320,800 C360,840 420,850 460,830"/>
+  </g>
+  <g id="anchors" fill="#e00">
+    <circle id="a-bridge" cx="500" cy="100" r="8"/>
+    <circle id="a-tip" cx="500" cy="760" r="8"/>
+    <circle id="a-alaL" cx="680" cy="800" r="8"/>
+    <circle id="a-alaR" cx="320" cy="800" r="8"/>
+    <circle id="a-base" cx="500" cy="860" r="8"/>
+  </g>
+</svg>

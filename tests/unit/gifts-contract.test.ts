@@ -14,7 +14,7 @@ const live = {
   senderName: "Mishu",
   recipientName: "Maa",
   message: "Love you",
-  style: { slug: "classic", name: "Classic line" },
+  style: { slug: "classic", label: "Classic line", credit: null },
   paintSeconds: 600,
   paintMinutes: 10,
   strokeCount: 120,

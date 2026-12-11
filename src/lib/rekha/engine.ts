@@ -6,9 +6,11 @@
  *   render()   per slider change: caricature -> features -> style -> SVG   (target < 60 ms)
  *   finalise() on "Use this": region map + line layer at 2048 x 2560
  */
+import { flattenSubpath } from "../kits/svg/path";
 import { chaikin } from "./math/chaikin";
+import { orient } from "./math/polygon";
 import { mulberry32 } from "./math/rng";
-import { apply, invert } from "./math/similarity";
+import { apply, compose, invert, type Similarity } from "./math/similarity";
 import { rdp } from "./math/simplify";
 import type { Pt } from "./math/vec";
 import {
@@ -36,6 +38,19 @@ import { getRenderer, type RenderedLine } from "./style/renderer";
 import "./style/classic";
 import { buildRegionMap, type RegionMap } from "./raster/regions";
 import { writeSvg } from "./svg/write-svg";
+import {
+  cutHair,
+  fitPersona,
+  mapSilhouettes,
+  mapSlot,
+  occludeLines,
+  occluderRings,
+  type PersonaFit,
+  type PersonaInput,
+  personSlot,
+  templateFrame,
+  templatePaths,
+} from "./persona/compose";
 import { REKHA_VERSION } from "./version";
 
 export interface RekhaOptions {
@@ -59,7 +74,8 @@ export interface RekhaInput {
   mask: MaskLike;
   crop: CropRect;
   kit: StyleKit;
-  persona: null;
+  /** null = "Portrait only". */
+  persona: PersonaInput | null;
   options: RekhaOptions;
   /** Seeds the wobble; derive from artworkId + kit slug. */
   seed: number;
@@ -82,6 +98,8 @@ export interface RekhaPreview {
   engineVersion: string;
   options: RekhaOptions;
   timings: Record<string, number>;
+  /** How the face was fitted into the persona template (null for portrait only). */
+  personaFit: PersonaFit | null;
 }
 
 export interface RekhaFinal extends RekhaPreview {
@@ -119,24 +137,59 @@ export function render(prep: Prepared, opts: Partial<RekhaOptions>): RekhaPrevie
   t.caricature = now() - t0;
 
   t0 = now();
-  const paths = buildFeatures({
+  const persona = prep.input.persona;
+  let canonToOut: Similarity = prep.frame.canonToOut;
+  let silhouettes = prep.silhouettes;
+  let personaFit: PersonaFit | null = null;
+  let template: FeaturePath[] = [];
+  let occluders: Pt[][] = [];
+  if (persona) {
+    const win = kit.border?.regions.find((r) => r.region === "window");
+    const tf = templateFrame(win ? flattenSubpath(win.sub, 1) : null, OUT_W, OUT_H);
+    personaFit = fitPersona(
+      personSlot(car.points, canonToOut, silhouettes.hair),
+      mapSlot(tf, persona.template.slot),
+    );
+    canonToOut = compose(personaFit.T, canonToOut);
+    silhouettes = mapSilhouettes(personaFit.T, silhouettes);
+    if (persona.hair === "none") silhouettes = { ...silhouettes, hair: null };
+    else if (persona.hair === "under-headwear" && silhouettes.hair) {
+      const masks = persona.template.hairMask.map((m) =>
+        flattenSubpath(m, 1).map((p) => apply(tf, p)),
+      );
+      silhouettes = { ...silhouettes, hair: cutHair(silhouettes.hair, masks, OUT_W, OUT_H) };
+    }
+    template = templatePaths(persona.template, tf);
+    occluders = occluderRings(persona.template, tf);
+  }
+  let paths = buildFeatures({
     canon: car.points,
-    canonToOut: prep.frame.canonToOut,
-    silhouettes: prep.silhouettes,
+    canonToOut,
+    silhouettes,
     kit,
     detail: options.detail,
+    frameBottom: kit.border ? windowBottom(kit.border) : OUT_H,
+    headOnly: !!persona,
   });
-  if (options.detail > 0 && prep.input.gray && prep.detailAllowed) {
+  if (persona) {
+    paths = [...template, ...occludeLines(paths, occluders)];
+  } else if (options.detail > 0 && prep.input.gray && prep.detailAllowed) {
+    // the detail layer traces the photo's clothes, so it is portrait-only
     paths.push(...detailPaths(prep.input.gray, prep.detailAllowed, options.detail));
   }
+  if (kit.border) paths.push(...borderPaths(kit.border));
   t.features = now() - t0;
 
   t0 = now();
   const renderer = getRenderer(kit.renderer);
-  const rng = mulberry32(seed);
-  const lines = paths
-    .map((p) => renderer.renderFeature(p, kit, rng))
-    .filter((l): l is RenderedLine => !!l);
+  const rng = mulberry32((seed ^ kit.lines.wobbleSeed) >>> 0);
+  const lines: RenderedLine[] = [];
+  for (const p of paths) {
+    const solid = p.solid ? renderer.renderSolid?.(p, kit) : null;
+    if (solid) lines.push(solid);
+    const l = renderer.renderFeature(p, kit, rng);
+    if (l) lines.push(l);
+  }
   const svg = writeSvg({
     width: OUT_W,
     height: OUT_H,
@@ -147,7 +200,7 @@ export function render(prep: Prepared, opts: Partial<RekhaOptions>): RekhaPrevie
     clips: paths.filter((p) => p.closed),
   });
   t.svg = now() - t0;
-  return { svg, paths, lines, engineVersion: REKHA_VERSION, options, timings: t };
+  return { svg, paths, lines, engineVersion: REKHA_VERSION, options, timings: t, personaFit };
 }
 
 export function finalise(preview: RekhaPreview): RekhaFinal {
@@ -163,6 +216,53 @@ export function renderOutline(
 ): RekhaPreview | RekhaFinal {
   const preview = render(prepare(input), input.options);
   return regions ? finalise(preview) : preview;
+}
+
+/** The kit's border, already in output px: redrawn in the kit line, its tiles fillable. */
+export function borderPaths(border: NonNullable<StyleKit["border"]>): FeaturePath[] {
+  const out: FeaturePath[] = [];
+  border.lines.forEach((sub, i) => {
+    const pts = flattenSubpath(sub, 0.75);
+    if (pts.length > 1)
+      out.push({
+        id: `border-line-${i}`,
+        feature: "border",
+        closed: sub.closed,
+        points: pts,
+        line: true,
+      });
+  });
+  border.regions.forEach((r, i) => {
+    const pts = flattenSubpath(r.sub, 0.75);
+    if (pts.length < 3) return;
+    if (r.region === "window") {
+      out.push({
+        id: "window",
+        feature: "border",
+        closed: true,
+        points: orient(pts, true),
+        line: false,
+      });
+    } else {
+      out.push({
+        id: `border-${i}`,
+        feature: "border",
+        closed: true,
+        points: orient(pts, true),
+        region: "border",
+        line: false,
+      });
+    }
+  });
+  return out;
+}
+
+function windowBottom(border: NonNullable<StyleKit["border"]>): number {
+  const w = border.regions.find((r) => r.region === "window");
+  if (!w) return OUT_H;
+  let y = 0;
+  for (let i = 1; i < w.sub.d.length; i += 2) y = Math.max(y, w.sub.d[i]!);
+  return y;
 }
 
 // ---- detail layer helpers -------------------------------------------------------------------

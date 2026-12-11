@@ -23,7 +23,21 @@ export type Database = {
           }
         },"public": {
           Tables: {
-            "art_styles": {
+            "admin_audit_log": {
+                  Row: {
+                    "action": string,"actor_id": string | null,"created_at": string,"details": NonNullable<Json>,"id": number,"target": string,"target_kind": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "action": string,"actor_id"?: string | null,"created_at"?: string,"details"?: NonNullable<Json>,"id"?: never,"target": string,"target_kind": string
+                  }
+                  Update: {
+                    "action"?: string,"actor_id"?: string | null,"created_at"?: string,"details"?: NonNullable<Json>,"id"?: never,"target"?: string,"target_kind"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"art_styles": {
                   Row: {
                     "created_at": string,"description": string,"id": string,"is_active": boolean,"name": string,"palette": NonNullable<Json>,"region": string,"slug": string,"sort_order": number,"tools": NonNullable<Json>,"updated_at": string
                   }
@@ -126,6 +140,26 @@ isOneToOne: false
       columns: ["reply_to_gift_id"]
 isOneToOne: false
       referencedRelation: "gifts"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"kit_versions": {
+                  Row: {
+                    "assets": NonNullable<Json>,"compiled": NonNullable<Json>,"created_at": string,"created_by": string | null,"id": string,"kit_json": NonNullable<Json>,"published_at": string | null,"source": string,"status": string,"style_id": string,"updated_at": string,"version": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "assets"?: NonNullable<Json>,"compiled": NonNullable<Json>,"created_at"?: string,"created_by"?: string | null,"id"?: string,"kit_json": NonNullable<Json>,"published_at"?: string | null,"source": string,"status"?: string,"style_id": string,"updated_at"?: string,"version": string
+                  }
+                  Update: {
+                    "assets"?: NonNullable<Json>,"compiled"?: NonNullable<Json>,"created_at"?: string,"created_by"?: string | null,"id"?: string,"kit_json"?: NonNullable<Json>,"published_at"?: string | null,"source"?: string,"status"?: string,"style_id"?: string,"updated_at"?: string,"version"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "kit_versions_style_id_fkey"
+      columns: ["style_id"]
+isOneToOne: false
+      referencedRelation: "art_styles"
       referencedColumns: ["id"]
     }
                   ]
@@ -289,16 +323,36 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
-                },"personas": {
+                },"persona_versions": {
                   Row: {
-                    "category": Database["public"]['Enums']["persona_category"],"compatible_style_slugs": (string)[],"created_at": string,"face_slot": NonNullable<Json>,"id": string,"is_active": boolean,"name": string,"slug": string,"template_path": string,"updated_at": string
+                    "assets": NonNullable<Json>,"created_at": string,"created_by": string | null,"id": string,"persona_id": string,"persona_json": NonNullable<Json>,"published_at": string | null,"source": string,"status": string,"templates": NonNullable<Json>,"updated_at": string,"version": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "category": Database["public"]['Enums']["persona_category"],"compatible_style_slugs"?: (string)[],"created_at"?: string,"face_slot": NonNullable<Json>,"id"?: string,"is_active"?: boolean,"name": string,"slug": string,"template_path": string,"updated_at"?: string
+                    "assets"?: NonNullable<Json>,"created_at"?: string,"created_by"?: string | null,"id"?: string,"persona_id": string,"persona_json": NonNullable<Json>,"published_at"?: string | null,"source": string,"status"?: string,"templates": NonNullable<Json>,"updated_at"?: string,"version": string
                   }
                   Update: {
-                    "category"?: Database["public"]['Enums']["persona_category"],"compatible_style_slugs"?: (string)[],"created_at"?: string,"face_slot"?: NonNullable<Json>,"id"?: string,"is_active"?: boolean,"name"?: string,"slug"?: string,"template_path"?: string,"updated_at"?: string
+                    "assets"?: NonNullable<Json>,"created_at"?: string,"created_by"?: string | null,"id"?: string,"persona_id"?: string,"persona_json"?: NonNullable<Json>,"published_at"?: string | null,"source"?: string,"status"?: string,"templates"?: NonNullable<Json>,"updated_at"?: string,"version"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "persona_versions_persona_id_fkey"
+      columns: ["persona_id"]
+isOneToOne: false
+      referencedRelation: "personas"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"personas": {
+                  Row: {
+                    "category": Database["public"]['Enums']["persona_category"],"compatible_style_slugs": (string)[],"created_at": string,"description": string,"exclude_style_slugs": (string)[],"face_slot": NonNullable<Json>,"hair": string,"id": string,"is_active": boolean,"name": string,"relationships": (string)[],"slug": string,"sort_order": number,"template_path": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "category": Database["public"]['Enums']["persona_category"],"compatible_style_slugs"?: (string)[],"created_at"?: string,"description"?: string,"exclude_style_slugs"?: (string)[],"face_slot": NonNullable<Json>,"hair"?: string,"id"?: string,"is_active"?: boolean,"name": string,"relationships"?: (string)[],"slug": string,"sort_order"?: number,"template_path": string,"updated_at"?: string
+                  }
+                  Update: {
+                    "category"?: Database["public"]['Enums']["persona_category"],"compatible_style_slugs"?: (string)[],"created_at"?: string,"description"?: string,"exclude_style_slugs"?: (string)[],"face_slot"?: NonNullable<Json>,"hair"?: string,"id"?: string,"is_active"?: boolean,"name"?: string,"relationships"?: (string)[],"slug"?: string,"sort_order"?: number,"template_path"?: string,"updated_at"?: string
                   }
                   Relationships: [
                     

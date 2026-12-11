@@ -6,7 +6,7 @@ import type { Pt } from "../math/vec";
 
 const MITER_LIMIT = 2;
 
-function normals(points: readonly Pt[], closed: boolean): Pt[] {
+export function normals(points: readonly Pt[], closed: boolean): Pt[] {
   const n = points.length;
   const segN: Pt[] = [];
   const segs = closed ? n : n - 1;
@@ -129,4 +129,11 @@ export function taperWidths(
     if (taper[1] > 0 && L - si < taper[1] * L) f = Math.min(f, ease((L - si) / (taper[1] * L)));
     return weight * (tip + (1 - tip) * f);
   });
+}
+
+/** The polyline moved `offset` px along its (mitred) normals; used for double lines. */
+export function offsetLine(points: readonly Pt[], offset: number, closed: boolean): Pt[] {
+  if (points.length < 2) return points.slice();
+  const nm = normals(points, closed);
+  return points.map((p, i) => [p[0] + nm[i]![0] * offset, p[1] + nm[i]![1] * offset] as Pt);
 }

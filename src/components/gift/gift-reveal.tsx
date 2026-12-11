@@ -6,6 +6,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { trackEvent } from "@/lib/analytics/events";
 import type { FromReplayWorker, ToReplayWorker } from "@/lib/canvas/worker/replay-protocol";
+import { labelSlug } from "@/lib/kits/label";
 import type { LivePublicGift } from "@/lib/validation/gift";
 import { messages } from "@/messages/en";
 
@@ -121,7 +122,7 @@ export function GiftReveal({ gift }: { gift: LivePublicGift }) {
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      a.download = `chitrakaari-${gift.recipientName.replace(/[^\p{L}\p{N}]+/gu, "-").toLowerCase() || "gift"}.png`;
+      a.download = `chitrakaari-${labelSlug(gift.recipientName) || "gift"}-${labelSlug(gift.style.label)}.png`;
       a.click();
       setTimeout(() => URL.revokeObjectURL(url), 10_000);
       trackEvent("gift_downloaded", {});
@@ -132,7 +133,11 @@ export function GiftReveal({ gift }: { gift: LivePublicGift }) {
 
   async function share() {
     try {
-      await navigator.share({ title: t.titleFor(gift.senderName), url: window.location.href });
+      await navigator.share({
+        title: t.titleFor(gift.senderName),
+        text: t.styleLine(gift.style.label, gift.style.credit),
+        url: window.location.href,
+      });
     } catch {
       // cancelled
     }
@@ -231,6 +236,9 @@ export function GiftReveal({ gift }: { gift: LivePublicGift }) {
           <div className="flex flex-col items-center gap-1 text-center">
             <p className="font-display text-xl">{t.madeIn(gift.paintMinutes)}</p>
             <p className="text-sm text-muted-foreground">{t.credit(gift.senderName)}</p>
+            <p className="text-sm text-muted-foreground" data-testid="style-credit">
+              {t.styleLine(gift.style.label, gift.style.credit)}
+            </p>
           </div>
           <div className="grid w-full max-w-sm grid-cols-2 gap-2">
             <Button variant="outline" onClick={() => void download()}>

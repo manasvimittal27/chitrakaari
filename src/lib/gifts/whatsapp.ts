@@ -29,6 +29,15 @@ export function buildWhatsAppUrl(text: string, phone?: string | null): WhatsAppL
 }
 
 /** The message that goes with the link. Short, warm, and the link on its own line. */
-export function buildShareText(input: { recipientName: string; senderName: string; url: string }) {
-  return `${input.recipientName}, I painted something for you 🎨\n\n${input.url}\n\n– ${input.senderName}`;
+export function buildShareText(input: {
+  recipientName: string;
+  senderName: string;
+  url: string;
+  /** "Madhubani-inspired" plus the artist credit, when there is one. */
+  style?: { label: string; credit: string | null } | null;
+}) {
+  const style = input.style
+    ? `\n${input.style.label} portrait${input.style.credit ? ` · ${input.style.credit}` : ""}`
+    : "";
+  return `${input.recipientName}, I painted something for you 🎨${style}\n\n${input.url}\n\n– ${input.senderName}`;
 }

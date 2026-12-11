@@ -11,16 +11,24 @@ export const LINE_ID = 0;
 export const BACKGROUND_ID = 1;
 export const MIN_REGION_AREA = 40;
 export const LINE_THRESHOLD = 128;
+/** Path id of a kit border's portrait opening (lines and regions are clipped to it). */
+export const WINDOW_ID = "window";
 
 /** Later wins. */
 export const PAINT_ORDER: readonly RegionKind[] = [
   "background",
+  "scene",
+  "ground",
+  "prop",
+  "attire",
   "clothes",
   "skin",
   "neck",
   "face",
   "ear",
   "hair",
+  "headwear",
+  "jewel",
   "brow",
   "eye_white",
   "iris",
@@ -28,6 +36,7 @@ export const PAINT_ORDER: readonly RegionKind[] = [
   "lip_upper",
   "lip_lower",
   "mouth_inner",
+  "border",
 ];
 
 export interface RegionInfo {
@@ -84,15 +93,33 @@ export function buildRegionMap(
     }
   }
 
+  // The border's window: outside it only border tiles remain; everything else is background.
+  const win = paths.find((p) => p.id === WINDOW_ID && p.closed);
+  let inside: Uint8Array | null = null;
+  if (win) {
+    inside = new Uint8Array(width * height);
+    fillBinary([win.points], width, height, inside, 1);
+    for (let i = 0; i < ids.length; i++) {
+      if (!inside[i] && meta[ids[i]!]?.kind !== "border") ids[i] = BACKGROUND_ID;
+    }
+  }
+  const content = lines.filter((l) => !l.frame);
+
   // Lines: unclipped lines in one pass; clipped lines (iris inside the eye) masked by their clip.
   const lineAlpha = new Uint8Array(width * height);
   fillCoverage(
-    lines.filter((l) => !l.clipTo).flatMap((l) => l.rings),
+    content.filter((l) => !l.clipTo && !l.separate).flatMap((l) => l.rings),
     width,
     height,
     lineAlpha,
   );
-  const clipped = lines.filter((l) => l.clipTo);
+  // Lines that must not share a winding pass with others (solid ink fills) are max-merged.
+  for (const l of content.filter((x) => x.separate && !x.clipTo)) {
+    const tmp = new Uint8Array(width * height);
+    fillCoverage(l.rings, width, height, tmp);
+    for (let i = 0; i < tmp.length; i++) if (tmp[i]! > lineAlpha[i]!) lineAlpha[i] = tmp[i]!;
+  }
+  const clipped = content.filter((l) => l.clipTo);
   if (clipped.length) {
     const tmp = new Uint8Array(width * height);
     for (const l of clipped) {
@@ -104,6 +131,18 @@ export function buildRegionMap(
         if (a && allowed.has(ids[i]!) && a > lineAlpha[i]!) lineAlpha[i] = a;
       }
     }
+  }
+  if (inside) for (let i = 0; i < lineAlpha.length; i++) if (!inside[i]) lineAlpha[i] = 0;
+  const frame = lines.filter((l) => l.frame);
+  if (frame.length) {
+    const tmp = new Uint8Array(width * height);
+    fillCoverage(
+      frame.flatMap((l) => l.rings),
+      width,
+      height,
+      tmp,
+    );
+    for (let i = 0; i < tmp.length; i++) if (tmp[i]! > lineAlpha[i]!) lineAlpha[i] = tmp[i]!;
   }
   for (let i = 0; i < ids.length; i++) if (lineAlpha[i]! >= LINE_THRESHOLD) ids[i] = LINE_ID;
 

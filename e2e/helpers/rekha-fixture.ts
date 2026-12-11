@@ -28,9 +28,9 @@ const photo = [...readFileSync(path.join(__dirname, "../fixtures/portrait.jpg"))
  * (Playwright's WebKit rejects it), fall back to the real /create flow, which reaches the same
  * state the way a person does.
  */
-export async function seedIntake(page: Page): Promise<string> {
+export async function seedIntake(page: Page, fixedId?: string): Promise<string> {
   try {
-    return await seedIntakeDirect(page);
+    return await seedIntakeDirect(page, fixedId);
   } catch (err) {
     console.log(
       `[${test.info().project.name}] direct intake seed failed (${String(err)}); using /create`,
@@ -51,10 +51,11 @@ async function seedIntakeViaCreate(page: Page): Promise<string> {
   return page.url().split("/create/")[1]!.split("/")[0]!;
 }
 
-async function seedIntakeDirect(page: Page): Promise<string> {
+/** `fixedId` pins the artworkId, which seeds the hand-drawn wobble (visual baselines). */
+async function seedIntakeDirect(page: Page, fixedId?: string): Promise<string> {
   await page.goto("/offline.html");
   return page.evaluate(
-    ({ f, photo }) =>
+    ({ f, photo, fixedId }) =>
       new Promise<string>((resolve, reject) => {
         const fail = (where: string, e: unknown) =>
           reject(
@@ -62,7 +63,7 @@ async function seedIntakeDirect(page: Page): Promise<string> {
               `${where}: ${e instanceof DOMException ? `${e.name} ${e.message}` : String(e)}`,
             ),
           );
-        const artworkId = crypto.randomUUID();
+        const artworkId = fixedId || crypto.randomUUID();
         const req = indexedDB.open("chitrakaari-intake", 1);
         req.onupgradeneeded = () => {
           req.result
@@ -112,7 +113,7 @@ async function seedIntakeDirect(page: Page): Promise<string> {
           t.onabort = () => fail("abort", t.error);
         };
       }),
-    { f: fixture, photo },
+    { f: fixture, photo, fixedId: fixedId ?? null },
   );
 }
 

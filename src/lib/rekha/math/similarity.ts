@@ -72,3 +72,53 @@ export function fitSimilarity(from: readonly Pt[], to: readonly Pt[]): Similarit
   const b = sxy / ff;
   return { a, b, tx: tx - (a * fx - b * fy), ty: ty - (b * fx + a * fy) };
 }
+
+/**
+ * Weighted least-squares similarity (weighted Umeyama, no reflection). Same closed form as
+ * fitSimilarity with per-pair weights; fitSimilarity is kept separate so Phase 2 output stays
+ * byte-identical.
+ */
+export function fitSimilarityWeighted(
+  from: readonly Pt[],
+  to: readonly Pt[],
+  weights: readonly number[],
+): Similarity {
+  const n = Math.min(from.length, to.length, weights.length);
+  if (n < 2) throw new RangeError("need at least two point pairs");
+  let W = 0;
+  let fx = 0;
+  let fy = 0;
+  let tx = 0;
+  let ty = 0;
+  for (let i = 0; i < n; i++) {
+    const w = weights[i]!;
+    if (!(w >= 0)) throw new RangeError("weights must be >= 0");
+    W += w;
+    fx += w * from[i]![0];
+    fy += w * from[i]![1];
+    tx += w * to[i]![0];
+    ty += w * to[i]![1];
+  }
+  if (W <= 0) throw new RangeError("weights sum to zero");
+  fx /= W;
+  fy /= W;
+  tx /= W;
+  ty /= W;
+  let sxx = 0;
+  let sxy = 0;
+  let ff = 0;
+  for (let i = 0; i < n; i++) {
+    const w = weights[i]!;
+    const ax = from[i]![0] - fx;
+    const ay = from[i]![1] - fy;
+    const bx = to[i]![0] - tx;
+    const by = to[i]![1] - ty;
+    sxx += w * (ax * bx + ay * by);
+    sxy += w * (ax * by - ay * bx);
+    ff += w * (ax * ax + ay * ay);
+  }
+  if (ff < 1e-24) throw new RangeError("degenerate source points");
+  const a = sxx / ff;
+  const b = sxy / ff;
+  return { a, b, tx: tx - (a * fx - b * fy), ty: ty - (b * fx + a * fy) };
+}

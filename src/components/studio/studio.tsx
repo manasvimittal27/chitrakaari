@@ -9,6 +9,8 @@ import {
   PaintBucket,
   Pipette,
   Redo2,
+  Spline,
+  Stamp,
   Undo2,
   Volume2,
   VolumeX,
@@ -32,8 +34,8 @@ import { fitStage } from "@/lib/canvas/view";
 import { StudioWorkerClient } from "@/lib/canvas/worker/client";
 import type { RegionSource, StudioState } from "@/lib/canvas/worker/protocol";
 import { currentDeviceClass } from "@/lib/rekha/intake/device";
-import { getKit } from "@/lib/rekha/kits";
-import { classicKit } from "@/lib/rekha/kits/classic.kit";
+import { getKit, resolveKit } from "@/lib/rekha/kits";
+import { defaultKit } from "@/lib/rekha/kits";
 import type { StyleKit } from "@/lib/rekha/style/kit";
 import { loadOutline, saveOutline } from "@/lib/rekha/store";
 import { uploadOutline } from "@/lib/rekha/upload";
@@ -47,6 +49,8 @@ import { StudioController, type Tool, type ToolSettings } from "./controller";
 import { SignSheet } from "./sign-sheet";
 import { SuppliesSheet } from "./supplies-sheet";
 
+const classicKit = defaultKit();
+
 const t = messages.studio;
 const ART_W = 2048;
 const ART_H = 2560;
@@ -59,7 +63,12 @@ const TOOLS: { id: Tool; label: string; Icon: typeof Brush; key: string }[] = [
   { id: "brush", label: t.tools.brush, Icon: Brush, key: "b" },
   { id: "eraser", label: t.tools.eraser, Icon: Eraser, key: "e" },
   { id: "eyedropper", label: t.tools.eyedropper, Icon: Pipette, key: "i" },
+  { id: "stamp", label: t.tools.stamp, Icon: Stamp, key: "s" },
+  { id: "pattern", label: t.tools.pattern, Icon: Spline, key: "p" },
 ];
+
+/** Only the tools this kit enables, in a fixed order. */
+const toolsFor = (kit: StyleKit) => TOOLS.filter((x) => kit.enabledTools.includes(x.id));
 
 function defaultSettings(kit: StyleKit): ToolSettings {
   const b = kit.brushes.find((x) => x.id === "round") ?? kit.brushes[0]!;
@@ -70,6 +79,10 @@ function defaultSettings(kit: StyleKit): ToolSettings {
     size: b.size,
     soft: Math.round(b.softness * 100),
     stayInside: true,
+    motifId: kit.motifs[0]?.id ?? null,
+    stampSize: kit.motifs[0]?.defaultSize ?? 200,
+    stampRot: 0,
+    patternId: kit.patterns[0]?.id ?? null,
   };
 }
 
@@ -116,6 +129,7 @@ export function Studio({ artworkId }: { artworkId: string }) {
   const linePng = useRef<Blob | null>(null);
   const ambient = useRef<Ambient | null>(null);
   const toolsUsed = useRef(new Set<Tool>());
+  const kitRef = useRef<StyleKit>(classicKit);
 
   // ---------- fit the stage to the space available ----------
   useEffect(() => {
@@ -171,9 +185,11 @@ export function Studio({ artworkId }: { artworkId: string }) {
       const local = await loadOutline(artworkId).catch(() => undefined);
       let regions: RegionSource;
       let kitSlug: string;
+      let kitVersion: string | undefined;
       if (local) {
         regions = { kind: "rle", bytes: local.regionsRle };
         kitSlug = local.regionsJson.kit;
+        kitVersion = local.regionsJson.kitVersion;
         linePng.current = local.linePng;
       } else {
         const remote = await loadRemoteOutline(supabase, artworkId).catch(() => null);
@@ -183,9 +199,10 @@ export function Studio({ artworkId }: { artworkId: string }) {
         }
         regions = { kind: "png", blob: remote.regionsPng };
         kitSlug = remote.regionsJson.kit;
+        kitVersion = remote.regionsJson.kitVersion;
         linePng.current = remote.linePng;
       }
-      const k = getKit(kitSlug) ?? classicKit;
+      const k = (await resolveKit(kitSlug, kitVersion)) ?? getKit(kitSlug) ?? classicKit;
       const storedLog = await loadLocalLog(artworkId).catch(() => undefined);
       let json = storedLog?.json ?? null;
       if (!json) json = await loadRemoteLog(supabase, artworkId).catch(() => null);
@@ -214,8 +231,10 @@ export function Studio({ artworkId }: { artworkId: string }) {
       const inited = await w.init({
         regions,
         kitSlug: k.slug,
+        kit: k,
         cmds: log?.cmds ?? [],
         cursor: log?.cursor ?? 0,
+        defs: log?.defs ?? { motifs: {}, patterns: {} },
         expectedHash: log?.regionsHash ?? null,
         canvas: offscreen,
       });
@@ -223,7 +242,7 @@ export function Studio({ artworkId }: { artworkId: string }) {
       const startLog: StrokeLog =
         log && !inited.discarded
           ? log
-          : emptyLog(k.slug, local?.engineVersion ?? REKHA_VERSION, inited.regionsHash);
+          : emptyLog(k.slug, local?.engineVersion ?? REKHA_VERSION, inited.regionsHash, k.version);
 
       const paper = paperCanvas(k);
       paper.className = "absolute inset-0 size-full";
@@ -232,6 +251,7 @@ export function Studio({ artworkId }: { artworkId: string }) {
       lineObjectUrl = URL.createObjectURL(linePng.current!);
       setLineUrl(lineObjectUrl);
       setKit(k);
+      kitRef.current = k;
       setSettings((s) => (k === classicKit ? s : defaultSettings(k)));
       setRecent(readRecent());
 
@@ -251,7 +271,14 @@ export function Studio({ artworkId }: { artworkId: string }) {
             persist(l);
             if (l.cmds.length === 1 && l.cursor === 1 && cmd === l.cmds[0])
               trackEvent("first_stroke", {
-                tool: cmd.t === "fill" ? "fill" : cmd.t === "erase" ? "eraser" : "brush",
+                tool:
+                  cmd.t === "fill"
+                    ? "fill"
+                    : cmd.t === "erase"
+                      ? "eraser"
+                      : cmd.t === "stroke"
+                        ? "brush"
+                        : cmd.t,
               });
           },
           onState: (st) => setState(st),
@@ -259,6 +286,8 @@ export function Studio({ artworkId }: { artworkId: string }) {
             setSettings((s) => ({ ...s, color, tool: s.tool === "eyedropper" ? "fill" : s.tool }));
           },
           onFill: () => navigator.vibrate?.(10),
+          onStamp: (motif) => trackEvent("stamp_used", { style: k.slug, motif }),
+          onPattern: (pattern) => trackEvent("pattern_used", { style: k.slug, pattern }),
         },
       );
       ctrl.current = c;
@@ -377,7 +406,7 @@ export function Studio({ artworkId }: { artworkId: string }) {
         return;
       }
       if (mod || e.altKey) return;
-      const tool = TOOLS.find((x) => x.key === e.key.toLowerCase());
+      const tool = toolsFor(kitRef.current).find((x) => x.key === e.key.toLowerCase());
       if (tool) chooseTool(tool.id);
       else if (e.key === "[") setSettings((s) => ({ ...s, size: Math.max(2, s.size - 4) }));
       else if (e.key === "]") setSettings((s) => ({ ...s, size: Math.min(160, s.size + 4) }));
@@ -608,7 +637,7 @@ export function Studio({ artworkId }: { artworkId: string }) {
         className="flex items-center justify-center gap-1 bg-background/90 px-2 pt-1 pb-[max(0.5rem,env(safe-area-inset-bottom))]"
       >
         <div role="radiogroup" aria-label={t.tools.label} className="flex gap-1">
-          {TOOLS.map(({ id, label, Icon }) => (
+          {toolsFor(kit).map(({ id, label, Icon }) => (
             <button
               key={id}
               type="button"
@@ -618,7 +647,7 @@ export function Studio({ artworkId }: { artworkId: string }) {
               onClick={() => chooseTool(id)}
               data-testid={`tool-${id}`}
               className={cn(
-                "flex size-12 flex-col items-center justify-center rounded-xl outline-none focus-visible:ring-[3px] focus-visible:ring-ring",
+                "flex size-11 flex-col items-center justify-center rounded-xl outline-none focus-visible:ring-[3px] focus-visible:ring-ring",
                 settings.tool === id ? "bg-foreground text-background" : "hover:bg-accent",
               )}
             >

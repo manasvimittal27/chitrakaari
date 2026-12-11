@@ -14,7 +14,15 @@ export type RegionKind =
   | "pupil"
   | "lip_upper"
   | "lip_lower"
-  | "mouth_inner";
+  | "mouth_inner"
+  // Phase 3: persona templates and kit borders
+  | "scene"
+  | "ground"
+  | "prop"
+  | "attire"
+  | "headwear"
+  | "jewel"
+  | "border";
 
 export type FeatureName =
   | "hair"
@@ -32,7 +40,10 @@ export type FeatureName =
   | "nose_bridge"
   | "lips"
   | "mouth_line"
-  | "detail";
+  | "detail"
+  | "template"
+  | "border"
+  | "pattern";
 
 /** One drawable/fillable path in output px. Renderers never see landmarks. */
 export interface FeaturePath {
@@ -51,6 +62,8 @@ export interface FeaturePath {
   openLine?: boolean;
   /** Clip both the region and the line to another closed path (iris inside the eye). */
   clipTo?: string;
+  /** Fill the shape solid in the line colour (Pattachitra's ink-black hair). */
+  solid?: boolean;
 }
 
 export interface FeatureGeometry {

@@ -72,7 +72,15 @@ export const publicGiftSchema = z.discriminatedUnion("state", [
       senderName: z.string().min(1).max(80),
       recipientName: z.string().min(1).max(80),
       message: z.string().max(500).nullable(),
-      style: z.object({ slug: z.string().max(64), name: z.string().max(80) }).strict(),
+      style: z
+        .object({
+          slug: z.string().max(64),
+          /** "Madhubani-inspired" */
+          label: z.string().max(80),
+          /** Artist credit, only once the artist's consent is recorded. */
+          credit: z.string().max(160).nullable(),
+        })
+        .strict(),
       paintSeconds: z.number().int().min(0),
       paintMinutes: z.number().int().min(1),
       strokeCount: z.number().int().min(0),

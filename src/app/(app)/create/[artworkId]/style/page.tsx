@@ -1,9 +1,11 @@
-import { ArrowRight } from "lucide-react";
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
+import { connection } from "next/server";
 import { Suspense } from "react";
 
+import { type StyleCardData, StylePicker } from "@/components/style/style-picker";
+import { publishedContent } from "@/lib/kits/server";
+import type { StyleKit } from "@/lib/rekha/style/kit";
 import { artworkParamsSchema } from "@/lib/validation/common";
 import { messages } from "@/messages/en";
 
@@ -11,36 +13,41 @@ const t = messages.create.style;
 
 export const metadata: Metadata = { title: t.heading };
 
-/** Style picker. Phase 2 has one style (Classic line); Phase 3 adds the folk-art kits here. */
+/** Style picker: one card per published, active kit; a new kit needs no code here. */
 export default function StylePage({ params }: PageProps<"/create/[artworkId]/style">) {
   return (
     <section className="mx-auto flex w-full max-w-md flex-1 flex-col gap-4 px-4 py-8">
       <h1 className="font-display text-3xl">{t.heading}</h1>
-      <Suspense fallback={<div className="h-40 animate-pulse rounded-xl bg-muted" />}>
+      <p className="text-muted-foreground">{t.intro}</p>
+      <Suspense fallback={<div className="h-80 animate-pulse rounded-xl bg-muted" />}>
         <StyleCards params={params} />
       </Suspense>
-      <p className="text-sm text-muted-foreground">{t.intro}</p>
     </section>
   );
 }
 
+const card = (k: StyleKit): StyleCardData => ({
+  slug: k.slug,
+  name: k.name,
+  label: k.label,
+  region: k.region,
+  story: k.story,
+  sampleUrl: k.sampleUrl,
+  swatches: k.palette.map((p) => ({ name: p.name, hex: p.hex })),
+  credit: k.credits.consentRecorded
+    ? { artist: k.credits.artistName, place: k.credits.artistLocation }
+    : null,
+});
+
 async function StyleCards({ params }: { params: Promise<{ artworkId: string }> }) {
   const parsed = artworkParamsSchema.safeParse(await params);
   if (!parsed.success) notFound();
+  await connection(); // published kits are read per request
+  const { kits } = await publishedContent();
   return (
-    <Link
-      href={`/outline/${parsed.data.artworkId}`}
-      className="group flex flex-col gap-2 rounded-xl border bg-card p-4 shadow-sm outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
-    >
-      <span className="font-display text-2xl">{t.classic.name}</span>
-      <span className="text-sm text-muted-foreground">{t.classic.description}</span>
-      <span className="mt-1 inline-flex min-h-11 items-center gap-2 font-medium text-primary">
-        {t.classic.choose}
-        <ArrowRight
-          aria-hidden
-          className="size-4 transition-transform group-hover:translate-x-0.5"
-        />
-      </span>
-    </Link>
+    <StylePicker
+      artworkId={parsed.data.artworkId}
+      styles={kits.filter((k) => !k.hidden).map(card)}
+    />
   );
 }

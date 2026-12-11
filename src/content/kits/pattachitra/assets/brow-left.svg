@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1000">
+  <title>Pattachitra brow (subject's left) (placeholder: replace with the artisan drawing)</title>
+  <g id="lines" fill="none" stroke="#000" stroke-width="12" stroke-linecap="round">
+    <path d="M200,600 C330,400 700,310 880,520 C700,430 380,480 200,600 Z"/>
+  </g>
+  <g id="regions" fill="#ccc" opacity="0.4">
+    <path data-region="brow" d="M200,600 C330,400 700,310 880,520 C700,430 380,480 200,600 Z"/>
+  </g>
+  <g id="anchors" fill="#e00">
+    <circle id="a-inner" cx="200" cy="600" r="8"/>
+    <circle id="a-peak" cx="550" cy="373" r="8"/>
+    <circle id="a-outer" cx="880" cy="520" r="8"/>
+    <circle id="a-under" cx="550" cy="470" r="8"/>
+  </g>
+</svg>

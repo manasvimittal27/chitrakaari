@@ -1,6 +1,8 @@
 import "server-only";
 
 import { ARTWORK_FILES } from "@/lib/canvas/files";
+import type { StyleCredit } from "@/lib/kits/label";
+import { styleCreditForSlug } from "@/lib/rekha/kits";
 import { OUTLINE_FILES } from "@/lib/rekha/upload";
 import type { AdminClient } from "@/lib/supabase/admin";
 import {
@@ -160,14 +162,18 @@ export function replyHref(slug: string, senderName: string) {
 }
 
 /** Shapes a live record into the public contract (validated, so no extra field can slip out). */
-export function toPublicGift(record: GiftRecord, assets: PublicGiftAssets): PublicGift {
+export function toPublicGift(
+  record: GiftRecord,
+  assets: PublicGiftAssets,
+  style: StyleCredit = styleCreditForSlug(record.artwork.style?.slug),
+): PublicGift {
   return publicGiftSchema.parse({
     state: "live",
     slug: record.slug,
     senderName: record.senderName,
     recipientName: record.recipientName,
     message: record.message,
-    style: record.artwork.style ?? { slug: "classic", name: "Classic line" },
+    style,
     paintSeconds: record.artwork.paintSeconds,
     paintMinutes: Math.max(1, Math.round(record.artwork.paintSeconds / 60)),
     strokeCount: record.artwork.strokeCount,
@@ -186,5 +192,9 @@ export async function getPublicGift(admin: AdminClient, slug: string): Promise<P
   if (!record) return null;
   if (record.status === "revoked") return { state: "withdrawn" };
   if (!isLive(record)) return null;
-  return toPublicGift(record, await signGiftAssets(admin, record));
+  const [assets, style] = await Promise.all([
+    signGiftAssets(admin, record),
+    import("@/lib/kits/server").then((m) => m.publishedStyleCredit(record.artwork.style?.slug)),
+  ]);
+  return toPublicGift(record, assets, style);
 }

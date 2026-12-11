@@ -1,0 +1,138 @@
+{
+  "v": 2,
+  "slug": "zz-test",
+  "name": "Test kit",
+  "labelSuffix": "-inspired",
+  "region": "Nowhere (test only)",
+  "story": "This hidden kit exists only to prove that a new style needs nothing but a kit.json file and its assets. It is built, validated and rendered by the same code as the launch kits, uses its own stamps, double line, dotted hair, dots and dashes patterns, and is never shown to anyone choosing a style in the app.",
+  "sample": "assets/sample.svg",
+  "hidden": true,
+  "palette": [
+    {
+      "name": "Test Grey",
+      "hex": "#888888",
+      "origin": "test",
+      "group": "skin"
+    },
+    {
+      "name": "Test Blue",
+      "hex": "#3355AA",
+      "origin": "test",
+      "group": "cloth"
+    },
+    {
+      "name": "Test Black",
+      "hex": "#000000",
+      "origin": "test",
+      "group": "hair"
+    }
+  ],
+  "paperTexture": {
+    "base": "#FFFFFF",
+    "grain": 0,
+    "seed": 1
+  },
+  "backgroundColor": "#FFFFFF",
+  "lineColor": "#000000",
+  "borderSvg": "assets/border.svg",
+  "enabledTools": ["fill", "brush", "eraser", "stamp", "pattern"],
+  "brushes": [
+    {
+      "id": "pen",
+      "name": "Pen",
+      "size": 8,
+      "softness": 0,
+      "thinning": 0.4,
+      "smoothing": 0.5,
+      "streamline": 0.5,
+      "texture": "kalam",
+      "inkFlow": 0.3
+    }
+  ],
+  "motifs": [
+    {
+      "id": "square",
+      "name": "Square",
+      "svgPath": "assets/motif-square.svg",
+      "defaultSize": 120
+    },
+    {
+      "id": "dot",
+      "name": "Dot",
+      "svgPath": "assets/motif-dot.svg",
+      "defaultSize": 24
+    },
+    {
+      "id": "dash",
+      "name": "Dash",
+      "svgPath": "assets/motif-dash.svg",
+      "defaultSize": 30
+    }
+  ],
+  "patterns": [
+    {
+      "id": "dots",
+      "name": "Dots",
+      "motifId": "dot",
+      "spacing": 20,
+      "size": 10,
+      "rotateWithPath": false
+    },
+    {
+      "id": "dashes",
+      "name": "Dashes",
+      "motifId": "dash",
+      "spacing": 28,
+      "size": 20,
+      "rotateWithPath": true
+    }
+  ],
+  "credits": {
+    "artistName": "Test author",
+    "artistLocation": "Test",
+    "royaltyPercent": 0,
+    "consentRecorded": true
+  },
+  "defaults": {
+    "caricature": 1.2,
+    "detail": 0
+  },
+  "line": {
+    "weight": 4,
+    "taper": [0.2, 0.2],
+    "tip": 0.3,
+    "doubleLineOffset": 7,
+    "wobbleAmplitude": 0.8,
+    "wobbleWavelength": 100,
+    "wobbleSeed": 9,
+    "perFeature": {}
+  },
+  "featureStamps": {
+    "eyeLeft": {
+      "svg": "assets/eye-left.svg"
+    },
+    "eyeRight": {
+      "mirrorOf": "eyeLeft"
+    },
+    "browLeft": {
+      "svg": "assets/brow-left.svg"
+    },
+    "browRight": {
+      "mirrorOf": "browLeft"
+    }
+  },
+  "hairStyle": {
+    "outline": "silhouette",
+    "fill": "dots",
+    "spacing": 24,
+    "angleFrom": "vertical"
+  },
+  "faceRules": {
+    "showFeatures": true,
+    "figure": "natural",
+    "pupils": true,
+    "pupilRatio": 0.4,
+    "noseBridge": "detail",
+    "mouthLine": true
+  }
+}

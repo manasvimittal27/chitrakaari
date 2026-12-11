@@ -2,6 +2,7 @@
 
 import { z } from "zod";
 
+import { audit } from "@/lib/kits/server";
 import { requireAdmin } from "@/lib/likeness/guard";
 import { getPaymentsConfig, getRazorpayClient } from "@/lib/payments/config";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -42,6 +43,9 @@ export async function refundGift(input: unknown): Promise<RefundResult> {
       by: admin.id,
     });
     console.info(JSON.stringify({ event: "admin.refund_requested", gift: parsed.data.giftId }));
+    await audit(admin.id, "payment.refund", "payment", parsed.data.giftId, {
+      reason: parsed.data.reason,
+    });
     return { ok: true };
   } catch (error) {
     console.error(

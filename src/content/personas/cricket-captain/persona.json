@@ -1,0 +1,23 @@
+{
+  "v": 1,
+  "slug": "cricket-captain",
+  "name": "Cricket Captain",
+  "description": "Cap on, bat ready, leading the gully team out to bat.",
+  "category": "fun",
+  "relationships": ["parent", "sibling", "friend", "myself"],
+  "templates": {
+    "default": "assets/default.svg",
+    "warli": "assets/warli.svg"
+  },
+  "excludeKits": [],
+  "hair": "under-headwear",
+  "tags": ["cricket", "sport"],
+  "contentAttested": true,
+  "credits": {
+    "artistName": "Placeholder (artisan to be commissioned)",
+    "artistLocation": "India",
+    "royaltyPercent": 0,
+    "consentRecorded": false
+  },
+  "hidden": false
+}

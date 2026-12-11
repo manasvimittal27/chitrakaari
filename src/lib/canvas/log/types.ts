@@ -1,9 +1,9 @@
 /**
- * Stroke log v1: every studio action is a command. Coordinates are integers in the 2048 x 2560
+ * Stroke log v2 (Phase 3; v1 logs are read and upgraded in memory): every studio action is a command. Coordinates are integers in the 2048 x 2560
  * artwork space, pressure is 0..255 and dt is milliseconds since the previous point. `ts` is
  * milliseconds since the first command of the painting (never wall-clock time).
  */
-export const LOG_VERSION = 1;
+export const LOG_VERSION = 2;
 export const ART_W = 2048;
 export const ART_H = 2560;
 
@@ -11,6 +11,7 @@ export const ART_H = 2560;
 export type LogPoint = [x: number, y: number, p: number, dt: number];
 
 export type FillCommand = { t: "fill"; region: number; color: number; ts: number };
+export type BrushTexture = "none" | "dry-bamboo" | "kalam";
 export type StrokeCommand = {
   t: "stroke";
   tool: "brush";
@@ -19,6 +20,10 @@ export type StrokeCommand = {
   size: number;
   /** 0..100 edge softness */
   soft: number;
+  /** v2: recorded per stroke so replays never depend on today's kit presets. v1 = "none". */
+  texture?: BrushTexture;
+  /** v2, kalam only: 0..100, how fast the ink runs out along the stroke. */
+  ink?: number;
   /** Region the stroke is clipped to ("Stay inside"), or null. */
   clip: number | null;
   pts: LogPoint[];
@@ -32,10 +37,53 @@ export type EraseCommand = {
   pts: LogPoint[];
   ts: number;
 };
-export type Command = FillCommand | StrokeCommand | EraseCommand;
+/** A motif placed once: centre (x, y), size s px, rotation r in centidegrees. */
+export type StampCommand = {
+  t: "stamp";
+  motifId: string;
+  x: number;
+  y: number;
+  s: number;
+  r: number;
+  color: number;
+  ts: number;
+};
+/** A motif repeated along a path every `spacing` px (pattern definition in the log's defs). */
+export type PatternCommand = {
+  t: "pattern";
+  patternId: string;
+  pts: LogPoint[];
+  spacing: number;
+  color: number;
+  ts: number;
+};
+export type Command = FillCommand | StrokeCommand | EraseCommand | StampCommand | PatternCommand;
+
+/** Motif geometry in unit space (centred, longer side 1): cubic subpaths as in kit SVGs. */
+export interface MotifDef {
+  lineWeight: number;
+  lines: { closed: boolean; d: number[] }[];
+  fills: { closed: boolean; d: number[] }[];
+}
+export interface PatternDef {
+  motifId: string;
+  size: number;
+  rotateWithPath: boolean;
+}
+/**
+ * Every motif and pattern the painting used, embedded on first use. Replays (the gift page) read
+ * these, never the kit's current assets, so replacing an artisan drawing never changes an old gift.
+ */
+export interface LogDefs {
+  motifs: Record<string, MotifDef>;
+  patterns: Record<string, PatternDef>;
+}
 
 export interface StrokeLog {
-  v: 1;
+  v: 2;
+  /** Version hash of the compiled kit the painting started with ("" for upgraded v1 logs). */
+  kitVersion: string;
+  defs: LogDefs;
   w: number;
   h: number;
   kit: string;
@@ -47,8 +95,24 @@ export interface StrokeLog {
   cursor: number;
 }
 
-export function emptyLog(kit: string, engineVersion: string, regionsHash: string): StrokeLog {
-  return { v: 1, w: ART_W, h: ART_H, kit, engineVersion, regionsHash, cmds: [], cursor: 0 };
+export function emptyLog(
+  kit: string,
+  engineVersion: string,
+  regionsHash: string,
+  kitVersion = "",
+): StrokeLog {
+  return {
+    v: 2,
+    kitVersion,
+    defs: { motifs: {}, patterns: {} },
+    w: ART_W,
+    h: ART_H,
+    kit,
+    engineVersion,
+    regionsHash,
+    cmds: [],
+    cursor: 0,
+  };
 }
 
 export const hexToInt = (hex: string) => parseInt(hex.slice(1, 7), 16);

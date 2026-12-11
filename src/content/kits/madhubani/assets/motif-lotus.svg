@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <title>Lotus (placeholder: replace with the artisan drawing)</title>
+  <g id="lines" fill="none" stroke="#000" stroke-width="12" stroke-linecap="round">
+    <path d="M100,160 C70,120 75,70 100,30 C125,70 130,120 100,160 Z"/>
+    <path d="M100,160 C60,150 35,110 30,80 C60,90 85,120 100,160"/>
+    <path d="M100,160 C140,150 165,110 170,80 C140,90 115,120 100,160"/>
+    <path d="M40,170 C80,180 120,180 160,170"/>
+  </g>
+</svg>

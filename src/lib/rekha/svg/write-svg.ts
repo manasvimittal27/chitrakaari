@@ -49,14 +49,21 @@ export function writeSvg({
     if (used.has(c.id))
       defs += `<clipPath id="c-${c.id}"><path d="${ringsToD([c.points])}"/></clipPath>`;
   }
+  const win = clips.find((c) => c.id === "window");
+  if (win) defs += `<clipPath id="c-window"><path d="${ringsToD([win.points])}"/></clipPath>`;
   let body = "";
+  let frame = "";
   for (const l of lines) {
     const d = ringsToD(l.rings);
     if (!d) continue;
-    body += l.clipTo
+    const el = l.clipTo
       ? `<path data-f="${l.id}" clip-path="url(#c-${l.clipTo})" d="${d}"/>`
       : `<path data-f="${l.id}" d="${d}"/>`;
+    if (l.frame) frame += el;
+    else body += el;
   }
+  if (win) body = `<g clip-path="url(#c-window)">${body}</g>`;
+  body += frame;
   return (
     `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${height}" width="${width}" height="${height}" data-engine="rekha ${engineVersion}" data-kit="${kit}">` +
     (defs ? `<defs>${defs}</defs>` : "") +

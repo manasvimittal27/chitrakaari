@@ -1,0 +1,234 @@
+{
+  "v": 2,
+  "slug": "pattachitra",
+  "name": "Pattachitra",
+  "labelSuffix": "-inspired",
+  "region": "Puri, Odisha",
+  "story": "Pattachitra is cloth-scroll painting from Odisha, made by chitrakar families around Puri and Raghurajpur. Figures have long, elongated eyes, a strong black outline and rich jewellery, framed by ornate floral borders. Painters grind their own colours: hingula red, haritala yellow, white from conch shell, black from lamp soot and blue from indigo, bound with tamarind seed gum.",
+  "sample": "assets/sample.svg",
+  "hidden": false,
+  "palette": [
+    {
+      "name": "Hingula Red",
+      "hex": "#C0392B",
+      "origin": "hingula (cinnabar)",
+      "group": "cloth"
+    },
+    {
+      "name": "Haritala Yellow",
+      "hex": "#F1C40F",
+      "origin": "haritala (orpiment)",
+      "group": "skin"
+    },
+    {
+      "name": "Conch White",
+      "hex": "#FAF7F0",
+      "origin": "powdered conch shell",
+      "group": "ground"
+    },
+    {
+      "name": "Lamp Black",
+      "hex": "#111111",
+      "origin": "lamp soot",
+      "group": "hair"
+    },
+    {
+      "name": "Indigo",
+      "hex": "#2C4F8C",
+      "origin": "indigo plant",
+      "group": "cloth"
+    },
+    {
+      "name": "Sabuja Green",
+      "hex": "#2E7D4F",
+      "origin": "leaf and indigo mix",
+      "group": "accent"
+    },
+    {
+      "name": "Khadi Ochre",
+      "hex": "#C68B3E",
+      "origin": "khadi stone",
+      "group": "skin"
+    }
+  ],
+  "paperTexture": {
+    "base": "#FAF7F0",
+    "grain": 0.4,
+    "seed": 31
+  },
+  "backgroundColor": "#FAF7F0",
+  "lineColor": "#111111",
+  "borderSvg": "assets/border.svg",
+  "enabledTools": ["fill", "brush", "eraser", "eyedropper", "stamp", "pattern"],
+  "brushes": [
+    {
+      "id": "fine",
+      "name": "Fine",
+      "size": 10,
+      "softness": 0.1,
+      "thinning": 0.55,
+      "smoothing": 0.5,
+      "streamline": 0.5
+    },
+    {
+      "id": "round",
+      "name": "Round",
+      "size": 28,
+      "softness": 0.25,
+      "thinning": 0.5,
+      "smoothing": 0.55,
+      "streamline": 0.5
+    },
+    {
+      "id": "wash",
+      "name": "Soft wash",
+      "size": 70,
+      "softness": 0.8,
+      "thinning": 0.2,
+      "smoothing": 0.6,
+      "streamline": 0.6
+    },
+    {
+      "id": "kalam",
+      "name": "Kalam pen",
+      "size": 8,
+      "softness": 0.0,
+      "thinning": 0.5,
+      "smoothing": 0.6,
+      "streamline": 0.55,
+      "texture": "kalam",
+      "inkFlow": 0.45
+    }
+  ],
+  "motifs": [
+    {
+      "id": "necklace",
+      "name": "Necklace",
+      "svgPath": "assets/motif-necklace.svg",
+      "defaultSize": 320
+    },
+    {
+      "id": "jhumka",
+      "name": "Jhumka",
+      "svgPath": "assets/motif-jhumka.svg",
+      "defaultSize": 110
+    },
+    {
+      "id": "maang-tikka",
+      "name": "Maang tikka",
+      "svgPath": "assets/motif-maang-tikka.svg",
+      "defaultSize": 120
+    },
+    {
+      "id": "flower",
+      "name": "Flower",
+      "svgPath": "assets/motif-flower.svg",
+      "defaultSize": 140
+    },
+    {
+      "id": "leaf",
+      "name": "Vine leaf",
+      "svgPath": "assets/motif-leaf.svg",
+      "defaultSize": 40
+    }
+  ],
+  "patterns": [
+    {
+      "id": "vine",
+      "name": "Vine",
+      "motifId": "leaf",
+      "spacing": 36,
+      "size": 34,
+      "rotateWithPath": true
+    }
+  ],
+  "credits": {
+    "artistName": "Placeholder artist",
+    "artistLocation": "To be confirmed",
+    "royaltyPercent": 0,
+    "consentRecorded": false
+  },
+  "defaults": {
+    "caricature": 1.15,
+    "detail": 0
+  },
+  "line": {
+    "weight": 7,
+    "taper": [0.1, 0.1],
+    "tip": 0.35,
+    "doubleLineOffset": 0,
+    "wobbleAmplitude": 0.6,
+    "wobbleWavelength": 140,
+    "wobbleSeed": 3301,
+    "perFeature": {
+      "face": {
+        "weight": 8
+      },
+      "hair": {
+        "weight": 8
+      },
+      "clothes": {
+        "weight": 8
+      },
+      "eye": {
+        "weight": 4.5
+      },
+      "iris": {
+        "weight": 4
+      },
+      "brow": {
+        "weight": 4
+      },
+      "nose": {
+        "weight": 4.5
+      },
+      "lips": {
+        "weight": 4.5
+      },
+      "pattern": {
+        "weight": 3
+      },
+      "detail": {
+        "weight": 2.5,
+        "taper": [0.3, 0.3]
+      }
+    }
+  },
+  "featureStamps": {
+    "eyeLeft": {
+      "svg": "assets/eye-left.svg"
+    },
+    "eyeRight": {
+      "mirrorOf": "eyeLeft"
+    },
+    "browLeft": {
+      "svg": "assets/brow-left.svg"
+    },
+    "browRight": {
+      "mirrorOf": "browLeft"
+    },
+    "nose": {
+      "svg": "assets/nose.svg"
+    },
+    "lips": {
+      "svg": "assets/lips.svg"
+    },
+    "ear": {
+      "svg": "assets/ear.svg"
+    }
+  },
+  "hairStyle": {
+    "outline": "silhouette-smooth",
+    "fill": "solid-ink",
+    "spacing": 20,
+    "angleFrom": "parting"
+  },
+  "faceRules": {
+    "showFeatures": true,
+    "figure": "natural",
+    "pupils": true,
+    "pupilRatio": 0.5,
+    "noseBridge": "never",
+    "mouthLine": true
+  }
+}

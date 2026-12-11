@@ -29,7 +29,11 @@ export async function pixelateTeaser(preview: Buffer): Promise<string> {
 }
 
 /** 1200×630 envelope card: pixelated painting peeking out, the sender's name. */
-export function renderGiftOg(input: { senderName: string; teaserDataUrl: string | null }) {
+export function renderGiftOg(input: {
+  senderName: string;
+  teaserDataUrl: string | null;
+  styleLabel?: string;
+}) {
   const name =
     input.senderName.length > 28 ? `${input.senderName.slice(0, 27)}…` : input.senderName;
   return new ImageResponse(
@@ -95,7 +99,9 @@ export function renderGiftOg(input: { senderName: string; teaserDataUrl: string 
             {`${name} painted something for you`}
           </div>
           <div style={{ display: "flex", fontSize: 30, color: "#5C4033" }}>
-            Tap to open your envelope
+            {input.styleLabel
+              ? `${input.styleLabel} · tap to open your envelope`
+              : "Tap to open your envelope"}
           </div>
           <div
             style={{
@@ -125,9 +131,14 @@ export function renderGiftOg(input: { senderName: string; teaserDataUrl: string 
 export async function renderGiftOgBytes(input: {
   senderName: string;
   preview: Buffer | null;
+  styleLabel?: string;
 }): Promise<{ bytes: Buffer; contentType: "image/png" | "image/jpeg" }> {
   const teaser = input.preview ? await pixelateTeaser(input.preview).catch(() => null) : null;
-  const res = renderGiftOg({ senderName: input.senderName, teaserDataUrl: teaser });
+  const res = renderGiftOg({
+    senderName: input.senderName,
+    teaserDataUrl: teaser,
+    styleLabel: input.styleLabel,
+  });
   let bytes = Buffer.from(await res.arrayBuffer());
   if (bytes.length <= OG_MAX_BYTES) return { bytes, contentType: "image/png" };
   bytes = await sharp(bytes).png({ palette: true, colours: 128 }).toBuffer();
@@ -165,7 +176,14 @@ export async function ensureGiftOgImage(
     const { data } = await admin.storage.from("artworks").download(record.artwork.previewPath);
     if (data) preview = Buffer.from(await data.arrayBuffer());
   }
-  const out = await renderGiftOgBytes({ senderName: record.senderName, preview });
+  const out = await renderGiftOgBytes({
+    senderName: record.senderName,
+    preview,
+    // loaded here so the renderer stays importable without server env (unit tests)
+    styleLabel: (
+      await (await import("@/lib/kits/server")).publishedStyleCredit(record.artwork.style?.slug)
+    ).label,
+  });
   const { error } = await admin.storage.from("og").upload(path, out.bytes, {
     contentType: out.contentType,
     upsert: true,

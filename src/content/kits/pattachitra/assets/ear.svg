@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1000">
+  <title>Pattachitra ear (placeholder: replace with the artisan drawing)</title>
+  <g id="lines" fill="none" stroke="#000" stroke-width="12" stroke-linecap="round">
+    <path d="M330,180 C720,40 860,480 660,700 C560,800 600,880 450,860"/>
+    <path d="M450,340 C600,300 650,500 520,560"/>
+  </g>
+  <g id="regions" fill="#ccc" opacity="0.4">
+    <path data-region="ear" d="M330,180 C720,40 860,480 660,700 C560,800 600,880 450,860 C380,640 320,400 330,180 Z"/>
+  </g>
+  <g id="anchors" fill="#e00">
+    <circle id="a-top" cx="500" cy="120" r="8"/>
+    <circle id="a-lobe" cx="470" cy="860" r="8"/>
+    <circle id="a-front" cx="330" cy="500" r="8"/>
+  </g>
+</svg>

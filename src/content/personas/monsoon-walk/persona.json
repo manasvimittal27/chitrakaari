@@ -1,0 +1,23 @@
+{
+  "v": 1,
+  "slug": "monsoon-walk",
+  "name": "Monsoon Walk",
+  "description": "Sharing one umbrella in the first rain of the season.",
+  "category": "couple",
+  "relationships": ["partner", "friend"],
+  "templates": {
+    "default": "assets/default.svg",
+    "warli": "assets/warli.svg"
+  },
+  "excludeKits": [],
+  "hair": "full",
+  "tags": ["rain", "umbrella"],
+  "contentAttested": true,
+  "credits": {
+    "artistName": "Placeholder (artisan to be commissioned)",
+    "artistLocation": "India",
+    "royaltyPercent": 0,
+    "consentRecorded": false
+  },
+  "hidden": false
+}

@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <title>Tarpa dance circle (placeholder: replace with the artisan drawing)</title>
+  <g id="lines" fill="none" stroke="#000" stroke-width="12" stroke-linecap="round">
+    <path d="M15,100 A85,85 0 1 0 185,100 A85,85 0 1 0 15,100 Z"/>
+    <path d="M164,100 A6,6 0 1 0 176,100 A6,6 0 1 0 164,100 Z"/>
+    <path d="M170,106 L170,120"/>
+    <path d="M143.5,149.5 A6,6 0 1 0 155.5,149.5 A6,6 0 1 0 143.5,149.5 Z"/>
+    <path d="M149.5,155.5 L149.5,169.5"/>
+    <path d="M94,170 A6,6 0 1 0 106,170 A6,6 0 1 0 94,170 Z"/>
+    <path d="M100,176 L100,190"/>
+    <path d="M44.5,149.5 A6,6 0 1 0 56.5,149.5 A6,6 0 1 0 44.5,149.5 Z"/>
+    <path d="M50.5,155.5 L50.5,169.5"/>
+    <path d="M24,100 A6,6 0 1 0 36,100 A6,6 0 1 0 24,100 Z"/>
+    <path d="M30,106 L30,120"/>
+    <path d="M44.5,50.5 A6,6 0 1 0 56.5,50.5 A6,6 0 1 0 44.5,50.5 Z"/>
+    <path d="M50.5,56.5 L50.5,70.5"/>
+    <path d="M94,30 A6,6 0 1 0 106,30 A6,6 0 1 0 94,30 Z"/>
+    <path d="M100,36 L100,50"/>
+    <path d="M143.5,50.5 A6,6 0 1 0 155.5,50.5 A6,6 0 1 0 143.5,50.5 Z"/>
+    <path d="M149.5,56.5 L149.5,70.5"/>
+  </g>
+</svg>

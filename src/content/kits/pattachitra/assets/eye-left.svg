@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1000">
+  <title>Pattachitra elongated eye (subject's left) (placeholder: replace with the artisan drawing)</title>
+  <g id="lines" fill="none" stroke="#000" stroke-width="12" stroke-linecap="round">
+    <path d="M80,540 C224,336.7 656,336.7 800,480 C656,630 224,630 80,540 Z"/>
+    <path d="M335,490 A95,95 0 1 0 525,490 A95,95 0 1 0 335,490 Z"/>
+    <path d="M800,480 C872,465 944,455 980,440"/>
+  </g>
+  <g id="regions" fill="#ccc" opacity="0.4">
+    <path data-region="eye_white" d="M80,540 C224,336.7 656,336.7 800,480 C656,630 224,630 80,540 Z"/>
+    <path data-region="iris" d="M335,490 A95,95 0 1 0 525,490 A95,95 0 1 0 335,490 Z"/>
+    <path data-region="pupil" d="M387.3,490 A42.75,42.75 0 1 0 472.8,490 A42.75,42.75 0 1 0 387.3,490 Z"/>
+  </g>
+  <g id="anchors" fill="#e00">
+    <circle id="a-outer" cx="744.5" cy="481.5" r="8"/>
+    <circle id="a-inner" cx="132.5" cy="532.5" r="8"/>
+    <circle id="a-top" cx="430" cy="380" r="8"/>
+    <circle id="a-bottom" cx="430" cy="600" r="8"/>
+    <circle id="a-iris" cx="430" cy="490" r="8"/>
+  </g>
+</svg>

@@ -26,15 +26,18 @@ src/
   instrumentation*.ts       Sentry (server/client) and PostHog, lazy and env-gated
   app/
     (marketing)/            Landing, /terms, /privacy, /refunds, /contact (TODO-LEGAL text)
-    (app)/                  /create (Phase 1 intake flow + actions.ts), /create/[artworkId]/style (style picker),
-                            /outline/[artworkId] (Rekha review + sliders), /studio/[artworkId] (painting),
+    (app)/                  /create (Phase 1 intake flow + actions.ts), /create/[artworkId]/style (style cards + Story),
+                            /outline/[artworkId] (?style=&persona=: Rekha review, sliders, scene grid), /studio/[artworkId] (painting),
                             /send/[artworkId] (compose → account → safety → pay → share; send/actions.ts),
                             /my-gifts (status chips + withdraw)
+    admin/                  Index; kits/ and personas/ (versions, drafts, publish, hide, on-device preview), audit/
     admin/likeness/         Likeness study tool (ADMIN_EMAILS allowlist; actions.ts re-checks every call)
     admin/payments/         Admin full refunds via Razorpay (requireAdmin)
     likeness/t/[token]/     Public 4-choice likeness question (no account, noindex, rate limited)
     g/[slug]/               Public gift reveal (service role, safe fields only, noindex; proxy gives real 404s)
     api/health              Liveness probe
+    api/admin/content       Admin draft save (multipart: JSON + asset files; requireAdmin)
+    api/kit-files/          Files of admin-made kit/persona versions, compiled kits and templates by version
     api/cron/cleanup-drafts Daily cron: deletes stale drafts + their storage objects
     api/cron/reconcile-payments  Called every 15 min by Supabase pg_cron (CRON_SECRET bearer)
     api/webhooks/razorpay   Raw-body HMAC check, dedupe, apply_payment_event (the only path to "paid")
@@ -50,6 +53,9 @@ src/
   components/gift/          Gift reveal + replay assets hook + report dialog
   components/outline/       Outline review + labelled slider
   components/studio/        Studio shell, controller.ts (all per-pointer work, outside React), sheets
+  components/style/         Style picker (cards, Story sheet)
+  content/kits/<slug>/      kit.json + assets/ (artisan SVGs; placeholders today). zz-test is the hidden test kit
+  content/personas/<slug>/  persona.json + assets/default.svg, warli.svg
   components/admin/ likeness/  Likeness admin tools and the respondent question
   lib/
     env/                    client-schema.ts (browser half), schema.ts (server schema), server.ts (server-only),
@@ -69,8 +75,12 @@ src/
                             quality.ts, safety.ts, mask.ts, jpeg.ts, image.ts, store.ts (IndexedDB),
                             vision.ts (MediaPipe loader), models.manifest.json (pinned model files)
     rate-limit.ts           Postgres-backed fixed-window limiter (service role)
+    kits/                   schema.ts (KitFileSchema), compile.ts, compiled.ts (StyleKit), persona.ts (schema, templates),
+                            label.ts ("<Style>-inspired" + credit), svg/ (restricted SVG parser), server.ts (published
+                            versions, audit), admin.ts (drafts, publish)
     rekha/                  Outline engine (pure TS, worker): landmarks/ (normalise, mean face, caricature),
-                            silhouette/ (marching squares, RDP, Chaikin), features/, style/ (kits, renderers),
+                            silhouette/ (marching squares, RDP, Chaikin), features/ (stamps, hair, warli), style/ (renderers),
+                            persona/ (slot fit + composition), math/tps.ts, kits/ (registry from generated/),
                             raster/ (scanline, region map), detail/ (XDoG), svg/, worker/ (outline worker),
                             engine.ts, store.ts (IndexedDB), upload.ts, fallback.ts (interface only)
     canvas/                 Studio: log/ (stroke log v1 codec, gzip, history), render/ (pure-TS paint surface,
@@ -81,9 +91,10 @@ src/
 supabase/
   migrations/               0001 schema, 0002 RLS, 0003 storage, 0004 cleanup functions, 0005 intake + rate limit,
                             0006 phase 2 (outline_runs checks, classic style, artwork checks, likeness tables),
-                            0007 phase 4 (gift/payment state machine, apply_payment_event, moderation, pg_cron)
+                            0007 phase 4 (gift/payment state machine, apply_payment_event, moderation, pg_cron),
+                            0008 phase 3 kits (kit/persona versions, admin_audit_log, kits bucket)
   seed.sql                  Art styles (personas intentionally empty)
-  tests/                    pgTAP: rls, storage, cleanup, intake, phase2, phase4
+  tests/                    pgTAP: rls, storage, cleanup, intake, phase2, phase3, phase4
 public/                     sw.js (offline fallback + model/asset cache), offline.html, icons/,
                             models/ (generated by `pnpm models`, gitignored)
 models/                     Model files we derive ourselves (fp16 segmenter), see scripts/models/README.md
@@ -92,17 +103,20 @@ e2e/  tests/unit/  scripts/check-client-secrets.mjs
 
 ## Commands
 
-| Command                                            | What it does                                                         |
-| -------------------------------------------------- | -------------------------------------------------------------------- |
-| `pnpm dev`                                         | Dev server on :3000 (needs `.env.local`)                             |
-| `pnpm typecheck` / `pnpm lint` / `pnpm format`     | Types, ESLint, Prettier                                              |
-| `pnpm test`                                        | Vitest unit tests                                                    |
-| `pnpm build`                                       | Fetch/verify models, then production build (fails fast on bad env)   |
-| `pnpm models`                                      | Put verified model files in `public/models/v1` (sha256-pinned)       |
-| `pnpm check:secrets`                               | Scans `.next/static` for secret names/values (run after build)       |
-| `pnpm e2e`                                         | Playwright on Pixel 7 + iPhone 14 (starts `pnpm start`; build first) |
-| `pnpm db:start` / `pnpm db:reset` / `pnpm db:test` | Local Supabase, re-apply migrations + seed, pgTAP RLS tests          |
-| `pnpm db:types`                                    | Regenerate `src/lib/supabase/database.types.ts`                      |
+| Command                                            | What it does                                                           |
+| -------------------------------------------------- | ---------------------------------------------------------------------- |
+| `pnpm dev`                                         | Dev server on :3000 (needs `.env.local`)                               |
+| `pnpm typecheck` / `pnpm lint` / `pnpm format`     | Types, ESLint, Prettier                                                |
+| `pnpm test`                                        | Vitest unit tests                                                      |
+| `pnpm build`                                       | Fetch/verify models, then production build (fails fast on bad env)     |
+| `pnpm kits`                                        | Validate + compile kits and personas (run by dev/build/test/typecheck) |
+| `pnpm kits:sync`                                   | Publish repo kits/personas to the database (service role env)          |
+| `pnpm kits:placeholders`                           | Regenerate the placeholder artwork (never over real drawings)          |
+| `pnpm models`                                      | Put verified model files in `public/models/v1` (sha256-pinned)         |
+| `pnpm check:secrets`                               | Scans `.next/static` for secret names/values (run after build)         |
+| `pnpm e2e`                                         | Playwright on Pixel 7 + iPhone 14 (starts `pnpm start`; build first)   |
+| `pnpm db:start` / `pnpm db:reset` / `pnpm db:test` | Local Supabase, re-apply migrations + seed, pgTAP RLS tests            |
+| `pnpm db:types`                                    | Regenerate `src/lib/supabase/database.types.ts`                        |
 
 New migration: `pnpm supabase migration new <name>`, then `pnpm db:reset && pnpm db:test && pnpm db:types`.
 
@@ -130,6 +144,39 @@ New migration: `pnpm supabase migration new <name>`, then `pnpm db:reset && pnpm
 8. CI fails if a secret name or value appears in client JS (`pnpm check:secrets`).
 
 ## Phase log
+
+### Phase 3: Art forms and personas (2026-12-11)
+
+**Shipped:**
+
+- **Data-driven kits** in `src/content/kits/<slug>/kit.json` + `assets/`, validated by `KitFileSchema` and a restricted SVG parser at `pnpm kits` (a broken kit fails dev, build, test and typecheck). Compiled to `src/lib/rekha/kits/generated/registry.json` (bundled, gitignored) and content-hashed files in `public/kits/` (gitignored). Launch kits: **Madhubani** (double line, large almond eye, bold brow, fish/peacock/lotus, fine nib), **Warli** (geometric figure, rice-white on red ochre, dry bamboo brush, triangle-figure and tarpa stamps), **Pattachitra** (elongated eye, strong outer line, floral border, jewellery stamps). Classic is the hidden house style (Phase 2 output pinned byte-for-byte). `zz-test` is a hidden fourth kit that proves a kit needs no code.
+- **Rekha grammar:** feature stamps warped onto landmarks with a thin-plate spline (anchors land within 1 px; a fold guard smooths with a λ ladder), double line, wobble seed, hair styles (parallel lines, braid, dots, solid ink), the Warli figure (circle head, triangle torso, the person's own hair), kit borders with a clipping window.
+- **Studio:** stamp tool `{t:'stamp', motifId, x, y, s, r, color}`, pattern brush `{t:'pattern', patternId, pts, spacing, color}`, dry-bamboo and kalam (ink flow) textures; tools per kit (`enabledTools`). **Stroke log v2** embeds the motif/pattern geometry it uses (`defs`) so the gift replay never needs the kit; v1 logs decode unchanged (pixel-identical fixture test).
+- **Personas** (`src/content/personas/<slug>/`): template SVG with a 4-anchor face slot (eyes, chin, hairline), regions and a `hairmask`; default + Warli variant. Fitting is a weighted similarity (eyes 2, chin 1.5, hairline 0.5) clamped to ±12° and 0.8–1.25 × the eye-distance ratio; the head is drawn with the kit grammar, hair is cut by the hair mask, person lines under headwear are cut, template lines go through the same renderer with the face's line spec ("one drawing"). In a bordered kit the template is fitted into the window. 8 placeholder personas (4 couple, 2 family, 2 fun); couples fit one face and draw the partner. A religious-word guard and an author attestation are enforced at build.
+- **Picker:** style cards (sample, "-inspired" name, region, Story sheet with palette), outline with `?style=&persona=`, the kit's own ground behind the preview, a scene grid filtered by the Phase 1 relationship plus Portrait only, Try another style. Scene templates are warmed after the first render.
+- **Labels:** the gift contract carries `style {slug, label, credit}`; the gift page, download file name, Web Share text, WhatsApp text and OG card say "<Style>-inspired" and credit the artist once `consentRecorded` is true.
+- **Database + admin:** `kit_versions`, `persona_versions` (one published per item), append-only `admin_audit_log`, private `kits` bucket (`{uid}/kits|personas/…`), RLS on with no client access. `pnpm kits:sync` publishes repo content as `repo` versions. `/admin/kits`, `/admin/personas`: edit JSON, upload files, save a draft (compiled by the same code as the build), preview on the admin's device against the consented likeness photos stored there, publish, hide/show. Every admin action, including likeness and refunds, is audited (`/admin/audit`). The app reads published versions on the server and falls back to the bundle.
+- Service worker v4: cache-first for `/kits`, `/personas` and `/api/kit-files` (immutable).
+- Analytics: `style_viewed`, `style_selected`, `persona_selected {style, persona}`, `outline_accepted {style, persona, caricature, detail}`, `stamp_used`, `pattern_used`.
+
+**Measured** (Pixel 7 emulation, 4× CPU throttle, production build, 4-core cloud container): outline visible 0.83–1.39 s after navigation across kits, with or without a scene (prepare 42–59 ms, render 15–52 ms); switching scene 0.26 s; "Use this" to studio URL 0.92–1.06 s. Node: render 18–84 ms, region map 266–426 ms.
+
+**Verified locally:** 459 unit tests (kit schema and broken kits, build script exits 1, SVG parser, TPS exactness and 1 px anchors per kit/fixture/caricature, persona transform maths and clamps, region invariant for every kit × persona, template/face line spec equality, v1→v2 log, textures, labels), 150 pgTAP assertions (22 new), e2e on Pixel 7: 44/44 including `kits.spec` (picker → story → scene → studio tools, offline scene switch, six 360 px outline baselines) and `admin-kits.spec`. iPhone 14 runs in CI only; baselines are Chromium-only.
+
+**Decisions:**
+
+- Repo is the source; admin edits are DB versions validated by the same compiler; runtime = published DB versions over the bundle (decision card).
+- Couples fit one face; the partner is drawn in the template (decision card).
+- Kit assets are parsed into cubic subpaths at build; nothing parses SVG at runtime. The template line spec defaults to the face spec.
+- Persona hairline = walk up from landmark 10 into the hair silhouette. The neck is not bent to the template's pose (templates draw upright necks).
+- The detail layer is portrait-only (it traces the photo's clothes).
+- Outline URL changes use `history.replaceState` (no server round trip, works offline).
+- Admin drafts go through a route handler because Server Actions are capped at 16 KB.
+- The `kits` bucket keeps the `{uid}/` path rule (the uploading admin's uid); repo files are referenced as `repo:/kits/...`.
+- Visual baselines compare the outline SVG at a fixed 360 × 450 with a pinned artworkId (it seeds the wobble).
+- The gift replay still takes brush presets from the bundled kit; a published admin edit that changes brushes would replay with the bundled presets.
+
+**Follow-ups:** commission the 47 drawings in `docs/artisan-assets.md` and record artist consent; run the likeness study per kit (the study tool still renders Classic) and the 5-tester "name the art form" session; measure outline time on a real mid-range Android; run `pnpm kits:sync` against the Supabase Cloud project after deploy; consider embedding brush presets in the stroke log.
 
 ### Phase 4: Gift, payment and WhatsApp (2026-12-11)
 

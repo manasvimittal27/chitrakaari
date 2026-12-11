@@ -3,6 +3,7 @@
 import { randomBytes } from "node:crypto";
 
 import { likenessRenderPath } from "@/lib/likeness/paths";
+import { audit } from "@/lib/kits/server";
 import { requireAdmin } from "@/lib/likeness/guard";
 import {
   addSubjectSchema,
@@ -37,7 +38,9 @@ export async function createStudy(input: unknown): Promise<Result<{ id: string }
     .insert({ name: p.data.name, created_by: admin.id })
     .select("id")
     .single();
-  return error || !data ? { ok: false, error: "failed" } : { ok: true, id: data.id };
+  if (error || !data) return { ok: false, error: "failed" };
+  await audit(admin.id, "likeness.create_study", "likeness", data.id);
+  return { ok: true, id: data.id };
 }
 
 /** Consent first: the subject row (with its consent record) exists before any photo is used. */
@@ -62,7 +65,9 @@ export async function addSubject(input: unknown): Promise<Result<{ id: string }>
     })
     .select("id")
     .single();
-  return error || !data ? { ok: false, error: "failed" } : { ok: true, id: data.id };
+  if (error || !data) return { ok: false, error: "failed" };
+  await audit(admin.id, "likeness.add_subject", "likeness", s.studyId, { subject: data.id });
+  return { ok: true, id: data.id };
 }
 
 /** Records outlines the admin's browser already uploaded to its own folder (paths are derived here). */
@@ -91,7 +96,9 @@ export async function recordRenders(input: unknown): Promise<Result> {
     })),
     { onConflict: "subject_id,caricature_factor" },
   );
-  return error ? { ok: false, error: "failed" } : { ok: true };
+  if (error) return { ok: false, error: "failed" };
+  await audit(admin.id, "likeness.record_renders", "likeness", studyId, { subject: subjectId });
+  return { ok: true };
 }
 
 /** One link per subject that has outlines and no link yet. */
@@ -118,7 +125,11 @@ export async function createTestLinks(input: unknown): Promise<Result<{ created:
     }));
   if (!rows.length) return { ok: true, created: 0 };
   const { error } = await db.from("likeness_tests").insert(rows);
-  return error ? { ok: false, error: "failed" } : { ok: true, created: rows.length };
+  if (error) return { ok: false, error: "failed" };
+  await audit(admin.id, "likeness.create_links", "likeness", p.data.studyId, {
+    created: rows.length,
+  });
+  return { ok: true, created: rows.length };
 }
 
 /**
@@ -156,5 +167,7 @@ export async function endStudy(input: unknown): Promise<Result> {
     .from("likeness_studies")
     .update({ status: "closed", closed_at: now })
     .eq("id", p.data.studyId);
-  return error ? { ok: false, error: "failed" } : { ok: true };
+  if (error) return { ok: false, error: "failed" };
+  await audit(admin.id, "likeness.end_study", "likeness", p.data.studyId, { files: paths.length });
+  return { ok: true };
 }
