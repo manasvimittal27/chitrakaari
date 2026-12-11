@@ -166,13 +166,11 @@ export async function ensureGiftOgImage(
     if (data) preview = Buffer.from(await data.arrayBuffer());
   }
   const out = await renderGiftOgBytes({ senderName: record.senderName, preview });
-  const { error } = await admin.storage
-    .from("og")
-    .upload(path, out.bytes, {
-      contentType: out.contentType,
-      upsert: true,
-      cacheControl: "31536000",
-    });
+  const { error } = await admin.storage.from("og").upload(path, out.bytes, {
+    contentType: out.contentType,
+    upsert: true,
+    cacheControl: "31536000",
+  });
   if (error) console.warn(JSON.stringify({ event: "og.upload_failed", message: error.message }));
   return out;
 }
