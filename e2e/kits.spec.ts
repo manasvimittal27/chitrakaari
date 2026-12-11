@@ -98,3 +98,39 @@ test.describe("outline baselines at 360 px", () => {
     }
   }
 });
+
+test("a scene can be picked offline once the outline has loaded", async ({
+  page,
+  context,
+  browserName,
+}) => {
+  test.skip(browserName !== "chromium", "service worker offline emulation is Chromium-only");
+  const id = await seedIntake(page);
+  await page.goto(`/outline/${id}?style=warli`);
+  await page.evaluate(() => navigator.serviceWorker.ready);
+  // second load is controlled by the service worker, so the templates it warms are cached
+  await page.reload();
+  await expect.poll(() => page.evaluate(() => !!navigator.serviceWorker.controller)).toBe(true);
+  const img = page.getByTestId("outline-image");
+  await expect(img).toBeVisible({ timeout: 20_000 });
+  await expect
+    .poll(() =>
+      page.evaluate(async () =>
+        (await (await caches.open("chitrakaari-kits")).keys()).some((r) =>
+          /\/personas\/morning-newspaper\/[0-9a-f]{8}-warli\.json$/.test(r.url),
+        ),
+      ),
+    )
+    .toBe(true);
+
+  await context.setOffline(true);
+  const before = await img.getAttribute("src");
+  await page.getByTestId("persona-morning-newspaper").click();
+  await expect(page.getByTestId("persona-morning-newspaper")).toHaveAttribute(
+    "aria-checked",
+    "true",
+  );
+  await expect.poll(() => img.getAttribute("src")).not.toBe(before);
+  await expect(page.getByText("needs a connection")).toHaveCount(0);
+  await context.setOffline(false);
+});

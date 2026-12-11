@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { connection } from "next/server";
 import { Suspense } from "react";
 
 import { type StyleCardData, StylePicker } from "@/components/style/style-picker";
@@ -41,6 +42,7 @@ const card = (k: StyleKit): StyleCardData => ({
 async function StyleCards({ params }: { params: Promise<{ artworkId: string }> }) {
   const parsed = artworkParamsSchema.safeParse(await params);
   if (!parsed.success) notFound();
+  await connection(); // published kits are read per request
   const { kits } = await publishedContent();
   return (
     <StylePicker

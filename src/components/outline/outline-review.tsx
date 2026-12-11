@@ -112,6 +112,11 @@ export function OutlineReview({
       setSvg(res.svg);
       setTiming({ prepare: prepareMs, render: res.ms, first: firstMs.current });
       setPhase("ready");
+      // Warm the scene templates (small, immutable, cached by the service worker) so trying a
+      // scene later works without a connection.
+      for (const p of personasFor(rec.subject?.relationship ?? null, kit.slug, personaList)) {
+        void loadTemplate(p, kit.slug).catch(() => {});
+      }
       trackEvent("outline_rendered", { ms: firstMs.current, device_class: currentDeviceClass() });
     })().catch(() => !cancelled && setPhase("error"));
     return () => {
@@ -137,7 +142,8 @@ export function OutlineReview({
     params.set("style", kit.slug);
     if (slug) params.set("persona", slug);
     else params.delete("persona");
-    router.replace(`?${params.toString()}`, { scroll: false });
+    // history API, not router.replace: no server round trip, so this works offline too
+    window.history.replaceState(null, "", `?${params.toString()}`);
     trackEvent("persona_selected", { style: kit.slug, persona: slug ?? "portrait" });
     try {
       const persona = await personaInput(slug, kit, personaList);

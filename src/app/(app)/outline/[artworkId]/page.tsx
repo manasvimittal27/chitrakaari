@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { connection } from "next/server";
 import { Suspense } from "react";
 
 import { OutlineReview } from "@/components/outline/outline-review";
@@ -31,6 +32,7 @@ async function OutlineFor({
 }) {
   const parsed = artworkParamsSchema.safeParse(await params);
   if (!parsed.success) notFound();
+  await connection(); // published kits are read per request
   const style = (await searchParams).style;
   const published = await publishedContent();
   // Only a listed (or the house) style; anything else is the house style, as before Phase 3.
