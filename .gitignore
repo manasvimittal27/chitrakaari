@@ -55,3 +55,4 @@ supabase/.branches
 # compiled style kits (pnpm kits)
 /src/lib/rekha/kits/generated/
 /public/kits/
+/public/personas/
