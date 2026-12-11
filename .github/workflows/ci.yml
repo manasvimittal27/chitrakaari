@@ -65,6 +65,12 @@ jobs:
             echo "NEXT_PUBLIC_SUPABASE_ANON_KEY=$PUBLISHABLE_KEY"
             echo "SUPABASE_SERVICE_ROLE_KEY=$SERVICE_ROLE_KEY"
             echo "CRON_SECRET=$(openssl rand -hex 32)"
+            # Fake Razorpay (e2e/helpers/fake-razorpay.mjs on :4010). Test-shaped values, not real keys.
+            echo "RAZORPAY_KEY_ID=rzp_test_e2eFakeKey01"
+            echo "RAZORPAY_KEY_SECRET=e2e_fake_key_secret_not_real"
+            echo "RAZORPAY_WEBHOOK_SECRET=e2e_fake_webhook_secret_not_real"
+            echo "RAZORPAY_API_BASE=http://127.0.0.1:4010/v1"
+            echo "ADMIN_EMAILS=admin@test.local"
           } >> "$GITHUB_ENV"
       - run: pnpm build
       - name: Scan client bundle for secrets

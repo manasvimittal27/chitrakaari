@@ -1,9 +1,10 @@
 "use client";
 
-import { useRouter } from "next/navigation";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import { trackEvent } from "@/lib/analytics/events";
+import { rememberReply } from "@/lib/gifts/reply-store";
 import {
   clearCurrentIntake,
   type CreateStep,
@@ -14,6 +15,7 @@ import {
   saveIntake,
   sweepExpiredIntakes,
 } from "@/lib/rekha/intake/store";
+import { replyParamsSchema } from "@/lib/validation/gift";
 import { messages } from "@/messages/en";
 
 import { ConsentStep } from "./consent-step";
@@ -44,6 +46,19 @@ function uuid() {
  */
 export function CreateFlow() {
   const router = useRouter();
+  // "Paint them back" from a gift page: /create?reply=<slug>&for=<name>.
+  const searchParams = useSearchParams();
+  const reply = useMemo(
+    () =>
+      replyParamsSchema.parse({
+        reply: searchParams.get("reply") ?? undefined,
+        for: searchParams.get("for") ?? undefined,
+      }),
+    [searchParams],
+  );
+  useEffect(() => {
+    if (reply.reply) rememberReply(reply.reply);
+  }, [reply.reply]);
   const [record, setRecord] = useState<IntakeRecord | null>(null);
   const recordRef = useRef<IntakeRecord | null>(null);
 
@@ -119,6 +134,7 @@ export function CreateFlow() {
       {record.step === "subject" ? (
         <SubjectStep
           initial={record.subject}
+          suggestedName={reply.for ?? null}
           onDone={(subject) => update({ subject, step: "photo" })}
         />
       ) : null}

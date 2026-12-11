@@ -34,6 +34,17 @@ export interface AnalyticsEvents {
   first_stroke: { tool: StudioTool };
   tool_used: { tool: StudioTool };
   painting_completed: { paint_seconds: number; stroke_count: number };
+  // Phase 4. No names, messages, phone numbers or slugs.
+  gift_composed: { message_length: number };
+  account_linked: { method: "google" | "email" };
+  payment_checkout_opened: Record<string, never>;
+  payment_dismissed: Record<string, never>;
+  payment_confirming: Record<string, never>;
+  gift_shared: { channel: "whatsapp" | "whatsapp_number" | "web_share" | "copy" };
+  gift_opened: Record<string, never>;
+  reveal_completed: { skipped: number };
+  gift_downloaded: Record<string, never>;
+  paint_back_clicked: Record<string, never>;
 }
 
 export type StudioTool = "fill" | "brush" | "eraser" | "eyedropper";
