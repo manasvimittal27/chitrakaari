@@ -6,7 +6,7 @@ import { createApplyPaymentEvent } from "@/lib/payments/store";
 import { handleRazorpayWebhook } from "@/lib/payments/webhook";
 import { createAdminClient } from "@/lib/supabase/admin";
 
-export const runtime = "nodejs";
+// Node.js runtime (the default; segment `runtime` config is not allowed with Cache Components).
 export const maxDuration = 30;
 
 /**

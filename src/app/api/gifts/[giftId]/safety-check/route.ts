@@ -10,7 +10,7 @@ import type { Json } from "@/lib/supabase/database.types";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 
-export const runtime = "nodejs";
+// Node.js runtime (the default; segment `runtime` config is not allowed with Cache Components).
 export const maxDuration = 60;
 
 /**

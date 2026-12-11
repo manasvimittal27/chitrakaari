@@ -1,6 +1,6 @@
 import "server-only";
 
-import type { Json } from "@/lib/supabase/database.types";
+import type { Database, Json } from "@/lib/supabase/database.types";
 import type { AdminClient } from "@/lib/supabase/admin";
 
 import type { OrderStore } from "./orders";
@@ -10,7 +10,9 @@ import type { ApplyOutcome, ApplyPaymentEvent } from "./types";
 /** apply_payment_event() over the service role. Throws on database errors (→ webhook 500). */
 export function createApplyPaymentEvent(admin: AdminClient): ApplyPaymentEvent {
   return async (e) => {
-    const { data, error } = await admin.rpc("apply_payment_event", {
+    // SQL accepts NULLs for the optional fields; the generated Args type marks every arg required.
+    type Args = Database["public"]["Functions"]["apply_payment_event"]["Args"];
+    const args = {
       p_event_id: e.eventId,
       p_event_type: e.eventType,
       p_source: e.source,
@@ -22,7 +24,8 @@ export function createApplyPaymentEvent(admin: AdminClient): ApplyPaymentEvent {
       p_error_reason: e.errorReason,
       p_refund_id: e.refundId,
       p_payload: (e.payload ?? {}) as Json,
-    });
+    } as unknown as Args;
+    const { data, error } = await admin.rpc("apply_payment_event", args);
     if (error) throw new Error(`apply_payment_event failed: ${error.message}`);
     return data as ApplyOutcome;
   };

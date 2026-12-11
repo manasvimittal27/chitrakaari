@@ -1,5 +1,6 @@
 import "server-only";
 
+import { ARTWORK_FILES } from "@/lib/canvas/files";
 import { OUTLINE_FILES } from "@/lib/rekha/upload";
 import type { AdminClient } from "@/lib/supabase/admin";
 import {
@@ -116,7 +117,11 @@ export async function signGiftAssets(
   admin: AdminClient,
   record: GiftRecord,
 ): Promise<PublicGiftAssets> {
-  const a = record.artwork;
+  const a = { ...record.artwork };
+  // Paintings finished before stroke_log_path was recorded: the log sits next to final.png.
+  if (!a.strokeLogPath && a.finalPath) {
+    a.strokeLogPath = `${folderOf(a.finalPath)}/${ARTWORK_FILES.strokes}`;
+  }
   if (!a.strokeLogPath || !a.finalPath || !a.previewPath || !a.outlinePath) {
     throw new Error("gift artwork is incomplete");
   }

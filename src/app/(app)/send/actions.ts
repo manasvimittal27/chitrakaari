@@ -33,7 +33,8 @@ export async function saveGiftDraft(input: unknown): Promise<SaveDraftResult> {
     p_sender_name: d.senderName,
     p_recipient_name: d.recipientName,
     p_message: d.message,
-    p_reply_slug: d.replySlug,
+    // NULL = no reply (the generated Args type marks every SQL arg as required).
+    p_reply_slug: d.replySlug as string,
   });
   if (error?.code === "P0002") return { ok: false, error: "not_found" };
   if (error?.code === "22023") return { ok: false, error: "not_finished" };

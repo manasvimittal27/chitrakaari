@@ -2,7 +2,7 @@ import { ensureGiftOgImage } from "@/lib/gifts/og";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { shareSlugSchema } from "@/lib/validation/gift";
 
-export const runtime = "nodejs";
+// Node.js runtime (the default; segment `runtime` config is not allowed with Cache Components).
 
 /**
  * The WhatsApp / social preview image (1200×630, < 300 KB). Generated once after payment and

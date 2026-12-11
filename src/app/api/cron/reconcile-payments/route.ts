@@ -9,7 +9,7 @@ import { createApplyPaymentEvent, listOpenOrders } from "@/lib/payments/store";
 import type { ApplyPaymentEvent } from "@/lib/payments/types";
 import { createAdminClient } from "@/lib/supabase/admin";
 
-export const runtime = "nodejs";
+// Node.js runtime (the default; segment `runtime` config is not allowed with Cache Components).
 export const maxDuration = 60;
 
 /**

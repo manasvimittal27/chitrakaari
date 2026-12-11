@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { connection } from "next/server";
 import { cache, Suspense } from "react";
 
 import { GiftReveal } from "@/components/gift/gift-reveal";
@@ -72,6 +73,7 @@ export default function GiftPage({ params }: PageProps<"/g/[slug]">) {
 }
 
 async function Gift({ params }: { params: Promise<{ slug: string }> }) {
+  await connection(); // per-request: session, signed URLs
   const parsed = giftParamsSchema.safeParse(await params);
   if (!parsed.success) notFound();
   const admin = createAdminClient();

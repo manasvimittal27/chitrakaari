@@ -142,6 +142,8 @@ export async function uploadFinal(
       status: "completed",
       final_path: finalPath,
       preview_path: previewPath,
+      // The autosaved log (flushed just before this); the gift page replays it.
+      stroke_log_path: artworkPath(uid, artworkId, ARTWORK_FILES.strokes),
       paint_seconds: paintSeconds,
       stroke_count: strokeCount,
     })

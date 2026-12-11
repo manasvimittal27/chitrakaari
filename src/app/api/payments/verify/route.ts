@@ -5,7 +5,7 @@ import { razorpayOrderId, razorpayPaymentId, razorpaySignature } from "@/lib/pay
 import { verifyCheckoutSignature } from "@/lib/payments/signature";
 import { createClient } from "@/lib/supabase/server";
 
-export const runtime = "nodejs";
+// Node.js runtime (the default; segment `runtime` config is not allowed with Cache Components).
 
 const bodySchema = z
   .object({

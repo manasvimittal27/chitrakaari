@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { connection } from "next/server";
 import { Suspense } from "react";
 
 import { MyGiftRow, type MyGift } from "@/components/gifts/my-gift-row";
@@ -23,6 +24,7 @@ export default function MyGiftsPage() {
 }
 
 async function Gifts() {
+  await connection(); // per-request: reads the session
   const supabase = await createClient();
   // RLS: only the signed-in sender's gifts.
   const { data } = await supabase

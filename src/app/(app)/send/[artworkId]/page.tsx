@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { connection } from "next/server";
 import { Suspense } from "react";
 
 import { SendFlow } from "@/components/send/send-flow";
@@ -28,6 +29,7 @@ export default function SendPage({ params }: PageProps<"/send/[artworkId]">) {
 }
 
 async function SendFor({ params }: { params: Promise<{ artworkId: string }> }) {
+  await connection(); // per-request: session, signed URLs
   const parsed = artworkParamsSchema.safeParse(await params);
   if (!parsed.success) notFound();
   const { artworkId } = parsed.data;
