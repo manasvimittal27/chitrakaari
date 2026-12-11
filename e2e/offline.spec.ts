@@ -19,6 +19,8 @@ test("after one visit, intake works offline from the service worker cache", asyn
 
   // Second visit, now controlled by the service worker: everything it loads gets cached.
   await page.getByRole("button", { name: "Start over" }).click();
+  // Start over clears IndexedDB before the subject step shows; reloading earlier resumes step 3.
+  await expect(page.getByLabel("Their first name")).toBeVisible();
   await page.reload();
   await expect.poll(() => page.evaluate(() => !!navigator.serviceWorker.controller)).toBe(true);
   await fillSubject(page);
@@ -39,6 +41,8 @@ test("after one visit, intake works offline from the service worker cache", asyn
   // Offline: the page, the worker and the models all come from the cache.
   await context.setOffline(true);
   await page.getByRole("button", { name: "Start over" }).click();
+  // Start over clears IndexedDB before the subject step shows; reloading earlier resumes step 3.
+  await expect(page.getByLabel("Their first name")).toBeVisible();
   await page.reload();
   await page.getByLabel("Their first name").fill("Meera");
   await page.getByText("Friend", { exact: true }).click();

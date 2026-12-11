@@ -139,14 +139,13 @@ test("drawing and painting make no network requests; uploads carry only outline 
   await page.getByTestId("tool-brush").click();
   await dragArt(page, [700, 1000], [1300, 1000]);
   await page.waitForTimeout(300);
-  // Painting itself is local. The only traffic allowed later is the debounced autosave and the
-  // studio finishing an outline upload that did not complete on the outline page. That retry
-  // always runs here: the seeded artwork has no server row, so logging the outline run fails.
+  // Painting itself is local; the only traffic allowed later is the debounced autosave and, if
+  // the outline page's upload did not finish, the studio's retry of that same outline upload.
   const painting = requests
     .slice(studioStart)
     .filter(
       (r) =>
-        !/strokes\.json\.gz|\/rest\/v1\/artworks|\/storage\/v1\/object\/outlines\/|\/rest\/v1\/(art_styles|outline_runs)|\/auth\/v1\/user/.test(
+        !/strokes\.json\.gz|\/rest\/v1\/artworks|\/storage\/v1\/object\/outlines\/|\/rest\/v1\/(art_styles|outline_runs)|\/auth\/v1\/user$/.test(
           r.url(),
         ),
     );

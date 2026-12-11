@@ -16,7 +16,6 @@ import {
   ZoomOut,
 } from "lucide-react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import { Button } from "@/components/ui/button";
@@ -89,7 +88,6 @@ function readRecent(): number[] {
  * first three; per-pointer work happens in StudioController, never in React state.
  */
 export function Studio({ artworkId }: { artworkId: string }) {
-  const router = useRouter();
   const supabase = useMemo(() => createClient(), []);
   const [phase, setPhase] = useState<Phase>("loading");
   const [kit, setKit] = useState<StyleKit>(classicKit);
@@ -460,7 +458,10 @@ export function Studio({ artworkId }: { artworkId: string }) {
         signature: name,
       });
       trackEvent("painting_completed", { paint_seconds: paintSeconds, stroke_count: strokeCount });
-      router.push(`/send/${artworkId}`);
+      // Full navigation on purpose: /send carries its own Content-Security-Policy (Razorpay
+      // Checkout), and a CSP only takes effect when the document itself loads.
+      // eslint-disable-next-line @next/next/no-location-assign-relative-destination
+      window.location.assign(`/send/${artworkId}`);
     } catch {
       setSignError(true);
       setSignBusy(false);

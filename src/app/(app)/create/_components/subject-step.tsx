@@ -13,15 +13,18 @@ const t = messages.create.subject;
 
 export function SubjectStep({
   initial,
+  suggestedName = null,
   onDone,
 }: {
   initial: { name: string; relationship: Relationship } | null;
+  /** "Paint them back": the name of the person who sent the gift. */
+  suggestedName?: string | null;
   onDone: (subject: { name: string; relationship: Relationship }) => void;
 }) {
   const nameId = useId();
   const hintId = useId();
   const errorId = useId();
-  const [name, setName] = useState(initial?.name ?? "");
+  const [name, setName] = useState(initial?.name ?? suggestedName?.slice(0, 40) ?? "");
   const [relationship, setRelationship] = useState<Relationship | null>(
     initial?.relationship ?? null,
   );

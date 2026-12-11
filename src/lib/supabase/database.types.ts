@@ -99,14 +99,14 @@ isOneToOne: false
                   ]
                 },"gifts": {
                   Row: {
-                    "artwork_id": string,"created_at": string,"first_opened_at": string | null,"id": string,"message": string | null,"open_count": number,"paid_at": string | null,"recipient_name": string,"reply_to_gift_id": string | null,"sender_id": string,"sender_name": string,"share_slug": string | null,"status": Database["public"]['Enums']["gift_status"],"updated_at": string,"voice_note_path": string | null
+                    "artwork_id": string,"created_at": string,"first_opened_at": string | null,"id": string,"message": string | null,"open_count": number,"paid_at": string | null,"pending_reply_to_gift_id": string | null,"recipient_name": string,"reply_to_gift_id": string | null,"revoked_at": string | null,"sender_id": string,"sender_name": string,"sent_at": string | null,"share_slug": string | null,"status": Database["public"]['Enums']["gift_status"],"updated_at": string,"voice_note_path": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "artwork_id": string,"created_at"?: string,"first_opened_at"?: string | null,"id"?: string,"message"?: string | null,"open_count"?: number,"paid_at"?: string | null,"recipient_name": string,"reply_to_gift_id"?: string | null,"sender_id"?: string,"sender_name": string,"share_slug"?: string | null,"status"?: Database["public"]['Enums']["gift_status"],"updated_at"?: string,"voice_note_path"?: string | null
+                    "artwork_id": string,"created_at"?: string,"first_opened_at"?: string | null,"id"?: string,"message"?: string | null,"open_count"?: number,"paid_at"?: string | null,"pending_reply_to_gift_id"?: string | null,"recipient_name": string,"reply_to_gift_id"?: string | null,"revoked_at"?: string | null,"sender_id"?: string,"sender_name": string,"sent_at"?: string | null,"share_slug"?: string | null,"status"?: Database["public"]['Enums']["gift_status"],"updated_at"?: string,"voice_note_path"?: string | null
                   }
                   Update: {
-                    "artwork_id"?: string,"created_at"?: string,"first_opened_at"?: string | null,"id"?: string,"message"?: string | null,"open_count"?: number,"paid_at"?: string | null,"recipient_name"?: string,"reply_to_gift_id"?: string | null,"sender_id"?: string,"sender_name"?: string,"share_slug"?: string | null,"status"?: Database["public"]['Enums']["gift_status"],"updated_at"?: string,"voice_note_path"?: string | null
+                    "artwork_id"?: string,"created_at"?: string,"first_opened_at"?: string | null,"id"?: string,"message"?: string | null,"open_count"?: number,"paid_at"?: string | null,"pending_reply_to_gift_id"?: string | null,"recipient_name"?: string,"reply_to_gift_id"?: string | null,"revoked_at"?: string | null,"sender_id"?: string,"sender_name"?: string,"sent_at"?: string | null,"share_slug"?: string | null,"status"?: Database["public"]['Enums']["gift_status"],"updated_at"?: string,"voice_note_path"?: string | null
                   }
                   Relationships: [
                     {
@@ -114,6 +114,12 @@ isOneToOne: false
       columns: ["artwork_id"]
 isOneToOne: true
       referencedRelation: "artworks"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "gifts_pending_reply_to_gift_id_fkey"
+      columns: ["pending_reply_to_gift_id"]
+isOneToOne: false
+      referencedRelation: "gifts"
       referencedColumns: ["id"]
     },{
       foreignKeyName: "gifts_reply_to_gift_id_fkey"
@@ -125,14 +131,14 @@ isOneToOne: false
                   ]
                 },"likeness_answers": {
                   Row: {
-                    "answered_at": string | null,"caricature_factor": number,"choices": string[],"chosen_index": number | null,"correct_index": number,"created_at": string,"id": string,"is_correct": boolean | null,"respondent_hash": string,"test_id": string,"updated_at": string
+                    "answered_at": string | null,"caricature_factor": number,"choices": (string)[],"chosen_index": number | null,"correct_index": number,"created_at": string,"id": string,"is_correct": boolean | null,"respondent_hash": string,"test_id": string,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "answered_at"?: string | null,"caricature_factor": number,"choices": string[],"chosen_index"?: number | null,"correct_index": number,"created_at"?: string,"id"?: string,"respondent_hash": string,"test_id": string,"updated_at"?: string
+                    "answered_at"?: string | null,"caricature_factor": number,"choices": (string)[],"chosen_index"?: number | null,"correct_index": number,"created_at"?: string,"id"?: string,"is_correct"?: never,"respondent_hash": string,"test_id": string,"updated_at"?: string
                   }
                   Update: {
-                    "answered_at"?: string | null,"caricature_factor"?: number,"choices"?: string[],"chosen_index"?: number | null,"correct_index"?: number,"created_at"?: string,"id"?: string,"respondent_hash"?: string,"test_id"?: string,"updated_at"?: string
+                    "answered_at"?: string | null,"caricature_factor"?: number,"choices"?: (string)[],"chosen_index"?: number | null,"correct_index"?: number,"created_at"?: string,"id"?: string,"is_correct"?: never,"respondent_hash"?: string,"test_id"?: string,"updated_at"?: string
                   }
                   Relationships: [
                     {
@@ -145,14 +151,14 @@ isOneToOne: false
                   ]
                 },"likeness_renders": {
                   Row: {
-                    "caricature_factor": number,"created_at": string,"engine_version": string,"id": string,"outline_path": string,"shape": Json,"subject_id": string,"updated_at": string
+                    "caricature_factor": number,"created_at": string,"engine_version": string,"id": string,"outline_path": string,"shape": NonNullable<Json>,"subject_id": string,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "caricature_factor": number,"created_at"?: string,"engine_version": string,"id"?: string,"outline_path": string,"shape"?: Json,"subject_id": string,"updated_at"?: string
+                    "caricature_factor": number,"created_at"?: string,"engine_version": string,"id"?: string,"outline_path": string,"shape"?: NonNullable<Json>,"subject_id": string,"updated_at"?: string
                   }
                   Update: {
-                    "caricature_factor"?: number,"created_at"?: string,"engine_version"?: string,"id"?: string,"outline_path"?: string,"shape"?: Json,"subject_id"?: string,"updated_at"?: string
+                    "caricature_factor"?: number,"created_at"?: string,"engine_version"?: string,"id"?: string,"outline_path"?: string,"shape"?: NonNullable<Json>,"subject_id"?: string,"updated_at"?: string
                   }
                   Relationships: [
                     {
@@ -223,6 +229,26 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"moderation_decisions": {
+                  Row: {
+                    "artwork_id": string,"checker": string,"created_at": string,"file_sha256": string,"id": string,"model_version": string,"scores": NonNullable<Json>,"updated_at": string,"user_id": string | null,"verdict": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "artwork_id": string,"checker": string,"created_at"?: string,"file_sha256": string,"id"?: string,"model_version": string,"scores"?: NonNullable<Json>,"updated_at"?: string,"user_id"?: string | null,"verdict": string
+                  }
+                  Update: {
+                    "artwork_id"?: string,"checker"?: string,"created_at"?: string,"file_sha256"?: string,"id"?: string,"model_version"?: string,"scores"?: NonNullable<Json>,"updated_at"?: string,"user_id"?: string | null,"verdict"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "moderation_decisions_artwork_id_fkey"
+      columns: ["artwork_id"]
+isOneToOne: false
+      referencedRelation: "artworks"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"outline_runs": {
                   Row: {
                     "accepted": boolean | null,"artwork_id": string,"caricature_factor": number | null,"created_at": string,"detail": number | null,"device_class": string | null,"duration_ms": number | null,"engine": string,"engine_version": string,"id": string,"persona_slug": string | null,"style_slug": string,"updated_at": string
@@ -245,14 +271,14 @@ isOneToOne: false
                   ]
                 },"payments": {
                   Row: {
-                    "amount_paise": number,"created_at": string,"currency": string,"gift_id": string | null,"id": string,"provider": string,"provider_order_id": string,"provider_payment_id": string | null,"raw_event": Json | null,"status": Database["public"]['Enums']["payment_status"],"updated_at": string,"user_id": string | null
+                    "amount_paise": number,"created_at": string,"currency": string,"failure_code": string | null,"failure_reason": string | null,"gift_id": string | null,"id": string,"provider": string,"provider_order_id": string,"provider_payment_id": string | null,"provider_refund_id": string | null,"raw_event": Json | null,"refunded_at": string | null,"status": Database["public"]['Enums']["payment_status"],"updated_at": string,"user_id": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "amount_paise": number,"created_at"?: string,"currency"?: string,"gift_id"?: string | null,"id"?: string,"provider"?: string,"provider_order_id": string,"provider_payment_id"?: string | null,"raw_event"?: Json | null,"status"?: Database["public"]['Enums']["payment_status"],"updated_at"?: string,"user_id"?: string | null
+                    "amount_paise": number,"created_at"?: string,"currency"?: string,"failure_code"?: string | null,"failure_reason"?: string | null,"gift_id"?: string | null,"id"?: string,"provider"?: string,"provider_order_id": string,"provider_payment_id"?: string | null,"provider_refund_id"?: string | null,"raw_event"?: Json | null,"refunded_at"?: string | null,"status"?: Database["public"]['Enums']["payment_status"],"updated_at"?: string,"user_id"?: string | null
                   }
                   Update: {
-                    "amount_paise"?: number,"created_at"?: string,"currency"?: string,"gift_id"?: string | null,"id"?: string,"provider"?: string,"provider_order_id"?: string,"provider_payment_id"?: string | null,"raw_event"?: Json | null,"status"?: Database["public"]['Enums']["payment_status"],"updated_at"?: string,"user_id"?: string | null
+                    "amount_paise"?: number,"created_at"?: string,"currency"?: string,"failure_code"?: string | null,"failure_reason"?: string | null,"gift_id"?: string | null,"id"?: string,"provider"?: string,"provider_order_id"?: string,"provider_payment_id"?: string | null,"provider_refund_id"?: string | null,"raw_event"?: Json | null,"refunded_at"?: string | null,"status"?: Database["public"]['Enums']["payment_status"],"updated_at"?: string,"user_id"?: string | null
                   }
                   Relationships: [
                     {
@@ -341,14 +367,14 @@ isOneToOne: false
                   ]
                 },"webhook_events": {
                   Row: {
-                    "created_at": string,"event_id": string,"id": string,"payload": NonNullable<Json>,"provider": string,"received_at": string,"updated_at": string
+                    "created_at": string,"event_id": string,"event_type": string | null,"id": string,"outcome": string | null,"payload": NonNullable<Json>,"processed_at": string | null,"provider": string,"received_at": string,"source": string,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "created_at"?: string,"event_id": string,"id"?: string,"payload": NonNullable<Json>,"provider": string,"received_at"?: string,"updated_at"?: string
+                    "created_at"?: string,"event_id": string,"event_type"?: string | null,"id"?: string,"outcome"?: string | null,"payload": NonNullable<Json>,"processed_at"?: string | null,"provider": string,"received_at"?: string,"source"?: string,"updated_at"?: string
                   }
                   Update: {
-                    "created_at"?: string,"event_id"?: string,"id"?: string,"payload"?: NonNullable<Json>,"provider"?: string,"received_at"?: string,"updated_at"?: string
+                    "created_at"?: string,"event_id"?: string,"event_type"?: string | null,"id"?: string,"outcome"?: string | null,"payload"?: NonNullable<Json>,"processed_at"?: string | null,"provider"?: string,"received_at"?: string,"source"?: string,"updated_at"?: string
                   }
                   Relationships: [
                     
@@ -359,8 +385,16 @@ isOneToOne: false
             [_ in never]: never
           }
           Functions: {
-            "create_artwork_draft":
+            "apply_payment_event":
+{ Args: { "p_amount": number,"p_currency": string,"p_error_code": string,"p_error_reason": string,"p_event_id": string,"p_event_type": string,"p_order_id": string,"p_payload": Json,"p_payment_id": string,"p_refund_id": string,"p_source": string }; Returns: string
+                           },
+"create_artwork_draft":
 { Args: { "p_artwork_id": string,"p_consent_version": string,"p_face_box": Json,"p_height": number,"p_quality": Json,"p_relationship": string,"p_subject_name": string,"p_width": number }; Returns: string
+                           },
+"create_gift_draft":
+{ Args: { "p_artwork_id": string,"p_message": string,"p_recipient_name": string,"p_reply_slug": string,"p_sender_name": string }; Returns: {
+              "gift_id": string,"share_slug": string,"status": Database["public"]['Enums']["gift_status"]
+            }[]
                            },
 "delete_stale_draft_artworks":
 { Args: { "artwork_ids": (string)[],"cutoff": string }; Returns: string[]
@@ -370,19 +404,31 @@ isOneToOne: false
               "final_path": string,"id": string,"outline_path": string,"preview_path": string,"regions_path": string,"stroke_log_path": string,"user_id": string
             }[]
                            },
+"invoke_reconcile_payments":
+{ Args: Record<PropertyKey, never>; Returns: undefined
+                           },
 "likeness_hit_rates":
 { Args: { "p_study_id": string }; Returns: {
               "answers": number,"caricature_factor": number,"ci_high": number,"ci_low": number,"hits": number,"rate": number
             }[]
                            },
+"mark_gift_shared":
+{ Args: { "p_gift_id": string }; Returns: Database["public"]['Enums']["gift_status"]
+                           },
 "rate_limit_consume":
 { Args: { "p_key": string,"p_limit": number,"p_window_seconds": number }; Returns: {
               "allowed": boolean,"remaining": number,"reset_at": string
             }[]
+                           },
+"record_gift_open":
+{ Args: { "p_slug": string }; Returns: boolean
+                           },
+"revoke_my_gift":
+{ Args: { "p_gift_id": string }; Returns: Database["public"]['Enums']["gift_status"]
                            }
           }
           Enums: {
-            "artwork_status": "draft"|"outline_pending"|"outline_ready"|"painting"|"completed","consent_kind": "terms"|"privacy"|"photo_permission"|"whatsapp_optin"|"marketing"|"age_18_plus","likeness_study_status": "open"|"closed","gift_status": "draft"|"awaiting_payment"|"paid"|"sent"|"opened"|"revoked","payment_status": "created"|"authorized"|"captured"|"failed"|"refunded","persona_category": "couple"|"family"|"fun","report_status": "open"|"actioned"|"dismissed"
+            "artwork_status": "draft"|"outline_pending"|"outline_ready"|"painting"|"completed","consent_kind": "terms"|"privacy"|"photo_permission"|"whatsapp_optin"|"marketing"|"age_18_plus","gift_status": "draft"|"awaiting_payment"|"paid"|"sent"|"opened"|"revoked","likeness_study_status": "open"|"closed","payment_status": "created"|"authorized"|"captured"|"failed"|"refunded","persona_category": "couple"|"family"|"fun","report_status": "open"|"actioned"|"dismissed"
           }
           CompositeTypes: {
             [_ in never]: never
@@ -502,7 +548,7 @@ export const Constants = {
           }
         },"public": {
           Enums: {
-            "artwork_status": ["draft", "outline_pending", "outline_ready", "painting", "completed"],"consent_kind": ["terms", "privacy", "photo_permission", "whatsapp_optin", "marketing", "age_18_plus"],"likeness_study_status": ["open", "closed"],"gift_status": ["draft", "awaiting_payment", "paid", "sent", "opened", "revoked"],"payment_status": ["created", "authorized", "captured", "failed", "refunded"],"persona_category": ["couple", "family", "fun"],"report_status": ["open", "actioned", "dismissed"]
+            "artwork_status": ["draft", "outline_pending", "outline_ready", "painting", "completed"],"consent_kind": ["terms", "privacy", "photo_permission", "whatsapp_optin", "marketing", "age_18_plus"],"gift_status": ["draft", "awaiting_payment", "paid", "sent", "opened", "revoked"],"likeness_study_status": ["open", "closed"],"payment_status": ["created", "authorized", "captured", "failed", "refunded"],"persona_category": ["couple", "family", "fun"],"report_status": ["open", "actioned", "dismissed"]
           }
         }
 } as const
