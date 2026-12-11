@@ -20,6 +20,8 @@ import { assessQuality, laplacianVariance, type Landmark, meanLuma, rgbaToGray }
 import { checkSafety } from "./safety";
 import { loadFaceLandmarker, loadSegmenter } from "./vision";
 
+export { setCpuOnly } from "./vision";
+
 export type Post = (msg: FromWorker, transfer?: Transferable[]) => void;
 
 /** True when this context can create the WebGL2 context MediaPipe needs (on GPU and CPU alike). */

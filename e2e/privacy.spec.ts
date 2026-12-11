@@ -62,12 +62,12 @@ test("the draft Server Action refuses a body over 16 KB", async ({ page }) => {
   await fillSubject(page);
   // Capture the real action id and headers from a genuine submit attempt...
   let action: { url: string; headers: Record<string, string> } | null = null;
-  await page.route("**/create", async (route) => {
-    const req = route.request();
-    if (req.method() === "POST" && req.headers()["next-action"]) {
-      action = { url: req.url(), headers: req.headers() };
-    }
-    await route.continue();
+  // Observe rather than route: WebKit does not always pass Server Action fetches through page.route.
+  page.on("request", (req) => {
+    if (req.method() !== "POST" || !new URL(req.url()).pathname.startsWith("/create")) return;
+    void req.allHeaders().then((headers) => {
+      if (headers["next-action"]) action = { url: req.url(), headers };
+    });
   });
   await pickPhoto(page, PORTRAIT);
   await expectFrameStep(page);
@@ -76,7 +76,7 @@ test("the draft Server Action refuses a body over 16 KB", async ({ page }) => {
   await page.getByLabel("I am 18 or older").check();
   await page.getByRole("button", { name: "Continue to styles" }).click();
   await expect(page.getByRole("heading", { name: "Pick a style" })).toBeVisible();
-  expect(action).not.toBeNull();
+  await expect.poll(() => action).not.toBeNull();
 
   // ...then replay it with a 40 KB payload smuggling a fake image.
   const { url, headers } = action!;
