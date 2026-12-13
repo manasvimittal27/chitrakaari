@@ -84,7 +84,7 @@ describe("stroke log v2", () => {
       log: unknown;
     };
     const log = decodeLog(fx.log);
-    expect(log.v).toBe(2);
+    expect(log.v).toBe(3);
     expect(log.defs).toEqual({ motifs: {}, patterns: {} });
     expect(log.cmds.every((c) => c.t !== "stroke" || c.texture === undefined)).toBe(true);
     const c = ctx();
@@ -136,7 +136,7 @@ describe("stroke log v2", () => {
     const enc = encodeLog(v2Log());
     const bad = { ...enc, defs: { motifs: {}, patterns: {} } };
     expect(() => decodeLog(bad)).toThrow();
-    expect(() => decodeLog({ ...enc, v: 3 })).toThrow();
+    expect(() => decodeLog({ ...enc, v: 4 })).toThrow();
   });
 
   it("ensureDefs refuses motifs the kit does not have", () => {

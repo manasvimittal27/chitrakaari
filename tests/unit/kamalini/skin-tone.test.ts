@@ -46,7 +46,7 @@ describe("Lab conversion", () => {
       [200, 100, 50],
       [12, 200, 180],
     ] as const) {
-      const back = labToRgb(rgbToLab(...c));
+      const back = labToRgb(rgbToLab(c[0], c[1], c[2]));
       back.forEach((v, i) => expect(Math.abs(v - c[i]!)).toBeLessThanOrEqual(1));
     }
   });
