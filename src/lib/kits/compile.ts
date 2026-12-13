@@ -13,6 +13,7 @@ import type {
   StyleKit,
 } from "./compiled.ts";
 import {
+  ColourPlanSchema,
   DEFAULT_ANCHORS,
   type KitFile,
   KitFileSchema,
@@ -234,7 +235,25 @@ export function compileKit(json: unknown, src: KitSource, expectedSlug?: string)
   }
 
   if (errors.length) return { ok: false, errors };
-  const kit = toStyleKit(k, { sampleUrl, stamps, motifs, border });
+  // Optional colour-plan.json beside kit.json (suggestion chips in the studio).
+  let colourPlan: StyleKit["colourPlan"];
+  const planBytes = src.read("colour-plan.json");
+  if (planBytes) {
+    try {
+      const plan = ColourPlanSchema.safeParse(JSON.parse(dec.decode(planBytes)));
+      if (plan.success) colourPlan = plan.data.kinds;
+      else
+        errors.push(
+          ...plan.error.issues.map(
+            (i) => `colour-plan.json ${i.path.join(".") || "(root)"}: ${i.message}`,
+          ),
+        );
+    } catch (e) {
+      errors.push(`colour-plan.json: ${(e as Error).message}`);
+    }
+  }
+  if (errors.length) return { ok: false, errors };
+  const kit = toStyleKit(k, { sampleUrl, stamps, motifs, border, colourPlan });
   kit.version = src.hash(new TextEncoder().encode(JSON.stringify(kit))).slice(0, 8);
   return { ok: true, kit, assets: [...assets.values()] };
 }
@@ -274,7 +293,7 @@ function partialLineSpec(
 
 function toStyleKit(
   k: KitFile,
-  x: Pick<StyleKit, "sampleUrl" | "stamps" | "motifs" | "border">,
+  x: Pick<StyleKit, "sampleUrl" | "stamps" | "motifs" | "border" | "colourPlan">,
 ): StyleKit {
   const def = toLineSpec(k.line);
   const features: StyleKit["lines"]["features"] = {};
@@ -300,7 +319,8 @@ function toStyleKit(
     slug: k.slug,
     version: "",
     name: k.name,
-    label: `${k.name}${k.labelSuffix}`,
+    label: k.label ?? `${k.name}${k.labelSuffix ?? "-inspired"}`,
+    ...(k.label ? { ownStyle: true } : {}),
     region: k.region,
     story: k.story,
     sampleUrl: x.sampleUrl,
@@ -321,9 +341,18 @@ function toStyleKit(
     backgroundColor: k.backgroundColor,
     border: x.border,
     enabledTools: [...k.enabledTools],
-    brushes: k.brushes.map((b) => ({ ...b })),
+    brushes: k.brushes.map(({ material, opacity, ...b }) => ({
+      ...b,
+      // kept off older kits so their compiled bytes (and versions) do not change
+      ...(material !== "paint" ? { material } : {}),
+      ...(opacity !== 1 ? { opacity } : {}),
+    })),
     motifs: x.motifs,
     patterns: k.patterns.map((p) => ({ ...p })),
+    ...(k.hatches.length ? { hatches: k.hatches.map((h) => ({ ...h })) } : {}),
+    ...(k.faceExtras ? { faceExtras: { ...k.faceExtras } } : {}),
+    ...(k.templatesOnly ? { templatesOnly: true } : {}),
+    ...(x.colourPlan ? { colourPlan: x.colourPlan } : {}),
     stamps: x.stamps,
     credits: { ...k.credits },
     defaults: { ...k.defaults },

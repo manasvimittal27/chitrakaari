@@ -63,25 +63,15 @@ export async function upgradeAccount(context: BrowserContext, email: string) {
   return id;
 }
 
-/** Studio → finished painting → /send, using the same fixture path as studio.spec. */
+/**
+ * Studio → finished painting → /finish → "Send as a gift" → /send (needs
+ * NEXT_PUBLIC_GIFTING_ENABLED=true at build, as in CI). The send tap creates the artwork draft
+ * (with the consents) and uploads outline, strokes and the final painting.
+ */
 export async function paintAndFinish(page: Page): Promise<string> {
   const id = await seedIntake(page);
   await page.goto(`/outline/${id}`);
   await expect(page.getByTestId("outline-image")).toBeVisible({ timeout: 30_000 });
-  // The direct IndexedDB seed skips /create's consent step, which is what inserts the artwork
-  // row; add it the way createArtworkDraft would (owned by this browser's anonymous user).
-  const userId = await currentUserId(page.context());
-  await adminRest(`/rest/v1/artworks`, {
-    method: "POST",
-    headers: { Prefer: "resolution=ignore-duplicates" },
-    body: JSON.stringify({
-      id,
-      user_id: userId,
-      subject_name: "Maa",
-      relationship: "parent",
-      status: "draft",
-    }),
-  });
   await page.getByRole("button", { name: "Use this" }).click();
   await page.waitForURL(`**/studio/${id}`, { timeout: 30_000 });
   await waitForStudio(page);
@@ -93,6 +83,8 @@ export async function paintAndFinish(page: Page): Promise<string> {
   await page.getByTestId("finish").click();
   await page.getByTestId("sign-name").fill("Mishu");
   await page.getByTestId("sign-confirm").click();
+  await page.waitForURL(`**/finish/${id}`, { timeout: 60_000 });
+  await page.getByTestId("send-gift").click();
   await page.waitForURL(`**/send/${id}`, { timeout: 60_000 });
   return id;
 }

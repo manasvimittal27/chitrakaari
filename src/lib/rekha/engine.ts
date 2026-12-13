@@ -52,12 +52,23 @@ import {
   templatePaths,
 } from "./persona/compose";
 import { REKHA_VERSION } from "./version";
+import type { EyeStyle } from "./features/face-extras";
+import {
+  DEFAULT_TUNING,
+  fitEyesExact,
+  jawOf,
+  joinToJaw,
+  slotWarp,
+  warpedTemplatePaths,
+} from "./persona/template-fit";
 
 export interface RekhaOptions {
   /** 1.0 .. 1.6, default 1.15 */
   caricature: number;
   /** 0 .. 1, default 0 (off) */
   detail: number;
+  /** Kits with face extras (Kamalini): eyes as in the photo or dreamy closed. */
+  eyes?: EyeStyle;
 }
 
 export interface GrayCrop {
@@ -114,6 +125,22 @@ export function clampOptions(o: Partial<RekhaOptions>): RekhaOptions {
   return {
     caricature: Math.round(Math.min(CARICATURE_MAX, Math.max(CARICATURE_MIN, c)) * 1000) / 1000,
     detail: Math.round(Math.min(1, Math.max(0, d)) * 100) / 100,
+    ...(o.eyes === "closed" || o.eyes === "photo" ? { eyes: o.eyes } : {}),
+  };
+}
+
+/** Swap the kit or persona of a prepared face (the tuning lab re-renders with edited copies). */
+export function withOverrides(
+  prep: Prepared,
+  o: { kit?: StyleKit; persona?: PersonaInput | null },
+): Prepared {
+  return {
+    ...prep,
+    input: {
+      ...prep.input,
+      ...(o.kit ? { kit: o.kit } : {}),
+      ...(o.persona !== undefined ? { persona: o.persona } : {}),
+    },
   };
 }
 
@@ -143,7 +170,29 @@ export function render(prep: Prepared, opts: Partial<RekhaOptions>): RekhaPrevie
   let personaFit: PersonaFit | null = null;
   let template: FeaturePath[] = [];
   let occluders: Pt[][] = [];
-  if (persona) {
+  let joins: { left: number; right: number } | null = null;
+  const tuning = persona?.fit ?? DEFAULT_TUNING;
+  if (persona && persona.hair === "template") {
+    // Kamalini: the face moves by an eye-exact similarity, the template bends to meet it.
+    const win = kit.border?.regions.find((r) => r.region === "window");
+    const tf = templateFrame(win ? flattenSubpath(win.sub, 1) : null, OUT_W, OUT_H);
+    const target = mapSlot(tf, persona.template.slot);
+    personaFit = fitEyesExact(personSlot(car.points, canonToOut, silhouettes.hair), target, tuning);
+    canonToOut = compose(personaFit.T, canonToOut);
+    silhouettes = { ...mapSilhouettes(personaFit.T, silhouettes), hair: null };
+    const p = personaFit.person;
+    const personOut = {
+      eyeL: apply(personaFit.T, p.eyeL),
+      eyeR: apply(personaFit.T, p.eyeR),
+      chin: apply(personaFit.T, p.chin),
+      hairline: apply(personaFit.T, p.hairline),
+    };
+    const warp = slotWarp(target, personOut, tuning.warpRadius);
+    const res = warpedTemplatePaths(persona.template, tf, warp);
+    template = res.paths;
+    joins = res.joins;
+    occluders = res.masks;
+  } else if (persona) {
     const win = kit.border?.regions.find((r) => r.region === "window");
     const tf = templateFrame(win ? flattenSubpath(win.sub, 1) : null, OUT_W, OUT_H);
     personaFit = fitPersona(
@@ -162,6 +211,7 @@ export function render(prep: Prepared, opts: Partial<RekhaOptions>): RekhaPrevie
     template = templatePaths(persona.template, tf);
     occluders = occluderRings(persona.template, tf);
   }
+  const eyes: EyeStyle = options.eyes ?? kit.faceExtras?.eyeStyle ?? "photo";
   let paths = buildFeatures({
     canon: car.points,
     canonToOut,
@@ -170,8 +220,21 @@ export function render(prep: Prepared, opts: Partial<RekhaOptions>): RekhaPrevie
     detail: options.detail,
     frameBottom: kit.border ? windowBottom(kit.border) : OUT_H,
     headOnly: !!persona,
+    eyes,
   });
   if (persona) {
+    if (joins) {
+      // attach the template's neck lines to the person's jaw
+      const face = paths.find((q) => q.id === "face");
+      const down: Pt = [-canonToOut.b, canonToOut.a];
+      const jaw = face ? jawOf(face.points, down) : [];
+      const j = joins as { left: number; right: number };
+      for (const k of [j.left, j.right]) {
+        const line = template[k];
+        if (line && jaw.length)
+          template[k] = { ...line, points: joinToJaw(line.points, jaw, tuning.neckBlend) };
+      }
+    }
     paths = [...template, ...occludeLines(paths, occluders)];
   } else if (options.detail > 0 && prep.input.gray && prep.detailAllowed) {
     // the detail layer traces the photo's clothes, so it is portrait-only
@@ -200,7 +263,15 @@ export function render(prep: Prepared, opts: Partial<RekhaOptions>): RekhaPrevie
     clips: paths.filter((p) => p.closed),
   });
   t.svg = now() - t0;
-  return { svg, paths, lines, engineVersion: REKHA_VERSION, options, timings: t, personaFit };
+  return {
+    svg,
+    paths,
+    lines,
+    engineVersion: REKHA_VERSION,
+    options: kit.faceExtras ? { ...options, eyes } : options,
+    timings: t,
+    personaFit,
+  };
 }
 
 export function finalise(preview: RekhaPreview): RekhaFinal {

@@ -16,7 +16,10 @@ export function PersonaGrid({
   value,
   disabled,
   onChange,
+  templatesOnly = false,
 }: {
+  /** A kit drawn only into its own templates (Kamalini): no "Portrait only", called Template. */
+  templatesOnly?: boolean;
   personas: PersonaSummary[];
   kitSlug: string;
   value: string | null;
@@ -24,7 +27,7 @@ export function PersonaGrid({
   onChange: (slug: string | null) => void;
 }) {
   const options: { slug: string | null; name: string; img: string | null; desc?: string }[] = [
-    { slug: null, name: t.portraitOnly, img: null },
+    ...(templatesOnly ? [] : [{ slug: null, name: t.portraitOnly, img: null }]),
     ...personas.map((p) => ({
       slug: p.slug,
       name: p.name,
@@ -34,12 +37,14 @@ export function PersonaGrid({
   ];
   return (
     <fieldset className="flex flex-col gap-2" disabled={disabled}>
-      <legend className="font-medium">{t.scene}</legend>
-      <p className="text-sm text-muted-foreground">{t.sceneHint}</p>
+      <legend className="font-medium">{templatesOnly ? t.template : t.scene}</legend>
+      <p className="text-sm text-muted-foreground">
+        {templatesOnly ? t.templateHint : t.sceneHint}
+      </p>
       <div
         role="radiogroup"
-        aria-label={t.scene}
-        className="grid grid-cols-3 gap-2"
+        aria-label={templatesOnly ? t.template : t.scene}
+        className={cn("grid gap-2", templatesOnly ? "grid-cols-2" : "grid-cols-3")}
         data-testid="persona-grid"
       >
         {options.map((o) => {

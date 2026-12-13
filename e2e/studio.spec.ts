@@ -1,24 +1,54 @@
+import { readFileSync } from "node:fs";
+
 import { expect, type Locator, type Page, type Request, test } from "@playwright/test";
 
 import { dragArt, seedIntake, storedLog, tapArt, waitForStudio } from "./helpers/rekha-fixture";
 
+/**
+ * Kamalini end to end on the phone: fixture photo → outline (Lotus pond) → fill 5 regions with
+ * suggested colours → brush → stamp → undo ×2 → reload restores → finish → time-lapse → download.
+ * Every request of the whole flow is inspected: nothing image-shaped (or anything at all, apart
+ * from page and asset GETs) may be sent.
+ */
 test.describe.configure({ timeout: 240_000 });
 
-/** Shapes in the fixture portrait, in artwork pixels: hair, face, clothes, collar, background. */
-const SPOTS: [number, number][] = [
-  [1024, 300],
-  [1024, 1100],
-  [1024, 2300],
-  [820, 1950],
-  [150, 150],
-];
-const COLOURS = ["Kohl Black", "Warm Skin", "Peacock Blue", "Silver", "Haldi Yellow"];
+/** Shapes of the Lotus pond template with the fixture face, in artwork pixels. */
+const SPOTS: Record<string, [number, number]> = {
+  face: [1021, 800],
+  hair: [1710, 1612],
+  saree: [868, 1834],
+  background: [162, 162],
+  lotus: [299, 2099],
+};
 
-async function pickColour(page: Page, name: string) {
-  await page.getByTestId("open-supplies").click();
-  await page.getByRole("button", { name, exact: true }).click();
-  await page.keyboard.press("Escape");
-  await expect(page.getByTestId("supplies-sheet")).toHaveCount(0);
+const IMAGE_SIGNS: [string, (b: Buffer) => boolean][] = [
+  ["JPEG", (b) => b.includes(Buffer.from([0xff, 0xd8, 0xff]))],
+  ["PNG", (b) => b.includes(Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]))],
+  ["WebP", (b) => /RIFF[\s\S]{4}WEBP/.test(b.toString("latin1"))],
+  ["data URL", (b) => /data:image\//i.test(b.toString("latin1"))],
+  ["long base64", (b) => /[A-Za-z0-9+/=_-]{2000,}/.test(b.toString("latin1"))],
+];
+
+function watchRequests(page: Page) {
+  const sent: string[] = [];
+  const all: Request[] = [];
+  page.context().on("request", (r) => {
+    const url = r.url();
+    if (url.startsWith("blob:") || url.startsWith("data:")) return;
+    all.push(r);
+    const body = r.postDataBuffer();
+    if (r.method() !== "GET" && r.method() !== "HEAD") sent.push(`${r.method()} ${url}`);
+    if (body?.length)
+      for (const [name, test] of IMAGE_SIGNS)
+        if (test(body)) sent.push(`${r.method()} ${url}: contains ${name}`);
+  });
+  return { sent, all };
+}
+
+async function waitForCursor(page: Page, id: string, cursor: number) {
+  await expect
+    .poll(async () => (await storedLog(page, id))?.cursor, { timeout: 10_000 })
+    .toBe(cursor);
 }
 
 /** Text once it has stopped changing (the progress label trails the paint worker). */
@@ -39,67 +69,106 @@ async function stableText(locator: Locator) {
   return last;
 }
 
-async function waitForCursor(page: Page, id: string, cursor: number) {
-  await expect
-    .poll(async () => (await storedLog(page, id))?.cursor, { timeout: 10_000 })
-    .toBe(cursor);
+async function openLotusPond(page: Page, id: string) {
+  await page.goto(`/outline/${id}?style=kamalini&persona=kamalini-lotus-pond&debug=1`);
+  await expect(page.getByTestId("outline-image")).toBeVisible({ timeout: 30_000 });
+  await expect(page.getByRole("button", { name: "Use this" })).toBeEnabled();
 }
 
-test("outline, paint, undo, reload and finish", async ({ page }) => {
+function pngSize(buf: Buffer) {
+  expect(buf.subarray(1, 4).toString("latin1")).toBe("PNG");
+  return { width: buf.readUInt32BE(16), height: buf.readUInt32BE(20) };
+}
+
+test("outline, fill from suggestions, brush, stamp, undo, reload, finish, download", async ({
+  page,
+}) => {
+  const net = watchRequests(page);
   const id = await seedIntake(page);
-  await page.goto(`/outline/${id}`);
-  await expect(page.getByTestId("outline-image")).toBeVisible({ timeout: 20_000 });
+  await openLotusPond(page, id);
+  const debug = await page.getByTestId("outline-debug").textContent();
+  const first = Number(/first (\d+) ms/.exec(debug ?? "")?.[1]);
+  console.log(`[${test.info().project.name}] outline first render: ${first} ms (${debug})`);
   await page.getByTestId("slider-likeness").fill("1.3");
-  await page.getByTestId("slider-detail").fill("0.5");
-  await expect(page.getByTestId("outline-image")).toBeVisible();
   await page.getByRole("button", { name: "Use this" }).click();
   await page.waitForURL(`**/studio/${id}`, { timeout: 30_000 });
   await waitForStudio(page);
   await expect(page.getByTestId("progress")).toHaveText("0% painted");
+  await expect(page.getByTestId("save-status")).toHaveText("Saved on this phone");
 
-  for (let i = 0; i < SPOTS.length; i++) {
-    await pickColour(page, COLOURS[i]!);
-    await tapArt(page, ...SPOTS[i]!);
-    await waitForCursor(page, id, i + 1);
+  // Fill five regions, each with its first suggested colour (a tap fills with the current
+  // colour; the chip then repaints only that region).
+  let cursor = 0;
+  for (const spot of Object.values(SPOTS)) {
+    await tapArt(page, ...spot);
+    await waitForCursor(page, id, ++cursor);
+    const chip = page.getByTestId("suggestion-0");
+    await expect(chip).toBeVisible();
+    await chip.click();
+    await waitForCursor(page, id, ++cursor);
   }
   await expect(page.getByTestId("progress")).not.toHaveText("0% painted");
 
   await page.getByTestId("tool-brush").click();
-  await pickColour(page, "Sindoor Red");
-  await dragArt(page, [700, 1000], [1300, 1000]);
-  await waitForCursor(page, id, 6);
+  await dragArt(page, [700, 1900], [1100, 1900]);
+  await waitForCursor(page, id, ++cursor);
+
+  await page.getByTestId("tool-stamp").click();
+  await tapArt(page, 400, 500);
+  await waitForCursor(page, id, ++cursor);
 
   await page.getByTestId("undo").click();
   await page.getByTestId("undo").click();
-  await waitForCursor(page, id, 4);
-  const beforeReload = await page.getByTestId("progress").textContent();
+  cursor -= 2;
+  await waitForCursor(page, id, cursor);
+  const beforeReload = await stableText(page.getByTestId("progress"));
 
   await page.reload();
   await waitForStudio(page);
   await expect(page.getByTestId("progress")).toHaveText(beforeReload!);
   await expect(page.getByTestId("redo")).toBeEnabled();
-  expect(await storedLog(page, id)).toEqual({ cursor: 4, cmds: 6 });
-
+  expect(await storedLog(page, id)).toEqual({ cursor, cmds: cursor + 2 });
   await page.getByTestId("redo").click();
-  await waitForCursor(page, id, 5);
+  await waitForCursor(page, id, ++cursor);
 
   await page.getByTestId("finish").click();
   await page.getByTestId("sign-name").fill("Mishu");
   await page.getByTestId("sign-confirm").click();
-  // Needs Supabase (storage + auth); CI runs a local stack.
-  test.skip(!!process.env.E2E_NO_SUPABASE, "finish needs Supabase");
-  await page.waitForURL(`**/send/${id}`, { timeout: 30_000 });
+  await page.waitForURL(`**/finish/${id}`, { timeout: 60_000 });
+  await expect(page.getByTestId("final-painting")).toBeVisible();
+  await expect(page.getByTestId("finish-style")).toHaveText("Kamalini style by Chitrakaari");
+
+  await page.getByTestId("watch-replay").click();
+  await expect(page.getByTestId("replay")).toBeVisible();
+  await page.getByRole("button", { name: "Skip to the painting" }).click();
+  await expect(page.getByTestId("final-painting")).toBeVisible({ timeout: 15_000 });
+
+  console.log(`[${test.info().project.name}] finish page reached`);
+  const downloading = page.waitForEvent("download", { timeout: 20_000 });
+  await page.getByTestId("download").click();
+  const download = await downloading;
+  expect(download.suggestedFilename()).toBe("kamalini-painted-by-mishu.png");
+  const file = readFileSync((await download.path())!);
+  expect(pngSize(file)).toEqual({ width: 2048, height: 2560 });
+
+  if (process.env.NEXT_PUBLIC_GIFTING_ENABLED !== "true") {
+    await expect(page.getByTestId("send-gift")).toContainText("Coming soon");
+    await page.getByTestId("send-gift").click();
+    await expect(page.getByText("Sending as a gift is coming soon.")).toBeVisible();
+  }
+
+  // Zero image bytes, and nothing at all sent, over the whole flow.
+  expect(net.sent).toEqual([]);
 });
 
 test("closing the tab mid-painting loses nothing", async ({ page, context }) => {
   const id = await seedIntake(page);
-  await page.goto(`/outline/${id}`);
-  await expect(page.getByTestId("outline-image")).toBeVisible({ timeout: 20_000 });
+  await openLotusPond(page, id);
   await page.getByRole("button", { name: "Use this" }).click();
   await waitForStudio(page);
-  await tapArt(page, ...SPOTS[1]!);
-  await tapArt(page, ...SPOTS[2]!);
-  // IndexedDB is written per command: once it has both, close at once (no Storage flush yet).
+  await tapArt(page, ...SPOTS.face!);
+  await tapArt(page, ...SPOTS.saree!);
+  // IndexedDB is written per command: once it has both, close at once.
   await waitForCursor(page, id, 2);
   const painted = await stableText(page.getByTestId("progress"));
   await page.close({ runBeforeUnload: true });
@@ -111,63 +180,66 @@ test("closing the tab mid-painting loses nothing", async ({ page, context }) => 
   expect((await storedLog(again, id))?.cursor).toBe(2);
 });
 
-test("drawing and painting make no network requests; uploads carry only outline and painting files", async ({
-  page,
-}) => {
+test("drawing and painting make no network requests", async ({ page }) => {
   const id = await seedIntake(page);
-  const requests: Request[] = [];
-  page.context().on("request", (r) => {
-    if (!r.url().startsWith("blob:") && !r.url().startsWith("data:")) requests.push(r);
-  });
-
-  await page.goto(`/outline/${id}`);
-  await expect(page.getByTestId("outline-image")).toBeVisible({ timeout: 20_000 });
+  const net = watchRequests(page);
+  await openLotusPond(page, id);
   await page.waitForLoadState("networkidle");
-  const quiet = requests.length;
+  const quiet = net.all.length;
   await page.getByTestId("slider-likeness").fill("1.45");
-  await page.getByTestId("slider-detail").fill("0.6");
+  await page.getByTestId("eyes-closed").click();
   await page.waitForTimeout(1500);
   await page.getByTestId("slider-likeness").fill("1.0");
   await page.waitForTimeout(500);
-  expect(requests.slice(quiet).map((r) => r.url())).toEqual([]);
+  expect(net.all.slice(quiet).map((r) => r.url())).toEqual([]);
 
   await page.getByRole("button", { name: "Use this" }).click();
   await waitForStudio(page);
   await page.waitForLoadState("networkidle");
-  const studioStart = requests.length;
-  await tapArt(page, ...SPOTS[1]!);
-  await page.getByTestId("tool-brush").click();
-  await dragArt(page, [700, 1000], [1300, 1000]);
-  await page.waitForTimeout(300);
-  // Painting itself is local; the only traffic allowed later is the debounced autosave and, if
-  // the outline page's upload did not finish, the studio's retry of that same outline upload.
-  const painting = requests
-    .slice(studioStart)
-    .filter(
-      (r) =>
-        !/strokes\.json\.gz|\/rest\/v1\/artworks|\/storage\/v1\/object\/outlines\/|\/rest\/v1\/(art_styles|outline_runs)|\/auth\/v1\/user$/.test(
-          r.url(),
-        ),
-    );
-  expect(painting.map((r) => r.url())).toEqual([]);
+  const studioStart = net.all.length;
+  await tapArt(page, ...SPOTS.face!);
+  await page.getByTestId("suggestion-0").click();
+  await page.getByTestId("tool-wash").click();
+  await dragArt(page, [700, 1900], [1300, 1900]);
+  await page.getByTestId("tool-hatch").click();
+  await dragArt(page, [300, 400], [900, 500]);
+  await page.waitForTimeout(500);
+  expect(net.all.slice(studioStart).map((r) => r.url())).toEqual([]);
+  expect(net.sent).toEqual([]);
+});
 
-  const uploads = requests
-    .filter((r) => r.method() !== "GET" && r.url().includes("/storage/v1/object/"))
-    .map((r) => r.url().split("/").pop());
-  for (const name of uploads) {
-    expect([
-      "outline.svg",
-      "outline.png",
-      "regions.png",
-      "regions.json",
-      "strokes.json.gz",
-    ]).toContain(name);
-  }
-  for (const r of requests) {
-    if (r.url().includes("/storage/v1/object/")) continue;
-    const body = r.postDataBuffer();
-    expect(body?.length ?? 0, `${r.method()} ${r.url()}`).toBeLessThan(16 * 1024);
-  }
+test("the studio fits 360 px and More holds the finer tools", async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 740 });
+  const id = await seedIntake(page);
+  await openLotusPond(page, id);
+  await page.getByRole("button", { name: "Use this" }).click();
+  await waitForStudio(page);
+  const overflow = await page.evaluate(
+    () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+  );
+  expect(overflow).toBeLessThanOrEqual(0);
+  await page.getByTestId("open-more").click();
+  const more = page.getByTestId("more-sheet");
+  await expect(more.getByTestId("brush-pencil")).toBeVisible();
+  await expect(more.getByTestId("gold-toggle")).toBeVisible();
+  await expect(more.getByTestId("tool-eyedropper")).toBeVisible();
+  await more.getByTestId("brush-pencil").click();
+  await expect(more).toHaveCount(0);
+  await expect(page.getByTestId("open-more")).toHaveClass(/bg-foreground/);
+  // the colour drawer names the Kamalini palette
+  await page.getByTestId("open-supplies").click();
+  const sheet = page.getByTestId("supplies-sheet");
+  for (const name of [
+    "Cream",
+    "Ink black",
+    "Terracotta",
+    "Ochre",
+    "Sage",
+    "Deep leaf",
+    "Blush",
+    "Gold",
+  ])
+    await expect(sheet.getByRole("button", { name, exact: true })).toBeVisible();
 });
 
 test("admin pages are hidden from everyone else", async ({ page }) => {

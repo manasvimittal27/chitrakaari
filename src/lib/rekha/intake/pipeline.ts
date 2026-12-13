@@ -18,6 +18,7 @@ import { classHistogram, encodeMask } from "./mask";
 import type { Delegate, FromWorker, IntakeAnalysis, IntakeStage } from "./protocol";
 import { assessQuality, laplacianVariance, type Landmark, meanLuma, rgbaToGray } from "./quality";
 import { checkSafety } from "./safety";
+import { measureSkinTone } from "./skin-tone";
 import { loadFaceLandmarker, loadSegmenter } from "./vision";
 
 export { setCpuOnly } from "./vision";
@@ -190,6 +191,10 @@ export async function processPhoto(jobId: number, file: Blob, post: Post) {
     landmarks[i * 3 + 2] = p.z;
   });
   const mask = encodeMask({ width: maskSize.width, height: maskSize.height, data: maskData });
+  const skinTone = measureSkinTone(
+    small.ctx.getImageData(0, 0, maskSize.width, maskSize.height).data,
+    maskData,
+  );
 
   const analysis: IntakeAnalysis = {
     image,
@@ -210,6 +215,7 @@ export async function processPhoto(jobId: number, file: Blob, post: Post) {
       brightness: report.brightness ?? 0,
       bodySkinShare: safety.bodySkinShare,
     },
+    skinTone,
     suggestedCrop: initialCrop(size.width, size.height, report.faceBox),
     delegate,
     ms: ms(),

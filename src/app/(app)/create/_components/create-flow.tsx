@@ -5,6 +5,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import { trackEvent } from "@/lib/analytics/events";
 import { rememberReply } from "@/lib/gifts/reply-store";
+import { onlyStyle } from "@/lib/kits/offered";
 import {
   clearCurrentIntake,
   type CreateStep,
@@ -56,6 +57,9 @@ export function CreateFlow() {
       }),
     [searchParams],
   );
+  // From the landing buttons: /create?who=self|loved ("for" is taken by "Paint them back").
+  const whoParam = searchParams.get("who");
+  const who = whoParam === "self" || whoParam === "loved" ? whoParam : null;
   useEffect(() => {
     if (reply.reply) rememberReply(reply.reply);
   }, [reply.reply]);
@@ -135,6 +139,7 @@ export function CreateFlow() {
         <SubjectStep
           initial={record.subject}
           suggestedName={reply.for ?? null}
+          who={who}
           onDone={(subject) => update({ subject, step: "photo" })}
         />
       ) : null}
@@ -166,7 +171,10 @@ export function CreateFlow() {
           onConsentChange={(consent) => update({ consent })}
           onSubmitted={(artworkId) => {
             update({ submitted: true, step: "submitted" });
-            router.push(`/create/${artworkId}/style`);
+            const only = onlyStyle();
+            router.push(
+              only ? `/outline/${artworkId}?style=${only}` : `/create/${artworkId}/style`,
+            );
           }}
         />
       ) : null}

@@ -155,8 +155,11 @@ describe("every kit keeps the region invariant", () => {
             expect(kinds).not.toContain(k);
           expect(kinds).toContain("clothes");
         } else {
-          for (const k of ["eye_white", "iris", "lip_upper", "lip_lower", "brow"])
+          for (const k of ["eye_white", "iris", "lip_upper", "lip_lower"])
             expect(kinds).toContain(k);
+          // our own styles draw brows as one brush stroke (no brow region)
+          if (kit.faceExtras) expect(kinds).toContain("bindi");
+          else expect(kinds).toContain("brow");
         }
         if (kit.hair.fill === "solid-ink") {
           const hair = out.map.regions
@@ -172,7 +175,12 @@ describe("every kit keeps the region invariant", () => {
 describe("a fourth kit is data only (hidden zz-test kit)", () => {
   it("is built and renders but is never listed", () => {
     expect(getKit("zz-test")).not.toBeNull();
-    expect(listedKits().map((k) => k.slug)).toEqual(["madhubani", "pattachitra", "warli"]);
+    expect(listedKits().map((k) => k.slug)).toEqual([
+      "kamalini",
+      "madhubani",
+      "pattachitra",
+      "warli",
+    ]);
   });
   it("no source file outside src/content knows about it", () => {
     const hits: string[] = [];

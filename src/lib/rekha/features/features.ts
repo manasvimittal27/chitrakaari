@@ -30,6 +30,7 @@ import type { CompiledStamp, StampFeature } from "../../kits/compiled";
 import { lineSpec, type StyleKit } from "../style/kit";
 import { circle, curve, joinRows, pick } from "./curves";
 import { blendFace } from "./face-blend";
+import { bindi, blush, closedEye, type EyeStyle } from "./face-extras";
 import { hairPaths } from "./hair";
 import { placeStamp, type StampOptions } from "./stamps";
 import type { FeaturePath } from "./types";
@@ -46,6 +47,8 @@ export interface FeatureInput {
   frameBottom?: number;
   /** Persona mode: the template supplies the body, so neck, arms and clothes are dropped. */
   headOnly?: boolean;
+  /** Eye style for kits with face extras (Kamalini); ignored otherwise. */
+  eyes?: EyeStyle;
   /** Filled in with stamps that needed a smoother warp (analytics / tuning). */
   report?: { regularised: string[] };
 }
@@ -153,6 +156,10 @@ export function buildFeatures(input: FeatureInput): FeaturePath[] {
   }
   if (!show) return paths;
 
+  const extras = kit.faceExtras;
+  const closedEyes = !!extras && input.eyes === "closed";
+  const iodCanon = Math.hypot(canon[468]![0] - canon[473]![0], canon[468]![1] - canon[473]![1]);
+
   // ---- brows --------------------------------------------------------------------------------
   for (const [side, brow] of [
     ["r", RIGHT_BROW],
@@ -167,8 +174,24 @@ export function buildFeatures(input: FeatureInput): FeaturePath[] {
       paths.push(...viaStamp);
       continue;
     }
-    const top = curve(pick(canon, brow.upper), false, T);
-    const bottom = curve(pick(canon, brow.lower), false, T);
+    const lift = closedEyes ? (kit.faceExtras?.browLift ?? 0) * iodCanon : 0;
+    const lifted = (idx: readonly number[]) => pick(canon, idx).map(([x, y]): Pt => [x, y - lift]);
+    if (extras) {
+      // one tapered brush stroke along the brow's centreline (Kamalini), no brow region
+      const up = lifted(brow.upper);
+      const lo = lifted(brow.lower);
+      const centre = up.map(([x, y], i): Pt => [(x + lo[i]![0] * 2) / 3, (y + lo[i]![1] * 2) / 3]);
+      paths.push({
+        id: `brow-${side}`,
+        feature: "brow",
+        closed: false,
+        points: curve(centre, false, T),
+        line: true,
+      });
+      continue;
+    }
+    const top = curve(lifted(brow.upper), false, T);
+    const bottom = curve(lifted(brow.lower), false, T);
     paths.push({
       id: `brow-${side}`,
       feature: "brow",
@@ -191,6 +214,10 @@ export function buildFeatures(input: FeatureInput): FeaturePath[] {
       clip: { iris: `eye-${side}`, pupil: `eye-${side}` },
       drop: kit.features.pupils ? [] : ["pupil"],
     });
+    if (closedEyes && extras) {
+      paths.push(...closedEye(side, canon, T, extras));
+      continue;
+    }
     paths.push(...(viaStamp ?? eyePaths(side, eye, canon, T, kit)));
   }
 
@@ -214,13 +241,21 @@ export function buildFeatures(input: FeatureInput): FeaturePath[] {
       id: "nose-bridge",
       feature: "nose_bridge",
       closed: false,
-      points: curve(pick(canon, NOSE_BRIDGE), false, T),
+      // our own styles want only a hint: the lower part of the bridge, beside the tip
+      points: curve(pick(canon, kit.faceExtras ? NOSE_BRIDGE.slice(2) : NOSE_BRIDGE), false, T),
       line: true,
     });
   }
 
   // ---- lips ---------------------------------------------------------------------------------
   paths.push(...(stamped("lips", lipOpts) ?? lipPaths(canon, T, kit)));
+
+  // ---- face extras (Kamalini): blush under everything else on the face, bindi on top --------
+  if (extras) {
+    paths.push(...blush(canon, T, extras));
+    const b = bindi(canon, T, extras);
+    if (b) paths.push(b);
+  }
   return paths;
 }
 

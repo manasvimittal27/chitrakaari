@@ -44,11 +44,11 @@ async function seedIntakeViaCreate(page: Page): Promise<string> {
   await pickPhoto(page, PORTRAIT);
   await expectFrameStep(page);
   await page.getByRole("button", { name: "Continue" }).click();
-  await page.getByLabel(/permission to use their photo/).check();
+  await page.getByLabel(/I have this person's permission/).check();
   await page.getByLabel("I am 18 or older").check();
-  await page.getByRole("button", { name: "Continue to styles" }).click();
-  await expect(page).toHaveURL(/\/create\/[0-9a-f-]{36}\/style$/, { timeout: 30_000 });
-  return page.url().split("/create/")[1]!.split("/")[0]!;
+  await page.getByRole("button", { name: "Draw my outline" }).click();
+  await expect(page).toHaveURL(/\/outline\/[0-9a-f-]{36}/, { timeout: 30_000 });
+  return page.url().split("/outline/")[1]!.split(/[/?]/)[0]!;
 }
 
 /** `fixedId` pins the artworkId, which seeds the hand-drawn wobble (visual baselines). */
@@ -93,12 +93,22 @@ async function seedIntakeDirect(page: Page, fixedId?: string): Promise<string> {
               image: { bytes: new Uint8Array(photo).buffer, type: "image/jpeg" },
               width: f.width,
               height: f.height,
-              faceBox: { x: 0, y: 0, w: 1, h: 1 },
+              faceBox: { x: 0.29, y: 0.18, w: 0.42, h: 0.5 },
               pose: { yaw: 0, pitch: 0, roll: 0 },
               landmarks: new Float32Array(f.landmarks),
               mask: new Uint8Array(f.mask),
               maskSize: f.maskSize,
-              quality: {},
+              // Plausible scores: the gift flow sends these (numbers only) in the artwork draft.
+              quality: {
+                faceCount: 1,
+                faceWidth: 0.42,
+                yaw: 0,
+                pitch: 0,
+                roll: 0,
+                sharpness: 320,
+                brightness: 128,
+                bodySkinShare: 0.02,
+              },
               suggestedCrop: f.crop,
               delegate: "CPU",
               ms: 0,

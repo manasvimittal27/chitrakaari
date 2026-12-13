@@ -1,17 +1,28 @@
 /**
- * Stroke log v2 (Phase 3; v1 logs are read and upgraded in memory): every studio action is a command. Coordinates are integers in the 2048 x 2560
+ * Stroke log v3 (Kamalini: materials and the hatch command; v1 and v2 logs are read and upgraded
+ * in memory, painting the same pixels): every studio action is a command. Coordinates are integers in the 2048 x 2560
  * artwork space, pressure is 0..255 and dt is milliseconds since the previous point. `ts` is
  * milliseconds since the first command of the painting (never wall-clock time).
  */
-export const LOG_VERSION = 2;
+export const LOG_VERSION = 3;
 export const ART_W = 2048;
 export const ART_H = 2560;
 
 /** [x, y, pressure 0..255, dt ms] */
 export type LogPoint = [x: number, y: number, p: number, dt: number];
 
-export type FillCommand = { t: "fill"; region: number; color: number; ts: number };
-export type BrushTexture = "none" | "dry-bamboo" | "kalam";
+/** v3: how paint sits on the paper. "paint" (opaque, the default), "wash" (translucent
+ * watercolour), "gold" (metallic gradient with seeded sparkles). */
+export type Material = "paint" | "wash" | "gold";
+export type FillCommand = {
+  t: "fill";
+  region: number;
+  color: number;
+  /** v3, "gold" only (a fill is otherwise opaque paint). */
+  material?: "gold";
+  ts: number;
+};
+export type BrushTexture = "none" | "dry-bamboo" | "kalam" | "pencil";
 export type StrokeCommand = {
   t: "stroke";
   tool: "brush";
@@ -24,6 +35,10 @@ export type StrokeCommand = {
   texture?: BrushTexture;
   /** v2, kalam only: 0..100, how fast the ink runs out along the stroke. */
   ink?: number;
+  /** v3: material (default "paint"). */
+  material?: Material;
+  /** v3: 1..100 % opacity of one stroke (default 100; wash presets use ~20). */
+  opacity?: number;
   /** Region the stroke is clipped to ("Stay inside"), or null. */
   clip: number | null;
   pts: LogPoint[];
@@ -57,7 +72,23 @@ export type PatternCommand = {
   color: number;
   ts: number;
 };
-export type Command = FillCommand | StrokeCommand | EraseCommand | StampCommand | PatternCommand;
+/**
+ * v3 line-pattern brush: `lines` parallel lines `spacing` px apart following the drawn path, each
+ * `width` px wide (the Kamalini hair and water hatching). Everything needed to replay is inline.
+ */
+export type HatchCommand = {
+  t: "hatch";
+  lines: number;
+  spacing: number;
+  /** Line width in tenths of a px (integers keep the log compact). */
+  width10: number;
+  color: number;
+  clip: number | null;
+  pts: LogPoint[];
+  ts: number;
+};
+export type Command =
+  FillCommand | StrokeCommand | EraseCommand | StampCommand | PatternCommand | HatchCommand;
 
 /** Motif geometry in unit space (centred, longer side 1): cubic subpaths as in kit SVGs. */
 export interface MotifDef {
@@ -80,7 +111,7 @@ export interface LogDefs {
 }
 
 export interface StrokeLog {
-  v: 2;
+  v: 3;
   /** Version hash of the compiled kit the painting started with ("" for upgraded v1 logs). */
   kitVersion: string;
   defs: LogDefs;
@@ -102,7 +133,7 @@ export function emptyLog(
   kitVersion = "",
 ): StrokeLog {
   return {
-    v: 2,
+    v: 3,
     kitVersion,
     defs: { motifs: {}, patterns: {} },
     w: ART_W,

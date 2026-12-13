@@ -4,9 +4,9 @@
  * already parsed into cubic subpaths here, so nothing at runtime parses markup.
  */
 import type { Subpath } from "./svg/path.ts";
-import type { StampFeature } from "./schema.ts";
+import type { ColourPlan, FaceExtras, PlanKind, StampFeature } from "./schema.ts";
 
-export type { StampFeature };
+export type { ColourPlan, FaceExtras, PlanKind, StampFeature };
 
 export type Pt2 = [number, number];
 
@@ -41,6 +41,9 @@ export const KIT_LINE_FEATURES = [
   "mouth_line",
   "detail",
   "template",
+  "fine",
+  "lash",
+  "bindi",
   "border",
   "pattern",
 ] as const;
@@ -54,8 +57,20 @@ export interface BrushPreset {
   thinning: number;
   smoothing: number;
   streamline: number;
-  texture?: "none" | "dry-bamboo" | "kalam";
+  texture?: "none" | "dry-bamboo" | "kalam" | "pencil";
   inkFlow?: number;
+  /** Absent = "paint" (kits before Kamalini). */
+  material?: "paint" | "wash" | "gold";
+  /** Absent = 1. */
+  opacity?: number;
+}
+
+export interface HatchPreset {
+  id: string;
+  name: string;
+  lines: number;
+  spacing: number;
+  width: number;
 }
 
 export interface CompiledRegion {
@@ -139,7 +154,17 @@ export interface StyleKit {
   backgroundColor: string;
   /** Border geometry in output px (viewBox 0 0 2048 2560). */
   border: { lines: Subpath[]; regions: CompiledRegion[] } | null;
-  enabledTools: ("fill" | "brush" | "eraser" | "eyedropper" | "stamp" | "pattern")[];
+  enabledTools: ("fill" | "brush" | "eraser" | "eyedropper" | "stamp" | "pattern" | "hatch")[];
+  /** Line-pattern brush presets (empty for most kits). */
+  hatches?: HatchPreset[];
+  /** Face extras (closed eyes, bindi, blush); absent for the folk-art kits. */
+  faceExtras?: FaceExtras;
+  /** Suggestion chips per region kind (colour-plan.json); absent = none. */
+  colourPlan?: ColourPlan["kinds"];
+  /** No "Portrait only"; only templates made for this kit (Kamalini). */
+  templatesOnly?: boolean;
+  /** True for our own named styles (label is not "-inspired"). */
+  ownStyle?: boolean;
   brushes: BrushPreset[];
   motifs: CompiledMotif[];
   patterns: CompiledPattern[];

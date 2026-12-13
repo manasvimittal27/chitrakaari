@@ -9,6 +9,7 @@ import { fillCoverage } from "../../rekha/raster/scanline";
 import type { Pt } from "../../rekha/math/vec";
 import type { BrushPreset } from "../../rekha/style/kit";
 import type { EraseCommand, LogPoint, StrokeCommand } from "../log/types";
+import { goldAt, goldStops, pencilGrain, strokeSeed, washCoverage } from "./materials";
 import type { RegionLookup } from "./regions";
 import { blendPixel, clampRect, erasePixel, type Rect, type Surface } from "./surface";
 
@@ -90,7 +91,7 @@ export function strokeCoverage(
   return { rect, cov: boxBlur(cov, rw, rh, blur) };
 }
 
-function applyCoverage(
+export function applyCoverage(
   s: Surface,
   l: RegionLookup,
   rect: Rect,
@@ -176,15 +177,32 @@ export function drawStroke(
     softRadius(cmd.soft, cmd.size),
   );
   if (!res) return null;
-  if (cmd.texture === "dry-bamboo") {
-    const p0 = cmd.pts[0]!;
-    dryBamboo(res.cov, res.rect, (p0[0] * 4099 + p0[1] * 131 + cmd.pts.length) | 0);
+  const seed = strokeSeed(cmd.pts[0]!, cmd.pts.length);
+  if (cmd.texture === "dry-bamboo") dryBamboo(res.cov, res.rect, seed);
+  else if (cmd.texture === "pencil") pencilGrain(res.cov, res.rect, seed);
+  const material = cmd.material ?? "paint";
+  const opacity = cmd.opacity ?? 100;
+  if (material === "wash") washCoverage(res.cov, res.rect, opacity, seed);
+  else if (opacity < 100) scaleCoverage(res.cov, opacity);
+  if (material === "gold") {
+    const stops = goldStops(cmd.color);
+    const w = s.width;
+    applyCoverage(s, l, res.rect, res.cov, cmd.clip, (i, a) => {
+      const [r, g, b] = goldAt(stops, res.rect, i % w, (i / w) | 0, seed);
+      blendPixel(s.data, i, r, g, b, a);
+    });
+    return res.rect;
   }
   const r = (cmd.color >> 16) & 0xff;
   const g = (cmd.color >> 8) & 0xff;
   const b = cmd.color & 0xff;
   applyCoverage(s, l, res.rect, res.cov, cmd.clip, (i, a) => blendPixel(s.data, i, r, g, b, a));
   return res.rect;
+}
+
+/** Multiply coverage by opacity 1..100 (integer). */
+export function scaleCoverage(cov: Uint8Array, opacity: number) {
+  for (let i = 0; i < cov.length; i++) if (cov[i]) cov[i] = (cov[i]! * opacity + 50) / 100;
 }
 
 export function drawErase(s: Surface, l: RegionLookup, cmd: EraseCommand): Rect | null {

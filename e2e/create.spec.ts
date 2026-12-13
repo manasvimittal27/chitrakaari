@@ -5,7 +5,7 @@ import { makeVariant, PORTRAIT } from "./helpers/photos";
 
 test.describe.configure({ timeout: 180_000 });
 
-test("full flow: name, photo, frame, consent, style picker", async ({ page }) => {
+test("full flow: name, photo, frame, consent, Kamalini outline", async ({ page }) => {
   await fillSubject(page);
   await pickPhoto(page, PORTRAIT);
   await expectFrameStep(page);
@@ -15,17 +15,21 @@ test("full flow: name, photo, frame, consent, style picker", async ({ page }) =>
   await page.getByRole("button", { name: "Continue" }).click();
 
   // Consent is required: the button stays disabled until both boxes are ticked.
-  const submit = page.getByRole("button", { name: "Continue to styles" });
-  await expect(page.getByText("Your photo stays on your phone.")).toBeVisible();
+  const submit = page.getByRole("button", { name: "Draw my outline" });
+  await expect(
+    page.getByText("Your photo stays on your phone. Nothing is uploaded."),
+  ).toBeVisible();
   await expect(submit).toBeDisabled();
-  await page.getByLabel("I have this person's permission to use their photo").check();
+  await page.getByLabel("This is me, or I have this person's permission").check();
   await expect(submit).toBeDisabled();
   await page.getByLabel("I am 18 or older").check();
   await expect(submit).toBeEnabled();
   await submit.click();
 
-  await expect(page).toHaveURL(/\/create\/[0-9a-f-]{36}\/style$/);
-  await expect(page.getByRole("heading", { name: "Pick a style" })).toBeVisible();
+  // One offered style: the picker is skipped and Kamalini draws straight away.
+  await expect(page).toHaveURL(/\/outline\/[0-9a-f-]{36}\?style=kamalini/);
+  await expect(page.getByTestId("outline-image")).toBeVisible({ timeout: 30_000 });
+  await expect(page.getByTestId("outline-style")).toHaveText("Kamalini style by Chitrakaari");
 });
 
 test("reload mid-flow restores the step, name and photo from IndexedDB", async ({ page }) => {
@@ -42,7 +46,7 @@ test("reload mid-flow restores the step, name and photo from IndexedDB", async (
   await page.reload();
   await expect(page.getByRole("heading", { name: "Before we begin" })).toBeVisible();
   await expect(page.getByLabel("I am 18 or older")).toBeChecked();
-  await expect(page.getByLabel(/permission to use their photo/)).not.toBeChecked();
+  await expect(page.getByLabel(/I have this person's permission/)).not.toBeChecked();
 });
 
 test("start over, then reload, begins a fresh creation", async ({ page }) => {

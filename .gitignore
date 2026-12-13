@@ -56,3 +56,8 @@ supabase/.branches
 /src/lib/rekha/kits/generated/
 /public/kits/
 /public/personas/
+tmp/
+
+# Tuning lab photos (never committed; the repo is public)
+/fixtures/*
+!/fixtures/README.md

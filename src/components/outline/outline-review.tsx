@@ -10,23 +10,37 @@ import { decodeMask } from "@/lib/rekha/intake/mask";
 import { clearCurrentIntake, type IntakeRecord, loadIntake } from "@/lib/rekha/intake/store";
 import { styleCredit } from "@/lib/kits/label";
 import type { PersonaSummary } from "@/lib/kits/persona";
-import { defaultKit, getKit, loadTemplate, PERSONAS, personasFor } from "@/lib/rekha/kits";
+import type { EyeStyle } from "@/lib/rekha/features/face-extras";
+import {
+  defaultKit,
+  getKit,
+  isOffered,
+  loadTemplate,
+  offeredWith,
+  onlyStyle,
+  PERSONAS,
+  personasFor,
+} from "@/lib/rekha/kits";
 import type { PersonaInput } from "@/lib/rekha/persona/compose";
 import { saveOutline } from "@/lib/rekha/store";
 import type { StyleKit } from "@/lib/rekha/style/kit";
-import { logOutlineRun, uploadOutline } from "@/lib/rekha/upload";
 import { OutlineWorkerClient } from "@/lib/rekha/worker/client";
 import type { PrepareRequest } from "@/lib/rekha/worker/protocol";
-import { createClient } from "@/lib/supabase/client";
 import { messages } from "@/messages/en";
 
+import { EyesToggle } from "./eyes-toggle";
 import { LabelledSlider } from "./labelled-slider";
 import { PersonaGrid } from "./persona-grid";
 
-/** ?style= picks a listed kit; anything else (or nothing, as in Phase 2 links) is Classic line. */
+/**
+ * ?style= picks an offered kit (or the house style, for Phase 2 links); anything else is the only
+ * offered style when there is one, else the house style.
+ */
 function kitFromParam(slug: string | null): StyleKit {
   const k = slug ? getKit(slug) : null;
-  return k && (!k.hidden || k === defaultKit()) ? k : defaultKit();
+  if (k && ((!k.hidden && isOffered(k.slug)) || k === defaultKit())) return k;
+  const only = onlyStyle();
+  return (only && getKit(only)) || defaultKit();
 }
 
 async function personaInput(
@@ -35,16 +49,17 @@ async function personaInput(
   list: readonly PersonaSummary[],
 ): Promise<PersonaInput | null> {
   const p = slug ? list.find((x) => x.slug === slug) : null;
-  if (!p || p.hidden || p.excludeKits.includes(kit.slug)) return null;
-  return { slug: p.slug, hair: p.hair, template: await loadTemplate(p, kit.slug) };
+  if (!p || !offeredWith(p, kit)) return null;
+  return { slug: p.slug, hair: p.hair, fit: p.fit, template: await loadTemplate(p, kit.slug) };
 }
 
 const t = messages.outline;
+type RenderOptions = { caricature: number; detail: number; eyes?: EyeStyle };
 type Phase = "loading" | "missing" | "ready" | "saving" | "error";
 
 /**
- * Outline review: draws the Rekha outline on the device and re-renders live as the sliders move.
- * Nothing is sent anywhere until "Use this".
+ * Outline review: draws the Rekha outline on the device and re-renders live as the controls move.
+ * Nothing is sent anywhere: "Use this" keeps the outline in IndexedDB on this phone.
  */
 export function OutlineReview({
   artworkId,
@@ -62,13 +77,20 @@ export function OutlineReview({
   const debug = search.get("debug") === "1";
   // The style is fixed for this page: "Try another style" goes back to the picker.
   const [kit] = useState(() => publishedKit ?? kitFromParam(search.get("style")));
-  const [personaSlug, setPersonaSlug] = useState<string | null>(() => search.get("persona"));
+  // A templates-only kit always draws into a template: the first offered one unless ?persona=.
+  const [personaSlug, setPersonaSlug] = useState<string | null>(
+    () =>
+      search.get("persona") ??
+      (kit.templatesOnly ? (personasFor(null, kit.slug, personaList)[0]?.slug ?? null) : null),
+  );
   const [relationship, setRelationship] = useState<string | null>(null);
   const [switching, setSwitching] = useState(false);
   const baseReq = useRef<Omit<PrepareRequest, "persona"> | null>(null);
   const [phase, setPhase] = useState<Phase>("loading");
   const [svg, setSvg] = useState<string | null>(null);
-  const [options, setOptions] = useState(kit.defaults);
+  const [options, setOptions] = useState<RenderOptions>(() =>
+    kit.faceExtras ? { ...kit.defaults, eyes: kit.faceExtras.eyeStyle } : kit.defaults,
+  );
   const [timing, setTiming] = useState<{ prepare?: number; render?: number; first?: number }>({});
   const [notice, setNotice] = useState<string | null>(null);
   const worker = useRef<OutlineWorkerClient | null>(null);
@@ -106,7 +128,7 @@ export function OutlineReview({
       if (cancelled) return;
       if (!persona && personaSlug) setPersonaSlug(null);
       const prepareMs = await w.prepare({ ...baseReq.current, persona });
-      const res = await w.render(artworkId, kit.defaults);
+      const res = await w.render(artworkId, options);
       if (cancelled || !res) return;
       firstMs.current = Math.round(performance.now() - started);
       setSvg(res.svg);
@@ -168,9 +190,10 @@ export function OutlineReview({
   );
   useEffect(() => () => void (url && URL.revokeObjectURL(url)), [url]);
 
-  async function change(next: typeof options, slider: "caricature" | "detail") {
+  async function change(next: RenderOptions, slider: "caricature" | "detail" | "eyes") {
     setOptions(next);
-    if (!slidersUsed.current.has(slider)) {
+    if (slider === "eyes" && next.eyes) trackEvent("outline_eyes_changed", { eyes: next.eyes });
+    else if (slider !== "eyes" && !slidersUsed.current.has(slider)) {
       slidersUsed.current.add(slider);
       trackEvent("outline_slider_used", { slider });
     }
@@ -203,27 +226,6 @@ export function OutlineReview({
         caricature: final.options.caricature,
         detail: final.options.detail,
       });
-      try {
-        await uploadOutline(createClient(), {
-          artworkId,
-          outline: final,
-          durationMs: firstMs.current,
-          deviceClass: currentDeviceClass(),
-        });
-        await saveOutline({
-          artworkId,
-          svg: final.svg,
-          linePng: final.linePng,
-          regionsRle: final.regionsRle,
-          regionsJson: final.regionsJson,
-          options: final.options,
-          engineVersion: final.engineVersion,
-          acceptedAt: Date.now(),
-          uploaded: true,
-        });
-      } catch {
-        setNotice(t.uploadFailed);
-      }
       router.push(`/studio/${artworkId}`);
     } catch {
       setPhase("error");
@@ -232,13 +234,6 @@ export function OutlineReview({
 
   async function startAgain() {
     trackEvent("outline_restarted", {});
-    void logOutlineRun(createClient(), {
-      artworkId,
-      outline: { engineVersion: "1.0.0", options },
-      durationMs: firstMs.current,
-      deviceClass: currentDeviceClass(),
-      accepted: false,
-    }).catch(() => {});
     await clearCurrentIntake().catch(() => {});
     router.push("/create");
   }
@@ -257,7 +252,7 @@ export function OutlineReview({
   return (
     <div className="flex flex-col gap-5">
       <p className="text-sm font-medium text-muted-foreground" data-testid="outline-style">
-        {t.styleBadge(styleCredit(kit).label)}
+        {kit.ownStyle ? styleCredit(kit).label : t.styleBadge(styleCredit(kit).label)}
       </p>
       <div
         className="relative aspect-[4/5] w-full overflow-hidden rounded-xl border"
@@ -299,6 +294,13 @@ export function OutlineReview({
         onChange={(v) => void change({ ...options, caricature: v }, "caricature")}
         testId="slider-likeness"
       />
+      {kit.faceExtras && options.eyes && (
+        <EyesToggle
+          value={options.eyes}
+          disabled={phase !== "ready" || switching}
+          onChange={(v) => void change({ ...options, eyes: v }, "eyes")}
+        />
+      )}
       {/* the detail layer traces the photo's clothes, so scenes leave it out */}
       {!personaSlug && (
         <LabelledSlider
@@ -314,6 +316,7 @@ export function OutlineReview({
         />
       )}
       <PersonaGrid
+        templatesOnly={kit.templatesOnly}
         personas={personas}
         kitSlug={kit.slug}
         value={personaSlug}
@@ -329,15 +332,17 @@ export function OutlineReview({
         >
           {t.useThis}
         </Button>
-        <Button
-          variant="outline"
-          className="min-h-11"
-          disabled={phase === "saving"}
-          onClick={() => router.push(`/create/${artworkId}/style`)}
-          data-testid="try-another-style"
-        >
-          {t.tryAnother}
-        </Button>
+        {!onlyStyle() && (
+          <Button
+            variant="outline"
+            className="min-h-11"
+            disabled={phase === "saving"}
+            onClick={() => router.push(`/create/${artworkId}/style`)}
+            data-testid="try-another-style"
+          >
+            {t.tryAnother}
+          </Button>
+        )}
         <Button
           variant="ghost"
           className="min-h-11"

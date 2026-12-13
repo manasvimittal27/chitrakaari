@@ -1,0 +1,86 @@
+{
+  "v": 1,
+  "kinds": {
+    "hair": [
+      { "name": "Ink black", "hex": "#151311" },
+      { "name": "Soft black", "hex": "#2A2420" },
+      { "name": "Deep leaf", "hex": "#2F3A22" },
+      { "name": "Espresso", "hex": "#3B2A22" }
+    ],
+    "skin": [
+      { "name": "Warm sand", "hex": "#D9A27A" },
+      { "name": "Honey", "hex": "#C68B5E" },
+      { "name": "Cinnamon", "hex": "#A86E48" },
+      { "name": "Cocoa", "hex": "#7E5136" }
+    ],
+    "cheek": [
+      { "name": "Blush", "hex": "#E8907A" },
+      { "name": "Rose clay", "hex": "#D97A66" },
+      { "name": "Terracotta", "hex": "#C8643B" },
+      { "name": "Peach", "hex": "#F0AE92" }
+    ],
+    "lips": [
+      { "name": "Terracotta", "hex": "#C8643B" },
+      { "name": "Blush", "hex": "#E8907A" },
+      { "name": "Berry", "hex": "#9E3F35" },
+      { "name": "Rose clay", "hex": "#D97A66" }
+    ],
+    "eyes": [
+      { "name": "Ink black", "hex": "#151311" },
+      { "name": "Cream", "hex": "#F3E3C3" },
+      { "name": "Deep brown", "hex": "#3B2A22" },
+      { "name": "Ivory", "hex": "#FBF6EC" }
+    ],
+    "bindi": [
+      { "name": "Terracotta", "hex": "#C8643B" },
+      { "name": "Kumkum red", "hex": "#A8322A" },
+      { "name": "Gold", "hex": "#C9A24A" },
+      { "name": "Ink black", "hex": "#151311" }
+    ],
+    "saree": [
+      { "name": "Cream", "hex": "#F3E3C3" },
+      { "name": "Ivory", "hex": "#FBF6EC" },
+      { "name": "Blush", "hex": "#E8907A" },
+      { "name": "Ochre", "hex": "#D99A3E" },
+      { "name": "Sage", "hex": "#6E7B4E" }
+    ],
+    "border": [
+      { "name": "Terracotta", "hex": "#C8643B" },
+      { "name": "Gold", "hex": "#C9A24A" },
+      { "name": "Deep leaf", "hex": "#2F3A22" },
+      { "name": "Ochre", "hex": "#D99A3E" }
+    ],
+    "flower": [
+      { "name": "Cream", "hex": "#F3E3C3" },
+      { "name": "Blush", "hex": "#E8907A" },
+      { "name": "Ochre", "hex": "#D99A3E" },
+      { "name": "Terracotta", "hex": "#C8643B" },
+      { "name": "Gold", "hex": "#C9A24A" }
+    ],
+    "lotus": [
+      { "name": "Blush", "hex": "#E8907A" },
+      { "name": "Cream", "hex": "#F3E3C3" },
+      { "name": "Terracotta", "hex": "#C8643B" },
+      { "name": "Peach", "hex": "#F0AE92" }
+    ],
+    "leaf": [
+      { "name": "Sage", "hex": "#6E7B4E" },
+      { "name": "Deep leaf", "hex": "#2F3A22" },
+      { "name": "Moss", "hex": "#8A9461" },
+      { "name": "Ochre", "hex": "#D99A3E" }
+    ],
+    "jewellery": [
+      { "name": "Gold", "hex": "#C9A24A" },
+      { "name": "Ochre", "hex": "#D99A3E" },
+      { "name": "Terracotta", "hex": "#C8643B" },
+      { "name": "Cream", "hex": "#F3E3C3" }
+    ],
+    "background": [
+      { "name": "Deep leaf", "hex": "#2F3A22" },
+      { "name": "Ink black", "hex": "#151311" },
+      { "name": "Cream", "hex": "#F3E3C3" },
+      { "name": "Sage", "hex": "#6E7B4E" },
+      { "name": "Night teal", "hex": "#22302B" }
+    ]
+  }
+}

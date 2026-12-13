@@ -31,12 +31,28 @@ export function listedKits(): StyleKit[] {
   return ALL.filter((k) => !k.hidden);
 }
 
+export { isOffered, OFFERED_STYLES, offeredKits, onlyStyle } from "../../kits/offered";
+
 // ---- personas ------------------------------------------------------------------------------
 
 export const PERSONAS: readonly PersonaSummary[] = Object.freeze(REG.personas);
 
 export function getPersona(slug: string): PersonaSummary | null {
   return PERSONAS.find((p) => p.slug === slug) ?? null;
+}
+
+/**
+ * Whether a persona may be used with a kit: not hidden, not excluded, and when either side is
+ * kit-specific (a persona's `kits`, a kit's `templatesOnly`), made for that kit.
+ */
+export function offeredWith(
+  p: Pick<PersonaSummary, "hidden" | "excludeKits"> & { kits?: string[] },
+  kit: Pick<StyleKit, "slug" | "templatesOnly">,
+): boolean {
+  if (p.hidden || p.excludeKits.includes(kit.slug)) return false;
+  const kits = p.kits ?? [];
+  if (kits.length) return kits.includes(kit.slug);
+  return !kit.templatesOnly;
 }
 
 /**
@@ -48,10 +64,10 @@ export function personasFor(
   kitSlug: string,
   from: readonly PersonaSummary[] = PERSONAS,
 ): PersonaSummary[] {
+  const kit = getKit(kitSlug) ?? { slug: kitSlug };
   return from.filter(
     (p) =>
-      !p.hidden &&
-      !p.excludeKits.includes(kitSlug) &&
+      offeredWith(p, kit) &&
       (!relationship || (p.relationships as readonly string[]).includes(relationship)),
   );
 }

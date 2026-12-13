@@ -136,7 +136,7 @@ A persona puts the person's face into a scene (Raja and Rani, Monsoon Walk). Eac
 
 ### Template SVG
 
-- `viewBox="0 0 2048 2560"`, ≤ 300 KB, ≤ 20,000 path commands, the SVG rules in section 1.
+- `viewBox="0 0 2048 2560"`, ≤ 450 KB, ≤ 20,000 path commands, the SVG rules in section 1.
 - `<g id="lines">`: centrelines only. Rekha re-strokes them with the kit's line (the `template`
   line spec, which defaults to the `face` spec), so template and face read as one drawing. Do not
   draw line weight, shading or colour.

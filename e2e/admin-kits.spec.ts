@@ -52,19 +52,16 @@ test("edit a kit: refuse a broken draft, publish a good one, restore, audit", as
   await repoRow.getByRole("button", { name: "Publish" }).click();
   await expect(repoRow).toContainText("published");
 
-  // hiding a style removes it from the picker; showing it brings it back
+  // hide and show persist (the picker itself is skipped while only Kamalini is offered:
+  // src/lib/kits/offered.ts)
   await page.goto("/admin/kits");
   const row = page.getByTestId("content-list").locator("li").filter({ hasText: "warli ·" });
   await row.getByRole("button", { name: "Hide" }).click();
   await expect(row).toContainText("Hidden");
-  await page.goto("/create/00000000-0000-4000-8000-000000000001/style");
-  await expect(page.getByTestId("style-madhubani")).toBeVisible();
-  await expect(page.getByTestId("style-warli")).toHaveCount(0);
-  await page.goto("/admin/kits");
+  await page.reload();
+  await expect(row).toContainText("Hidden");
   await row.getByRole("button", { name: "Show to people" }).click();
   await expect(row).toContainText("Active");
-  await page.goto("/create/00000000-0000-4000-8000-000000000001/style");
-  await expect(page.getByTestId("style-warli")).toBeVisible();
 
   await page.goto("/admin/audit");
   const audit = page.getByTestId("audit-list");

@@ -1,6 +1,6 @@
 /**
  * The stroke log on this device (IndexedDB), written after every command so closing the tab
- * loses nothing that was painted. Storage gets the same log, gzipped, a moment later.
+ * loses nothing that was painted. The log reaches Storage only if the painting is sent.
  */
 import { keyedDb } from "../idb";
 
@@ -10,8 +10,8 @@ export interface StoredLog {
   json: string;
   paintSeconds: number;
   savedAt: number;
-  /** savedAt of the version that reached Storage, or 0. */
-  cloudSavedAt: number;
+  /** Unused since the studio became device-only (kept so older records still type-check). */
+  cloudSavedAt?: number;
 }
 
 const db = keyedDb("chitrakaari-studio", 1, [{ name: "logs", keyPath: "artworkId" }]);

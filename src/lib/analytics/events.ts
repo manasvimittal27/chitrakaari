@@ -39,6 +39,10 @@ export interface AnalyticsEvents {
   stamp_used: { style: string; motif: string };
   pattern_used: { style: string; pattern: string };
   painting_completed: { paint_seconds: number; stroke_count: number };
+  // Kamalini slice
+  outline_eyes_changed: { eyes: "photo" | "closed" };
+  replay_watched: Record<string, never>;
+  painting_downloaded: Record<string, never>;
   // Phase 4. No names, messages, phone numbers or slugs.
   gift_composed: { message_length: number };
   account_linked: { method: "google" | "email" };
@@ -52,7 +56,7 @@ export interface AnalyticsEvents {
   paint_back_clicked: Record<string, never>;
 }
 
-export type StudioTool = "fill" | "brush" | "eraser" | "eyedropper" | "stamp" | "pattern";
+export type StudioTool = "fill" | "brush" | "eraser" | "eyedropper" | "stamp" | "pattern" | "hatch";
 
 export function trackEvent<E extends keyof AnalyticsEvents>(event: E, props: AnalyticsEvents[E]) {
   track(event, props as Record<string, string | number>);

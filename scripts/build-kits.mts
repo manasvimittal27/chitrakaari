@@ -142,6 +142,9 @@ for (const slug of dirs(personaDir)) {
   for (const k of res.summary.excludeKits) {
     if (!kitSlugs.has(k)) failures.push(`persona ${slug}: excludeKits "${k}" names no kit`);
   }
+  for (const k of res.summary.kits) {
+    if (!kitSlugs.has(k)) failures.push(`persona ${slug}: kits "${k}" names no kit`);
+  }
   personas.push(res.summary);
   for (const d of [join(personaPublic, slug), join(personaOut, slug)])
     mkdirSync(d, { recursive: true });

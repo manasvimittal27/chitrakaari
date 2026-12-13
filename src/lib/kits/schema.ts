@@ -41,6 +41,9 @@ export const LINE_FEATURES = [
   "mouth_line",
   "detail",
   "template",
+  "fine",
+  "lash",
+  "bindi",
   "border",
   "pattern",
 ] as const;
@@ -130,20 +133,106 @@ const Brush = z
     thinning: z.number().min(-1).max(1),
     smoothing: z.number().min(0).max(1),
     streamline: z.number().min(0).max(1),
-    texture: z.enum(["none", "dry-bamboo", "kalam"]).default("none"),
+    texture: z.enum(["none", "dry-bamboo", "kalam", "pencil"]).default("none"),
+    /** paint: opaque colour; wash: translucent watercolour that builds up; gold: metallic shimmer. */
+    material: z.enum(["paint", "wash", "gold"]).default("paint"),
+    /** 0..1 opacity of one stroke (wash defaults low). */
+    opacity: z.number().min(0.05).max(1).default(1),
     /** kalam only: 0 = ink never runs out, 1 = thins to a hairline over one long stroke. */
     inkFlow: z.number().min(0).max(1).optional(),
   })
   .strict();
 
-export const TOOLS = ["fill", "brush", "eraser", "eyedropper", "stamp", "pattern"] as const;
+export const TOOLS = [
+  "fill",
+  "brush",
+  "eraser",
+  "eyedropper",
+  "stamp",
+  "pattern",
+  "hatch",
+] as const;
+
+/** Region kinds a colour plan can suggest for (template kinds plus the face's own). */
+export const PLAN_KINDS = [
+  "hair",
+  "skin",
+  "cheek",
+  "lips",
+  "eyes",
+  "bindi",
+  "saree",
+  "border",
+  "flower",
+  "lotus",
+  "leaf",
+  "jewellery",
+  "background",
+] as const;
+export type PlanKind = (typeof PLAN_KINDS)[number];
+
+/** colour-plan.json beside kit.json: suggestion chips per region kind (studio). */
+export const ColourPlanSchema = z
+  .object({
+    v: z.literal(1),
+    kinds: z.partialRecord(
+      z.enum(PLAN_KINDS),
+      z
+        .array(z.object({ name: Label, hex: Hex }).strict())
+        .min(1)
+        .max(6),
+    ),
+  })
+  .strict();
+export type ColourPlan = z.infer<typeof ColourPlanSchema>;
+
+/** Face extras for our own named styles (Kamalini): eye style, bindi, blush. */
+export const FaceExtrasSchema = z
+  .object({
+    /** Default for the "Eyes" toggle. */
+    eyeStyle: z.enum(["photo", "closed"]).default("photo"),
+    /** Closed lid arc: 0 = upper lid, 1 = lower lid. */
+    closedSag: z.number().min(0).max(1).default(0.72),
+    /** Lashes per closed eye (0 = none). */
+    lashCount: z.number().int().min(0).max(9).default(5),
+    /** Lash length as a fraction of the eye width. */
+    lashLength: z.number().min(0.05).max(0.4).default(0.2),
+    /** Brow lift when the eyes are closed, fraction of the eye distance. */
+    browLift: z.number().min(0).max(0.15).default(0.04),
+    /** Bindi radius as a fraction of the eye distance (0 = no bindi). */
+    bindi: z.number().min(0).max(0.12).default(0.055),
+    /** Bindi height above the brow midpoint, fraction of the eye distance. */
+    bindiRaise: z.number().min(0).max(0.4).default(0.1),
+    /** Cheek blush radius as a fraction of the eye distance (0 = none). */
+    blush: z.number().min(0).max(0.5).default(0.3),
+    /** Draw a fine dotted hint around the blush (off: line-less region). */
+    blushLine: z.boolean().default(false),
+  })
+  .strict();
+export type FaceExtras = z.infer<typeof FaceExtrasSchema>;
+
+const Hatch = z
+  .object({
+    id: Id,
+    name: Label,
+    /** Parallel lines per stroke. */
+    lines: z.number().int().min(2).max(9),
+    /** px between the lines. */
+    spacing: z.number().min(3).max(60),
+    /** Width of each line, px. */
+    width: z.number().min(1).max(20),
+  })
+  .strict();
 
 export const KitFileSchema = z
   .object({
     v: z.literal(KIT_FILE_VERSION),
     slug: Slug,
     name: z.string().trim().min(2).max(30),
-    labelSuffix: z.literal("-inspired"),
+    /** Traditional art forms are always "<name>-inspired". */
+    labelSuffix: z.literal("-inspired").optional(),
+    /** Our own named styles carry a full label instead ("Kamalini style by Chitrakaari"). */
+    label: z.string().trim().min(4).max(60).optional(),
     region: z.string().trim().min(2).max(60),
     story: z
       .string()
@@ -207,6 +296,14 @@ export const KitFileSchema = z
       )
       .max(16)
       .default([]),
+    /** Line-pattern brush presets (the "hatch" tool). */
+    hatches: z.array(Hatch).max(8).default([]),
+    /**
+     * Our own styles draw the person only inside their own templates: no "Portrait only", and
+     * only personas whose `kits` list this kit are offered.
+     */
+    templatesOnly: z.boolean().default(false),
+    faceExtras: FaceExtrasSchema.optional(),
     credits: z
       .object({
         artistName: z.string().trim().min(2).max(80),
@@ -262,12 +359,21 @@ export const KitFileSchema = z
     k.brushes.forEach((b, i) => {
       if (brushIds.has(b.id)) issue(["brushes", i, "id"], `duplicate brush id "${b.id}"`);
       brushIds.add(b.id);
+      if (b.material === "wash" && b.opacity > 0.5) {
+        issue(["brushes", i, "opacity"], "a wash brush should stay translucent (opacity <= 0.5)");
+      }
       if (b.inkFlow !== undefined && b.texture !== "kalam") {
         issue(["brushes", i, "inkFlow"], "inkFlow only applies to kalam brushes");
       }
     });
     if (k.enabledTools.includes("stamp") && !k.motifs.length) {
       issue(["enabledTools"], "the stamp tool needs at least one motif");
+    }
+    if ((k.labelSuffix === undefined) === (k.label === undefined)) {
+      issue(["label"], 'set exactly one of labelSuffix ("-inspired") or label');
+    }
+    if (k.enabledTools.includes("hatch") && !k.hatches.length) {
+      issue(["enabledTools"], "the hatch tool needs at least one hatch preset");
     }
     if (k.enabledTools.includes("pattern") && !k.patterns.length) {
       issue(["enabledTools"], "the pattern tool needs at least one pattern");

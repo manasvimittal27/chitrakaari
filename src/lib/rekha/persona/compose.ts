@@ -12,7 +12,7 @@
  *
  * Simplification: the neck is not bent to the template's pose; templates draw the neck.
  */
-import type { PersonaTemplate } from "../../kits/persona";
+import type { PersonaFitTuning, PersonaTemplate } from "../../kits/persona";
 import { flattenSubpath } from "../../kits/svg/path";
 import { chaikin } from "../math/chaikin";
 import { area, orient, pointInRing } from "../math/polygon";
@@ -31,12 +31,14 @@ import type { Shape, Silhouettes } from "../silhouette/silhouettes";
 import { fillBinary } from "../raster/scanline";
 import type { FeaturePath, RegionKind } from "../features/types";
 
-export type PersonaHair = "full" | "under-headwear" | "none";
+export type PersonaHair = "full" | "under-headwear" | "none" | "template";
 
 export interface PersonaInput {
   slug: string;
   hair: PersonaHair;
   template: PersonaTemplate;
+  /** Hand tuning for hair "template" personas (persona.json `fit`). */
+  fit?: PersonaFitTuning;
 }
 
 export interface Slot {

@@ -1,43 +1,13 @@
 "use client";
 
-import { useId, useState, useTransition } from "react";
+import { useId, useState } from "react";
 
 import { Button } from "@/components/ui/button";
 import { trackEvent } from "@/lib/analytics/events";
 import type { IntakeRecord } from "@/lib/rekha/intake/store";
-import { CONSENT_VERSION, type CreateArtworkDraftInput } from "@/lib/validation/intake";
 import { messages } from "@/messages/en";
 
-import { createArtworkDraft } from "../actions";
-
 const t = messages.create.consent;
-
-/** Build the metadata-only draft. Nothing here can carry pixels. */
-export function draftPayload(record: IntakeRecord): CreateArtworkDraftInput | null {
-  const a = record.analysis;
-  if (!a || !record.subject) return null;
-  return {
-    artworkId: record.artworkId,
-    subjectName: record.subject.name,
-    relationship: record.subject.relationship,
-    photo: {
-      width: a.width,
-      height: a.height,
-      faceBox: {
-        x: round4(a.faceBox.x),
-        y: round4(a.faceBox.y),
-        w: round4(a.faceBox.w),
-        h: round4(a.faceBox.h),
-      },
-      quality: { ...a.quality, faceCount: 1 },
-    },
-    consent: { permission: true, adult: true, version: CONSENT_VERSION },
-  };
-}
-
-function round4(n: number) {
-  return Math.round(n * 10000) / 10000;
-}
 
 export function ConsentStep({
   record,
@@ -53,7 +23,6 @@ export function ConsentStep({
   const permissionId = useId();
   const adultId = useId();
   const [error, setError] = useState<string | null>(null);
-  const [pending, startTransition] = useTransition();
   const { permission, adult } = record.consent;
   const both = permission && adult;
 
@@ -62,15 +31,12 @@ export function ConsentStep({
       setError(t.required);
       return;
     }
-    const payload = draftPayload(record);
-    if (!payload) return;
+    if (!record.analysis || !record.subject) return;
     setError(null);
     trackEvent("consent_given", {});
-    startTransition(async () => {
-      const res = await createArtworkDraft(payload).catch(() => null);
-      if (res?.ok) onSubmitted(res.artworkId);
-      else setError(res?.error === "rate_limited" ? t.rateLimited : t.failed);
-    });
+    // Nothing is sent: the consent stays with the photo on this phone and is recorded on the
+    // server only if the painting is sent as a gift (src/lib/send/prepare.ts).
+    onSubmitted(record.artworkId);
   }
 
   const box =
@@ -119,8 +85,8 @@ export function ConsentStep({
         </p>
       ) : null}
 
-      <Button type="submit" size="lg" className="w-full" disabled={!both || pending}>
-        {pending ? t.submitting : t.submit}
+      <Button type="submit" size="lg" className="w-full" disabled={!both}>
+        {t.submit}
       </Button>
       <Button type="button" variant="ghost" className="self-start" onClick={onBack}>
         {messages.create.back}

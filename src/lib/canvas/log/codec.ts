@@ -1,5 +1,6 @@
 /**
- * Compact on-disk form of the stroke log (v2; v1 files are still read and upgraded in memory): commands as arrays, `ts` as deltas, points flattened
+ * Compact on-disk form of the stroke log (v3; v1 and v2 files are still read and upgraded in
+ * memory): commands as arrays, `ts` as deltas, points flattened
  * with the first point absolute and the rest as [dx, dy, dp, dt] deltas. Decoding validates with
  * Zod and hard limits, so a corrupted or hostile file cannot blow up the studio.
  */
@@ -12,6 +13,7 @@ import {
   type Command,
   type LogDefs,
   type LogPoint,
+  type Material,
   type StrokeLog,
 } from "./types";
 
@@ -20,18 +22,36 @@ export const MAX_POINTS = 4_000;
 export const MAX_MOTIFS = 40;
 export const MAX_MOTIF_NUMBERS = 6_000;
 
-const TEXTURES: readonly BrushTexture[] = ["none", "dry-bamboo", "kalam"];
+/** Append only: the index is what the file stores. */
+const TEXTURES: readonly BrushTexture[] = ["none", "dry-bamboo", "kalam", "pencil"];
+const MATERIALS: readonly Material[] = ["paint", "wash", "gold"];
 
 type EncodedCmd =
   | ["f", number, number, number]
+  | ["f", number, number, number, number]
   | ["s", number, string, number, number, number, number | null, number[]]
   | ["s", number, string, number, number, number, number | null, number[], number, number]
+  | [
+      "s",
+      number,
+      string,
+      number,
+      number,
+      number,
+      number | null,
+      number[],
+      number,
+      number,
+      number,
+      number,
+    ]
+  | ["h", number, number, number, number, number, number | null, number[]]
   | ["e", number, number, number, number | null, number[]]
   | ["m", number, string, number, number, number, number, number]
   | ["p", number, string, number, number, number[]];
 
 export interface EncodedLog {
-  v: 2;
+  v: 3;
   w: number;
   h: number;
   kit: string;
@@ -85,9 +105,15 @@ export function encodeLog(log: StrokeLog): EncodedLog {
     prev = c.ts;
     switch (c.t) {
       case "fill":
-        return ["f", dts, c.region, c.color];
+        return c.material === "gold"
+          ? ["f", dts, c.region, c.color, MATERIALS.indexOf("gold")]
+          : ["f", dts, c.region, c.color];
+      case "hatch":
+        return ["h", dts, c.lines, c.spacing, c.width10, c.color, c.clip, encodePts(c.pts)];
       case "stroke": {
         const tex = TEXTURES.indexOf(c.texture ?? "none");
+        const mat = MATERIALS.indexOf(c.material ?? "paint");
+        const opacity = c.opacity ?? 100;
         const base = [
           "s",
           dts,
@@ -98,6 +124,8 @@ export function encodeLog(log: StrokeLog): EncodedLog {
           c.clip,
           encodePts(c.pts),
         ] as const;
+        if (mat > 0 || opacity !== 100)
+          return [...base, Math.max(0, tex), c.ink ?? 0, Math.max(0, mat), opacity];
         return tex > 0 || c.ink ? [...base, Math.max(0, tex), c.ink ?? 0] : [...base];
       }
       case "erase":
@@ -109,7 +137,7 @@ export function encodeLog(log: StrokeLog): EncodedLog {
     }
   });
   return {
-    v: 2,
+    v: 3,
     w: log.w,
     h: log.h,
     kit: log.kit,
@@ -182,10 +210,13 @@ const strokeV1 = [
   int.min(0).max(65535).nullable(),
   ptsSchema,
 ] as const;
-const cmdSchema = z.union([
-  z.tuple([z.literal("f"), nonneg, int.min(1).max(65535), color]),
+const fillV1 = [z.literal("f"), nonneg, int.min(1).max(65535), color] as const;
+const strokeV2 = [...strokeV1, int.min(0).max(TEXTURES.length - 1), int.min(0).max(100)] as const;
+/** v2 commands (v3 adds the forms below; a v2 file may not contain them). */
+const v2Cmds = [
+  z.tuple(fillV1),
   z.tuple(strokeV1),
-  z.tuple([...strokeV1, int.min(0).max(TEXTURES.length - 1), int.min(0).max(100)]),
+  z.tuple([...strokeV1, int.min(0).max(2), int.min(0).max(100)]),
   z.tuple([
     z.literal("e"),
     nonneg,
@@ -205,20 +236,39 @@ const cmdSchema = z.union([
     color,
   ]),
   z.tuple([z.literal("p"), nonneg, id, int.min(4).max(400), color, ptsSchema]),
+] as const;
+const cmdSchemaV2 = z.union(v2Cmds);
+const cmdSchemaV3 = z.union([
+  ...v2Cmds,
+  z.tuple(strokeV2),
+  z.tuple([...fillV1, z.literal(MATERIALS.indexOf("gold"))]),
+  z.tuple([...strokeV2, int.min(0).max(MATERIALS.length - 1), int.min(1).max(100)]),
+  z.tuple([
+    z.literal("h"),
+    nonneg,
+    int.min(2).max(9),
+    int.min(2).max(60),
+    int.min(5).max(120),
+    color,
+    int.min(0).max(65535).nullable(),
+    ptsSchema,
+  ]),
 ]);
+const encodedFields = {
+  w: z.literal(ART_W),
+  h: z.literal(ART_H),
+  kit: id,
+  kitVersion: z.string().regex(/^([0-9a-f]{8})?$/),
+  engineVersion: z.string().max(32),
+  regionsHash: z.string().regex(/^[0-9a-f]{8}$/),
+  cursor: nonneg,
+  defs: defsSchema,
+};
 const encodedV2 = z
-  .object({
-    v: z.literal(2),
-    w: z.literal(ART_W),
-    h: z.literal(ART_H),
-    kit: id,
-    kitVersion: z.string().regex(/^([0-9a-f]{8})?$/),
-    engineVersion: z.string().max(32),
-    regionsHash: z.string().regex(/^[0-9a-f]{8}$/),
-    cursor: nonneg,
-    defs: defsSchema,
-    cmds: z.array(cmdSchema).max(MAX_COMMANDS),
-  })
+  .object({ ...encodedFields, v: z.literal(2), cmds: z.array(cmdSchemaV2).max(MAX_COMMANDS) })
+  .strict();
+const encodedV3 = z
+  .object({ ...encodedFields, v: z.literal(3), cmds: z.array(cmdSchemaV3).max(MAX_COMMANDS) })
   .strict();
 /** Phase 2 logs: fill, stroke and erase only. */
 const encodedV1 = z
@@ -263,7 +313,9 @@ export function decodeLog(input: unknown): StrokeLog {
   const e =
     version === 1
       ? { ...encodedV1.parse(input), kitVersion: "", defs: { motifs: {}, patterns: {} } }
-      : encodedV2.parse(input);
+      : version === 2
+        ? encodedV2.parse(input)
+        : encodedV3.parse(input);
   if (e.cursor > e.cmds.length) throw new Error("cursor out of range");
   const defs = e.defs as LogDefs;
   for (const p of Object.values(defs.patterns)) {
@@ -274,7 +326,20 @@ export function decodeLog(input: unknown): StrokeLog {
     ts += c[1];
     switch (c[0]) {
       case "f":
-        return { t: "fill", region: c[2], color: c[3], ts };
+        return c.length === 5 && MATERIALS[c[4] ?? 0] === "gold"
+          ? { t: "fill", region: c[2], color: c[3], material: "gold", ts }
+          : { t: "fill", region: c[2], color: c[3], ts };
+      case "h":
+        return {
+          t: "hatch",
+          lines: c[2],
+          spacing: c[3],
+          width10: c[4],
+          color: c[5],
+          clip: c[6],
+          pts: checkPts(decodePts(c[7])),
+          ts,
+        };
       case "s": {
         const cmd: Command = {
           t: "stroke",
@@ -287,10 +352,13 @@ export function decodeLog(input: unknown): StrokeLog {
           pts: checkPts(decodePts(c[7])),
           ts,
         };
-        if (c.length === 10 && (c[8] || c[9])) {
-          cmd.texture = TEXTURES[c[8]]!;
-          if (c[9]) cmd.ink = c[9];
+        const [tex = 0, ink = 0, mat = 0, opacity = 100] = c.slice(8) as number[];
+        if (tex || ink) {
+          cmd.texture = TEXTURES[tex]!;
+          if (ink) cmd.ink = ink;
         }
+        if (mat) cmd.material = MATERIALS[mat]!;
+        if (opacity !== 100) cmd.opacity = opacity;
         return cmd;
       }
       case "e":
@@ -318,7 +386,7 @@ export function decodeLog(input: unknown): StrokeLog {
     }
   });
   return {
-    v: 2,
+    v: 3,
     kitVersion: e.kitVersion,
     defs,
     w: e.w,

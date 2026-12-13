@@ -27,9 +27,19 @@ export interface ParsedRegion {
   sub: Subpath;
 }
 
+/** Per-line authoring hints (template format v2, docs/template-format.md). */
+export interface LineMeta {
+  /** "main" contour or "fine" parallel fill line; null = the kit default. */
+  weight: "main" | "fine" | null;
+  /** Neck lines whose first point is pulled onto the person's jaw. */
+  join: "neck-left" | "neck-right" | null;
+}
+
 export interface ParsedSvg {
   viewBox: [number, number, number, number];
   lines: Subpath[];
+  /** Same length and order as `lines`. */
+  lineMeta: LineMeta[];
   regions: ParsedRegion[];
   anchors: Record<string, [number, number]>;
 }
@@ -51,6 +61,9 @@ const ALLOWED_ATTRS = new Set([
   "opacity",
   "style",
   "data-region",
+  "data-region-kind",
+  "data-weight",
+  "data-join",
   "data-name",
   "x",
   "y",
@@ -172,6 +185,7 @@ export function parseSvg(src: string): ParsedSvg {
   const out: ParsedSvg = {
     viewBox: vb as [number, number, number, number],
     lines: [],
+    lineMeta: [],
     regions: [],
     anchors: {},
   };
@@ -188,7 +202,7 @@ export function parseSvg(src: string): ParsedSvg {
     if (IGNORED.has(el.name)) return;
     const mm = mul(m, parseTransform(el.attrs.transform));
     const f = fillOf(el, fill);
-    const r = el.attrs["data-region"] ?? region;
+    const r = el.attrs["data-region-kind"] ?? el.attrs["data-region"] ?? region;
     if (el.name === "g") {
       for (const c of el.children) walk(c, group, mm, f, r);
       return;
@@ -220,11 +234,24 @@ export function parseSvg(src: string): ParsedSvg {
           `line ${el.line}: line art must be stroke-only centrelines (set fill="none")`,
         );
       }
-      out.lines.push(...subs);
+      const weight = el.attrs["data-weight"] ?? null;
+      if (weight !== null && weight !== "main" && weight !== "fine")
+        throw new SvgError(`line ${el.line}: data-weight must be "main" or "fine"`);
+      const join = el.attrs["data-join"] ?? null;
+      if (join !== null && join !== "neck-left" && join !== "neck-right")
+        throw new SvgError(`line ${el.line}: data-join must be "neck-left" or "neck-right"`);
+      if (join && subs.length !== 1)
+        throw new SvgError(`line ${el.line}: a data-join line must be one open path`);
+      for (const sub of subs) {
+        out.lines.push(sub);
+        out.lineMeta.push({ weight, join });
+      }
       return;
     }
     if (!r || !REGION_NAME.test(r)) {
-      throw new SvgError(`line ${el.line}: region shapes need data-region="name"`);
+      throw new SvgError(
+        `line ${el.line}: region shapes need data-region-kind="kind" (or data-region="name")`,
+      );
     }
     for (const s of subs) {
       if (!s.closed)
@@ -248,7 +275,14 @@ export function parseSvg(src: string): ParsedSvg {
     checkAttrs(c);
     const m = parseTransform(c.attrs.transform);
     const base = m === IDENTITY_M ? IDENTITY_M : m;
-    for (const k of c.children) walk(k, id, base, fillOf(c, null), c.attrs["data-region"] ?? null);
+    for (const k of c.children)
+      walk(
+        k,
+        id,
+        base,
+        fillOf(c, null),
+        c.attrs["data-region-kind"] ?? c.attrs["data-region"] ?? null,
+      );
   }
   if (!out.lines.length) throw new SvgError('no line art: put centreline paths in <g id="lines">');
   return out;

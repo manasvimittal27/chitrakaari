@@ -6,6 +6,7 @@ import type { BrushPreset } from "../../rekha/style/kit";
 import type { Command, LogDefs, StrokeLog } from "../log/types";
 import { drawErase, drawStroke } from "./brush";
 import { fillRegion } from "./fill";
+import { drawHatch, hatchBounds } from "./hatch";
 import { drawPattern, drawStamp, patternBounds, stampBounds } from "./motif";
 import type { RegionLookup } from "./regions";
 import { clearSurface, type Rect, type Surface } from "./surface";
@@ -25,7 +26,9 @@ export function applyCommand(
 ): Rect | null {
   switch (cmd.t) {
     case "fill":
-      return fillRegion(ctx.surface, ctx.regions, cmd.region, cmd.color);
+      return fillRegion(ctx.surface, ctx.regions, cmd.region, cmd.color, cmd.material);
+    case "hatch":
+      return drawHatch(ctx.surface, ctx.regions, cmd);
     case "stroke":
       return drawStroke(ctx.surface, ctx.regions, cmd, ctx.brushes);
     case "erase":
@@ -46,6 +49,7 @@ export function commandBounds(
   if (cmd.t === "fill") return ctx.regions.bbox.get(cmd.region) ?? null;
   if (cmd.t === "stamp") return stampBounds(cmd);
   if (cmd.t === "pattern") return patternBounds(defs, cmd);
+  if (cmd.t === "hatch") return hatchBounds(cmd);
   let x0 = Infinity;
   let y0 = Infinity;
   let x1 = -Infinity;

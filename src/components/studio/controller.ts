@@ -18,6 +18,7 @@ import type { StudioState } from "@/lib/canvas/worker/protocol";
 import type { StudioWorkerClient } from "@/lib/canvas/worker/client";
 import { clampView, IDENTITY, type View, viewTransform, zoomAbout } from "@/lib/canvas/view";
 import type { CompiledMotif } from "@/lib/kits/compiled";
+import { hatchLines } from "@/lib/canvas/render/hatch";
 import { patternPlacements } from "@/lib/canvas/render/motif";
 import type { BrushPreset, StyleKit } from "@/lib/rekha/style/kit";
 import type { StudioTool } from "@/lib/analytics/events";
@@ -38,18 +39,25 @@ export interface ToolSettings {
   stampRot: number;
   /** Pattern brush. */
   patternId: string | null;
+  /** Line-pattern brush (hatch preset). */
+  hatchId: string | null;
+  /** Gold shimmer on fills and brush strokes. */
+  gold: boolean;
 }
 
 export interface ControllerEvents {
   onState: (s: StudioState, log: StrokeLog) => void;
   onCommand: (cmd: Command, log: StrokeLog) => void;
   onPicked: (color: number) => void;
-  onFill: () => void;
+  /** A region was filled by a tap (the studio shows colour suggestions for it). */
+  onFill: (region: number) => void;
   onStamp?: (motifId: string) => void;
   onPattern?: (patternId: string) => void;
 }
 
 const TAP_SLOP = 10;
+/** Live-preview colour of gold strokes (the worker paints the real metallic pixels). */
+const GOLD_PREVIEW = "#C9A24A";
 const MIN_POINT_DIST = 1.5;
 
 type Mask = { rect: Rect; bitmap: ImageBitmap } | null;
@@ -186,7 +194,10 @@ export class StudioController {
     }
     const { x, y } = this.toArt(e.clientX, e.clientY);
     const { tool, stayInside } = this.settings;
-    const clip = (tool === "brush" || tool === "eraser") && stayInside ? this.regionAt(x, y) : null;
+    const clip =
+      (tool === "brush" || tool === "eraser" || tool === "hatch") && stayInside
+        ? this.regionAt(x, y)
+        : null;
     this.stroke = {
       id: e.pointerId,
       pts: [],
@@ -203,7 +214,7 @@ export class StudioController {
       this.addPoint(e);
       this.schedule();
     }
-    if (tool === "brush" || tool === "eraser") {
+    if (tool === "brush" || tool === "eraser" || tool === "hatch") {
       this.stage.setPointerCapture?.(e.pointerId);
       this.addPoint(e);
       if (clip !== null) {
@@ -232,7 +243,7 @@ export class StudioController {
       this.schedule();
       return;
     }
-    if (tool !== "brush" && tool !== "eraser" && tool !== "pattern") return;
+    if (tool !== "brush" && tool !== "eraser" && tool !== "pattern" && tool !== "hatch") return;
     this.time.touch(performance.now());
     const events = e.getCoalescedEvents?.() ?? [e];
     for (const ce of events.length ? events : [e]) this.addPoint(ce);
@@ -253,6 +264,7 @@ export class StudioController {
       this.commitStroke(s.pts, s.clip);
     else if (tool === "stamp" && s.pts.length) this.commitStamp(s.pts[s.pts.length - 1]!);
     else if (tool === "pattern" && s.pts.length) this.commitPattern(s.pts);
+    else if (tool === "hatch" && s.pts.length > 1) this.commitHatch(s.pts, s.clip);
   };
 
   private cancel = (e: PointerEvent) => {
@@ -352,6 +364,20 @@ export class StudioController {
           this.drawMotif(m, pl.x, pl.y, pl.size, pl.rot);
       return;
     }
+    if (tool === "hatch") {
+      const h = this.kit.hatches?.find((x) => x.id === this.settings.hatchId);
+      if (!h) return;
+      g.strokeStyle = intToHex(color);
+      g.lineWidth = h.width;
+      g.lineCap = g.lineJoin = "round";
+      for (const l of hatchLines({ lines: h.lines, spacing: h.spacing, pts: s.pts })) {
+        g.beginPath();
+        l.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y)));
+        g.stroke();
+      }
+      this.maskPreview(s.mask);
+      return;
+    }
     const outline = getStroke(
       s.pts.map(([x, y, p]) => [x, y, Math.max(0.05, p / 255)]),
       {
@@ -368,16 +394,26 @@ export class StudioController {
     path.moveTo(outline[0]![0]!, outline[0]![1]!);
     for (let i = 1; i < outline.length; i++) path.lineTo(outline[i]![0]!, outline[i]![1]!);
     path.closePath();
-    g.fillStyle = tool === "eraser" ? this.kit.paper.base : intToHex(color);
-    g.globalAlpha = tool === "eraser" ? 0.9 : 1;
+    const gold = tool !== "eraser" && (this.settings.gold || preset.material === "gold");
+    g.fillStyle = tool === "eraser" ? this.kit.paper.base : gold ? GOLD_PREVIEW : intToHex(color);
+    g.globalAlpha =
+      tool === "eraser"
+        ? 0.9
+        : preset.material === "wash"
+          ? Math.min(0.6, (preset.opacity ?? 0.2) * 1.5)
+          : (preset.opacity ?? 1);
     g.fill(path, "nonzero");
     g.globalAlpha = 1;
-    if (s.mask && s.mask !== "pending") {
-      g.globalCompositeOperation = "destination-in";
-      const [mx, my, mw, mh] = s.mask.rect;
-      g.drawImage(s.mask.bitmap, mx, my, mw, mh);
-      g.globalCompositeOperation = "source-over";
-    }
+    this.maskPreview(s.mask);
+  }
+
+  private maskPreview(mask: Mask | "pending") {
+    if (!mask || mask === "pending") return;
+    const g = this.overlay;
+    g.globalCompositeOperation = "destination-in";
+    const [mx, my, mw, mh] = mask.rect;
+    g.drawImage(mask.bitmap, mx, my, mw, mh);
+    g.globalCompositeOperation = "source-over";
   }
 
   private maskFor(region: number): Promise<Mask> {
@@ -417,8 +453,19 @@ export class StudioController {
   fillAt(x: number, y: number) {
     const region = this.regionAt(x, y);
     if (region === null) return;
-    this.run({ t: "fill", region, color: this.settings.color, ts: this.ts() });
-    this.events.onFill();
+    this.fillRegion(region, this.settings.color);
+    this.events.onFill(region);
+  }
+
+  /** Fill one region (a tap, or a colour suggestion for the region just tapped). */
+  fillRegion(region: number, color: number) {
+    this.run({
+      t: "fill",
+      region,
+      color,
+      ...(this.settings.gold ? { material: "gold" as const } : {}),
+      ts: this.ts(),
+    });
   }
 
   private commitStroke(pts: LogPoint[], clip: number | null) {
@@ -431,8 +478,27 @@ export class StudioController {
       const preset = this.brushPreset(brush);
       if (preset.texture && preset.texture !== "none") cmd.texture = preset.texture;
       if (preset.texture === "kalam" && preset.inkFlow) cmd.ink = Math.round(preset.inkFlow * 100);
+      const material = this.settings.gold ? "gold" : (preset.material ?? "paint");
+      if (material !== "paint") cmd.material = material;
+      const opacity = Math.round((preset.opacity ?? 1) * 100);
+      if (opacity < 100) cmd.opacity = Math.max(1, opacity);
     }
     this.run(cmd);
+  }
+
+  private commitHatch(pts: LogPoint[], clip: number | null) {
+    const h = this.kit.hatches?.find((x) => x.id === this.settings.hatchId);
+    if (!h) return;
+    this.run({
+      t: "hatch",
+      lines: h.lines,
+      spacing: Math.round(h.spacing),
+      width10: Math.round(h.width * 10),
+      color: this.settings.color,
+      clip,
+      pts,
+      ts: this.ts(),
+    });
   }
 
   private commitStamp([x, y]: LogPoint) {
