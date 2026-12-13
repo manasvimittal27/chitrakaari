@@ -5,6 +5,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import { trackEvent } from "@/lib/analytics/events";
 import { rememberReply } from "@/lib/gifts/reply-store";
+import { onlyStyle } from "@/lib/kits/offered";
 import {
   clearCurrentIntake,
   type CreateStep,
@@ -166,7 +167,10 @@ export function CreateFlow() {
           onConsentChange={(consent) => update({ consent })}
           onSubmitted={(artworkId) => {
             update({ submitted: true, step: "submitted" });
-            router.push(`/create/${artworkId}/style`);
+            const only = onlyStyle();
+            router.push(
+              only ? `/outline/${artworkId}?style=${only}` : `/create/${artworkId}/style`,
+            );
           }}
         />
       ) : null}

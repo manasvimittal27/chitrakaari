@@ -31,6 +31,8 @@ export function listedKits(): StyleKit[] {
   return ALL.filter((k) => !k.hidden);
 }
 
+export { isOffered, OFFERED_STYLES, offeredKits, onlyStyle } from "../../kits/offered";
+
 // ---- personas ------------------------------------------------------------------------------
 
 export const PERSONAS: readonly PersonaSummary[] = Object.freeze(REG.personas);
