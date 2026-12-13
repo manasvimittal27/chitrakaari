@@ -10,7 +10,14 @@ import { decodeMask } from "@/lib/rekha/intake/mask";
 import { clearCurrentIntake, type IntakeRecord, loadIntake } from "@/lib/rekha/intake/store";
 import { styleCredit } from "@/lib/kits/label";
 import type { PersonaSummary } from "@/lib/kits/persona";
-import { defaultKit, getKit, loadTemplate, PERSONAS, personasFor } from "@/lib/rekha/kits";
+import {
+  defaultKit,
+  getKit,
+  loadTemplate,
+  offeredWith,
+  PERSONAS,
+  personasFor,
+} from "@/lib/rekha/kits";
 import type { PersonaInput } from "@/lib/rekha/persona/compose";
 import { saveOutline } from "@/lib/rekha/store";
 import type { StyleKit } from "@/lib/rekha/style/kit";
@@ -35,7 +42,7 @@ async function personaInput(
   list: readonly PersonaSummary[],
 ): Promise<PersonaInput | null> {
   const p = slug ? list.find((x) => x.slug === slug) : null;
-  if (!p || p.hidden || p.excludeKits.includes(kit.slug)) return null;
+  if (!p || !offeredWith(p, kit)) return null;
   return { slug: p.slug, hair: p.hair, template: await loadTemplate(p, kit.slug) };
 }
 

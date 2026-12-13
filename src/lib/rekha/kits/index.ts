@@ -40,6 +40,20 @@ export function getPersona(slug: string): PersonaSummary | null {
 }
 
 /**
+ * Whether a persona may be used with a kit: not hidden, not excluded, and when either side is
+ * kit-specific (a persona's `kits`, a kit's `templatesOnly`), made for that kit.
+ */
+export function offeredWith(
+  p: Pick<PersonaSummary, "hidden" | "excludeKits"> & { kits?: string[] },
+  kit: Pick<StyleKit, "slug" | "templatesOnly">,
+): boolean {
+  if (p.hidden || p.excludeKits.includes(kit.slug)) return false;
+  const kits = p.kits ?? [];
+  if (kits.length) return kits.includes(kit.slug);
+  return !kit.templatesOnly;
+}
+
+/**
  * Personas to offer for a relationship (Phase 1 intake) and kit, in registry order. With no
  * relationship every listed persona is offered.
  */
@@ -48,10 +62,10 @@ export function personasFor(
   kitSlug: string,
   from: readonly PersonaSummary[] = PERSONAS,
 ): PersonaSummary[] {
+  const kit = getKit(kitSlug) ?? { slug: kitSlug };
   return from.filter(
     (p) =>
-      !p.hidden &&
-      !p.excludeKits.includes(kitSlug) &&
+      offeredWith(p, kit) &&
       (!relationship || (p.relationships as readonly string[]).includes(relationship)),
   );
 }

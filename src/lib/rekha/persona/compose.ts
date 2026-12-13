@@ -31,7 +31,7 @@ import type { Shape, Silhouettes } from "../silhouette/silhouettes";
 import { fillBinary } from "../raster/scanline";
 import type { FeaturePath, RegionKind } from "../features/types";
 
-export type PersonaHair = "full" | "under-headwear" | "none";
+export type PersonaHair = "full" | "under-headwear" | "none" | "template";
 
 export interface PersonaInput {
   slug: string;

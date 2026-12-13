@@ -22,7 +22,17 @@ export type RegionKind =
   | "attire"
   | "headwear"
   | "jewel"
-  | "border";
+  | "border"
+  // Kamalini (template format v2) and its face extras
+  | "saree"
+  | "flower"
+  | "lotus"
+  | "leaf"
+  | "jewellery"
+  | "cheek"
+  | "lips"
+  | "eyes"
+  | "bindi";
 
 export type FeatureName =
   | "hair"
@@ -42,6 +52,8 @@ export type FeatureName =
   | "mouth_line"
   | "detail"
   | "template"
+  | "fine"
+  | "lash"
   | "border"
   | "pattern";
 

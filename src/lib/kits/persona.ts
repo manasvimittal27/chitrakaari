@@ -33,6 +33,18 @@ export const TEMPLATE_REGIONS = [
   "hair",
   "headwear",
   "jewel",
+  // template format v2 (Kamalini): docs/template-format.md
+  "background",
+  "saree",
+  "border",
+  "flower",
+  "lotus",
+  "leaf",
+  "jewellery",
+  "cheek",
+  "lips",
+  "eyes",
+  "bindi",
 ] as const;
 /** Not fillable: where the person's hair is hidden under headwear. */
 export const HAIR_MASK = "hairmask";
@@ -45,6 +57,29 @@ export const SLOT_ANCHORS = ["eyeL", "eyeR", "chin", "hairline"] as const;
  */
 const RELIGIOUS =
   /\b(god|goddess|deity|devi|devta|bhagwan|krishna|radha|shiva|parvati|ganesh|ganesha|ganpati|durga|kali|lakshmi|saraswati|rama?|sita|hanuman|vishnu|brahma|jagannath|buddha|jesus|christ|mary|allah|prophet|guru|saint|sant|avatar|temple|mandir|church|mosque|masjid|gurudwara)\b/i;
+
+export const PersonaFitTuning = z
+  .object({
+    /** Output px, applied after the fit. */
+    offset: z.tuple([z.number().min(-200).max(200), z.number().min(-200).max(200)]),
+    /** Multiplies the fitted scale. */
+    scale: z.number().min(0.8).max(1.25),
+    /** Degrees, added to the fitted rotation. */
+    rotation: z.number().min(-15).max(15),
+    /** Length (px) over which a neck line blends into the jaw. */
+    neckBlend: z.number().min(20).max(240),
+    /** Radius (px) around the face over which the template bends to meet chin and hairline. */
+    warpRadius: z.number().min(80).max(600),
+  })
+  .strict();
+export type PersonaFitTuning = z.infer<typeof PersonaFitTuning>;
+export const DEFAULT_FIT_TUNING: PersonaFitTuning = {
+  offset: [0, 0],
+  scale: 1,
+  rotation: 0,
+  neckBlend: 80,
+  warpRadius: 260,
+};
 
 export const PersonaFileSchema = z
   .object({
@@ -63,7 +98,15 @@ export const PersonaFileSchema = z
       }),
     /** Kits this persona must not be offered with. */
     excludeKits: z.array(Slug).default([]),
-    hair: z.enum(["full", "under-headwear", "none"]),
+    /**
+     * full: trace the person's hair; under-headwear: trace it minus the hair mask; none: no hair;
+     * template: never trace the photo's hair, the template draws it and its hair mask clips the face.
+     */
+    hair: z.enum(["full", "under-headwear", "none", "template"]),
+    /** Only offered with these kits (kit-owned templates such as Kamalini's). Empty = any kit. */
+    kits: z.array(Slug).default([]),
+    /** Hand tuning applied after the slot fit (the /lab copies this shape). */
+    fit: PersonaFitTuning.default(DEFAULT_FIT_TUNING),
     tags: z
       .array(z.string().regex(/^[a-z0-9-]{2,24}$/))
       .max(12)
@@ -100,6 +143,10 @@ export type PersonaFile = z.infer<typeof PersonaFileSchema>;
 
 export interface PersonaTemplate {
   lines: Subpath[];
+  /** Indices into `lines` drawn with the kit's fine line ("data-weight=fine"). */
+  fine?: number[];
+  /** Indices into `lines` of the neck lines joined to the jaw. */
+  joins?: { neckLeft: number; neckRight: number };
   regions: CompiledRegion[];
   hairMask: Subpath[];
   slot: { eyeL: Pt2; eyeR: Pt2; chin: Pt2; hairline: Pt2 };
@@ -113,6 +160,8 @@ export interface PersonaSummary {
   relationships: PersonaFile["relationships"];
   excludeKits: string[];
   hair: PersonaFile["hair"];
+  kits: string[];
+  fit: PersonaFitTuning;
   hidden: boolean;
   credits: PersonaFile["credits"];
   /** Where the compiled templates are served ("/personas/<slug>" for repo personas). */
@@ -183,10 +232,24 @@ export function compileTemplate(
     errors.push(`${what}: a-hairline must be above the eyes`);
   if (iod < 80 || iod > 700)
     errors.push(`${what}: eye distance ${Math.round(iod)} px is outside 80..700`);
+  const fine = svg.lineMeta.flatMap((m, i) => (m.weight === "fine" ? [i] : []));
+  const joinOf = (k: "neck-left" | "neck-right") => {
+    const at = svg.lineMeta.flatMap((m, i) => (m.join === k ? [i] : []));
+    if (at.length > 1) errors.push(`${what}: more than one data-join="${k}" line`);
+    if (at.length === 1 && svg.lines[at[0]!]!.closed)
+      errors.push(`${what}: the data-join="${k}" line must be open`);
+    return at[0] ?? -1;
+  };
+  const neckLeft = joinOf("neck-left");
+  const neckRight = joinOf("neck-right");
+  if (neckLeft < 0 !== neckRight < 0)
+    errors.push(`${what}: data-join needs both "neck-left" and "neck-right"`);
   if (errors.length) return { errors };
   return {
     template: {
       lines: svg.lines.map((s) => roundSubpath(s)),
+      ...(fine.length ? { fine } : {}),
+      ...(neckLeft >= 0 ? { joins: { neckLeft, neckRight } } : {}),
       regions: svg.regions
         .filter((r) => r.region !== HAIR_MASK)
         .map((r) => ({ region: r.region, sub: roundSubpath(r.sub) })),
@@ -229,9 +292,12 @@ export function compilePersona(
       errors.push(...res.errors);
       continue;
     }
-    if (p.hair === "under-headwear" && !res.template.hairMask.length) {
+    if ((p.hair === "under-headwear" || p.hair === "template") && !res.template.hairMask.length) {
+      errors.push(`templates.${variant}: hair "${p.hair}" needs a data-region="hairmask" shape`);
+    }
+    if (p.hair === "template" && !res.template.joins) {
       errors.push(
-        `templates.${variant}: hair "under-headwear" needs a data-region="hairmask" shape`,
+        `templates.${variant}: hair "template" needs data-join="neck-left" and "neck-right" lines`,
       );
     }
     templates[variant] = res.template;
@@ -259,6 +325,8 @@ export function compilePersona(
       relationships: p.relationships,
       excludeKits: p.excludeKits,
       hair: p.hair,
+      kits: p.kits,
+      fit: p.fit,
       hidden: p.hidden,
       credits: p.credits,
       base: src.publicBase,

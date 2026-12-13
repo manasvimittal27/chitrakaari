@@ -41,7 +41,7 @@ export async function loadVersionForPreview(input: unknown): Promise<
   | { kind: "kit"; kit: StyleKit }
   | {
       kind: "persona";
-      hair: "full" | "under-headwear" | "none";
+      hair: "full" | "under-headwear" | "none" | "template";
       templates: Record<string, PersonaTemplate>;
     }
   | null

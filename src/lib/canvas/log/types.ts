@@ -11,7 +11,7 @@ export const ART_H = 2560;
 export type LogPoint = [x: number, y: number, p: number, dt: number];
 
 export type FillCommand = { t: "fill"; region: number; color: number; ts: number };
-export type BrushTexture = "none" | "dry-bamboo" | "kalam";
+export type BrushTexture = "none" | "dry-bamboo" | "kalam" | "pencil";
 export type StrokeCommand = {
   t: "stroke";
   tool: "brush";
