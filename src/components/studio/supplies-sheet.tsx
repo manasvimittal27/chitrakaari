@@ -47,7 +47,10 @@ function Swatch({
   );
 }
 
-/** Bottom sheet with the kit palette, recent colours, a custom HSL mixer and brush presets. */
+/**
+ * The colour drawer: the kit palette with names, recent colours, a custom HSL mixer, then the
+ * kit's stamps and line patterns. Brushes and sizes live in "More".
+ */
 export function SuppliesSheet({
   open,
   onOpenChange,
@@ -92,17 +95,21 @@ export function SuppliesSheet({
             <h3 id="sp-palette" className="font-medium">
               {t.palette}
             </h3>
-            <div className="flex flex-wrap gap-2">
+            <div className="grid grid-cols-4 gap-x-2 gap-y-3">
               {kit.palette.map((p) => {
                 const c = parseInt(p.hex.slice(1), 16);
                 return (
-                  <Swatch
-                    key={p.hex}
-                    color={c}
-                    name={p.name}
-                    selected={c === settings.color}
-                    onPick={() => onChange({ color: c })}
-                  />
+                  <div key={p.hex} className="flex flex-col items-center gap-1 text-center">
+                    <Swatch
+                      color={c}
+                      name={p.name}
+                      selected={c === settings.color}
+                      onPick={() => onChange({ color: c })}
+                    />
+                    <span className="text-xs leading-tight" aria-hidden>
+                      {p.name}
+                    </span>
+                  </div>
                 );
               })}
             </div>
@@ -220,6 +227,35 @@ export function SuppliesSheet({
             </section>
           )}
 
+          {kit.enabledTools.includes("hatch") && (kit.hatches?.length ?? 0) > 0 && (
+            <section aria-labelledby="sp-hatches" className="flex flex-col gap-2">
+              <h3 id="sp-hatches" className="font-medium">
+                {t.hatches}
+              </h3>
+              <p className="-mt-1 text-sm text-muted-foreground">{t.hatchHint}</p>
+              <div className="flex flex-wrap gap-2" role="radiogroup" aria-labelledby="sp-hatches">
+                {kit.hatches!.map((h) => (
+                  <button
+                    key={h.id}
+                    type="button"
+                    role="radio"
+                    aria-checked={settings.hatchId === h.id}
+                    data-testid={`hatch-${h.id}`}
+                    onClick={() => onChange({ hatchId: h.id, tool: "hatch" })}
+                    className={cn(
+                      "min-h-11 rounded-full border px-4 outline-none focus-visible:ring-[3px] focus-visible:ring-ring",
+                      settings.hatchId === h.id
+                        ? "border-foreground bg-foreground text-background"
+                        : "border-border",
+                    )}
+                  >
+                    {h.name}
+                  </button>
+                ))}
+              </div>
+            </section>
+          )}
+
           {kit.enabledTools.includes("pattern") && kit.patterns.length > 0 && (
             <section aria-labelledby="sp-patterns" className="flex flex-col gap-2">
               <h3 id="sp-patterns" className="font-medium">
@@ -248,71 +284,6 @@ export function SuppliesSheet({
               </div>
             </section>
           )}
-
-          <section aria-labelledby="sp-brushes" className="flex flex-col gap-2">
-            <h3 id="sp-brushes" className="font-medium">
-              {t.brushes}
-            </h3>
-            <div className="flex flex-wrap gap-2" role="radiogroup" aria-labelledby="sp-brushes">
-              {kit.brushes.map((b) => (
-                <button
-                  key={b.id}
-                  type="button"
-                  role="radio"
-                  aria-checked={settings.brush === b.id}
-                  onClick={() =>
-                    onChange({
-                      brush: b.id,
-                      size: b.size,
-                      soft: Math.round(b.softness * 100),
-                      tool: settings.tool === "eraser" ? "eraser" : "brush",
-                    })
-                  }
-                  className={cn(
-                    "min-h-11 rounded-full border px-4 outline-none focus-visible:ring-[3px] focus-visible:ring-ring",
-                    settings.brush === b.id
-                      ? "border-foreground bg-foreground text-background"
-                      : "border-border",
-                  )}
-                >
-                  {b.name}
-                </button>
-              ))}
-            </div>
-            <LabelledSlider
-              label={t.size}
-              value={settings.size}
-              min={2}
-              max={160}
-              step={1}
-              valueText={`${settings.size}`}
-              onChange={(size) => onChange({ size })}
-              testId="brush-size"
-            />
-            <LabelledSlider
-              label={t.softness}
-              value={settings.soft}
-              min={0}
-              max={100}
-              step={1}
-              valueText={`${settings.soft}%`}
-              onChange={(soft) => onChange({ soft })}
-            />
-            <label className="flex min-h-11 items-center gap-3">
-              <input
-                type="checkbox"
-                className="size-5 accent-primary"
-                checked={settings.stayInside}
-                onChange={(e) => onChange({ stayInside: e.currentTarget.checked })}
-                aria-describedby="sp-stay-hint"
-                data-testid="stay-inside"
-              />
-              <span>{t.stayInside}</span>
-            </label>
-            <p id="sp-stay-hint" className="-mt-2 text-sm text-muted-foreground">
-              {t.stayInsideHint}
-            </p>
-          </section>
         </Dialog.Content>
       </Dialog.Portal>
     </Dialog.Root>

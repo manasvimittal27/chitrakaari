@@ -56,7 +56,7 @@ export interface AnalyticsEvents {
   paint_back_clicked: Record<string, never>;
 }
 
-export type StudioTool = "fill" | "brush" | "eraser" | "eyedropper" | "stamp" | "pattern";
+export type StudioTool = "fill" | "brush" | "eraser" | "eyedropper" | "stamp" | "pattern" | "hatch";
 
 export function trackEvent<E extends keyof AnalyticsEvents>(event: E, props: AnalyticsEvents[E]) {
   track(event, props as Record<string, string | number>);
