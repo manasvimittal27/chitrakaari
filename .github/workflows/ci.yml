@@ -71,6 +71,8 @@ jobs:
             echo "RAZORPAY_WEBHOOK_SECRET=e2e_fake_webhook_secret_not_real"
             echo "RAZORPAY_API_BASE=http://127.0.0.1:4010/v1"
             echo "ADMIN_EMAILS=admin@test.local"
+            # The gift e2e goes through the real send path from the finish page.
+            echo "NEXT_PUBLIC_GIFTING_ENABLED=true"
           } >> "$GITHUB_ENV"
       - run: pnpm build
       - name: Publish repo kits and personas to the local database
