@@ -54,6 +54,7 @@ export type FeatureName =
   | "template"
   | "fine"
   | "lash"
+  | "bindi"
   | "border"
   | "pattern";
 
@@ -76,6 +77,13 @@ export interface FeaturePath {
   clipTo?: string;
   /** Fill the shape solid in the line colour (Pattachitra's ink-black hair). */
   solid?: boolean;
+  /**
+   * Region paint layer: 0 = template regions in document order (Kamalini templates), 1 = the
+   * person and kind-ordered regions (default), 2 = kit border.
+   */
+  layer?: 0 | 1 | 2;
+  /** Closed, region-less: inside it the person's regions give way to the template beneath. */
+  restore?: boolean;
 }
 
 export interface FeatureGeometry {

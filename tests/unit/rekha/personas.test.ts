@@ -11,7 +11,7 @@ import {
 } from "@/lib/kits/persona";
 import { finalise, prepare, render, type RekhaInput } from "@/lib/rekha/engine";
 import { decodeMask } from "@/lib/rekha/intake/mask";
-import { getKit, KITS, PERSONAS, personasFor } from "@/lib/rekha/kits";
+import { getKit, KITS, offeredWith, PERSONAS, personasFor } from "@/lib/rekha/kits";
 import { pointInRing } from "@/lib/rekha/math/polygon";
 import {
   apply,
@@ -305,10 +305,12 @@ describe("persona schema", () => {
 describe("personas render", () => {
   const kits = Object.values(KITS).filter((k) => !k.hidden || k.slug === "classic");
 
-  it("seeds 8 personas with couple, family and fun", () => {
+  it("seeds 8 scenes with couple, family and fun, plus Kamalini's two templates", () => {
     expect(PERSONAS.map((p) => p.slug).sort()).toEqual(
       [
         "bride-groom",
+        "kamalini-dreaming",
+        "kamalini-lotus-pond",
         "chai-terrace",
         "cricket-captain",
         "desi-superhero",
@@ -328,7 +330,8 @@ describe("personas render", () => {
   });
 
   for (const kit of kits) {
-    for (const p of PERSONAS) {
+    // hair "template" personas (Kamalini) have their own suite: tests/unit/rekha/kamalini.test.ts
+    for (const p of PERSONAS.filter((x) => offeredWith(x, kit) && x.hair !== "template")) {
       it(`${kit.slug} × ${p.slug}: region invariant, face in the slot, one drawing`, () => {
         const persona = personaInput(p.slug, kit);
         const prev = render(prepare(base(kit, persona)), { caricature: kit.defaults.caricature });

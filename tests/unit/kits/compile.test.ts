@@ -14,8 +14,15 @@ const SLUGS = readdirSync(CONTENT, { withFileTypes: true })
 const eyeSvg = () => readFileSync(join(CONTENT, "madhubani/assets/eye-left.svg"), "utf8");
 
 describe("repo kits", () => {
-  it("has the three launch kits, classic and the hidden test kit", () => {
-    expect(SLUGS.sort()).toEqual(["classic", "madhubani", "pattachitra", "warli", "zz-test"]);
+  it("has the three launch kits, Kamalini, classic and the hidden test kit", () => {
+    expect(SLUGS.sort()).toEqual([
+      "classic",
+      "kamalini",
+      "madhubani",
+      "pattachitra",
+      "warli",
+      "zz-test",
+    ]);
   });
 
   for (const slug of SLUGS) {
@@ -23,7 +30,9 @@ describe("repo kits", () => {
       const r = compileFromRepo(slug);
       expect(errorsOf(r)).toEqual([]);
       if (!r.ok) return;
-      expect(r.kit.label).toBe(`${r.kit.name}-inspired`);
+      // traditional forms are "-inspired"; our own styles carry their full label
+      if (r.kit.ownStyle) expect(r.kit.label).toBe(`${r.kit.name} style by Chitrakaari`);
+      else expect(r.kit.label).toBe(`${r.kit.name}-inspired`);
       expect(r.kit.version).toMatch(/^[0-9a-f]{8}$/);
       // every asset URL is content-hashed under the kit's public folder
       for (const m of r.kit.motifs)

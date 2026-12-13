@@ -77,7 +77,31 @@ export function buildRegionMap(
   const fillable = paths
     .map((p, i) => ({ p, i }))
     .filter(({ p }) => p.closed && p.region)
-    .sort((a, b) => order(a.p.region!) - order(b.p.region!) || a.i - b.i);
+    .sort((a, b) => {
+      const la = a.p.layer ?? 1;
+      const lb = b.p.layer ?? 1;
+      if (la !== lb) return la - lb;
+      // layer 0 (template regions) keeps document order: later shapes are on top
+      if (la === 0) return a.i - b.i;
+      return order(a.p.region!) - order(b.p.region!) || a.i - b.i;
+    });
+  const restores = paths.filter((p) => p.restore && p.closed);
+  let snapshot: Uint16Array | null = null;
+  let restored = !restores.length;
+  const applyRestore = () => {
+    if (restored) return;
+    restored = true;
+    if (!snapshot) return;
+    const mask = new Uint8Array(width * height);
+    fillBinary(
+      restores.map((r) => r.points),
+      width,
+      height,
+      mask,
+      1,
+    );
+    for (let i = 0; i < ids.length; i++) if (mask[i]) ids[i] = snapshot[i]!;
+  };
 
   const meta: { kind: RegionKind; name: string }[] = [];
   meta[BACKGROUND_ID] = { kind: "background", name: "background" };
@@ -86,6 +110,9 @@ export function buildRegionMap(
   const clipSet = new Map<string, Set<number>>();
   let next = BACKGROUND_ID + 1;
   for (const { p } of fillable) {
+    const layer = p.layer ?? 1;
+    if (layer >= 1 && !snapshot && !restored) snapshot = ids.slice();
+    if (layer >= 2) applyRestore();
     const id = next++;
     idOf.set(p.id, id);
     meta[id] = { kind: p.region!, name: p.id };
@@ -101,6 +128,9 @@ export function buildRegionMap(
       clipSet.set(p.id, new Set([id]));
     }
   }
+
+  if (!snapshot && !restored) snapshot = ids.slice();
+  applyRestore();
 
   // The border's window: outside it only border tiles remain; everything else is background.
   const win = paths.find((p) => p.id === WINDOW_ID && p.closed);

@@ -5,8 +5,12 @@ import { labelSlug, styleCredit } from "@/lib/kits/label";
 import { getKit, listedKits, styleCreditForSlug } from "@/lib/rekha/kits";
 
 describe("style labels and credits", () => {
-  it("every listed style is '<Name>-inspired'", () => {
-    for (const k of listedKits()) expect(styleCredit(k).label).toBe(`${k.name}-inspired`);
+  it("every listed folk style is '<Name>-inspired', our own styles say so", () => {
+    for (const k of listedKits())
+      expect(styleCredit(k).label).toBe(
+        k.ownStyle ? `${k.name} style by Chitrakaari` : `${k.name}-inspired`,
+      );
+    expect(styleCreditForSlug("kamalini").label).toBe("Kamalini style by Chitrakaari");
   });
 
   it("credits the artist only once consent is recorded", () => {
