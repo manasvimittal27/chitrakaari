@@ -14,8 +14,11 @@ const t = messages.create.subject;
 export function SubjectStep({
   initial,
   suggestedName = null,
+  who = null,
   onDone,
 }: {
+  /** From the landing buttons: painting yourself (no relationship to ask) or someone you love. */
+  who?: "self" | "loved" | null;
   initial: { name: string; relationship: Relationship } | null;
   /** "Paint them back": the name of the person who sent the gift. */
   suggestedName?: string | null;
@@ -26,8 +29,10 @@ export function SubjectStep({
   const errorId = useId();
   const [name, setName] = useState(initial?.name ?? suggestedName?.slice(0, 40) ?? "");
   const [relationship, setRelationship] = useState<Relationship | null>(
-    initial?.relationship ?? null,
+    initial?.relationship ?? (who === "self" ? "myself" : null),
   );
+  const self = relationship === "myself" && who === "self";
+  const choices = who === "loved" ? RELATIONSHIPS.filter((r) => r !== "myself") : RELATIONSHIPS;
   const [showErrors, setShowErrors] = useState(false);
 
   // Start downloading the models while the person types, so the photo step feels instant.
@@ -52,11 +57,11 @@ export function SubjectStep({
         onDone({ name: name.trim(), relationship: relationship! });
       }}
     >
-      <h1 className="font-display text-3xl leading-tight">{t.heading}</h1>
+      <h1 className="font-display text-3xl leading-tight">{self ? t.selfHeading : t.heading}</h1>
 
       <div className="flex flex-col gap-2">
         <label htmlFor={nameId} className="font-medium">
-          {t.nameLabel}
+          {self ? t.selfNameLabel : t.nameLabel}
         </label>
         <input
           id={nameId}
@@ -73,7 +78,7 @@ export function SubjectStep({
           className="h-12 rounded-xl border border-input bg-card px-4 text-lg outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 aria-invalid:border-destructive"
         />
         <p id={hintId} className="text-sm text-muted-foreground">
-          {t.nameHint}
+          {self ? t.selfNameHint : t.nameHint}
         </p>
         {showErrors && !nameOk ? (
           <p id={errorId} className="text-sm text-destructive">
@@ -82,10 +87,10 @@ export function SubjectStep({
         ) : null}
       </div>
 
-      <fieldset className="flex flex-col gap-3">
+      <fieldset className={cn("flex flex-col gap-3", self && "hidden")}>
         <legend className="mb-1 font-medium">{t.relationshipLabel}</legend>
         <div className="grid grid-cols-2 gap-2">
-          {RELATIONSHIPS.map((r) => (
+          {choices.map((r) => (
             <label
               key={r}
               className={cn(

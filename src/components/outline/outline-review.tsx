@@ -252,7 +252,7 @@ export function OutlineReview({
   return (
     <div className="flex flex-col gap-5">
       <p className="text-sm font-medium text-muted-foreground" data-testid="outline-style">
-        {t.styleBadge(styleCredit(kit).label)}
+        {kit.ownStyle ? styleCredit(kit).label : t.styleBadge(styleCredit(kit).label)}
       </p>
       <div
         className="relative aspect-[4/5] w-full overflow-hidden rounded-xl border"

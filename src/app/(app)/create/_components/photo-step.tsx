@@ -1,6 +1,6 @@
 "use client";
 
-import { Camera, ImageIcon } from "lucide-react";
+import { Camera, Check, ImageIcon } from "lucide-react";
 import { useRef, useState } from "react";
 
 import { Button } from "@/components/ui/button";
@@ -138,6 +138,24 @@ export function PhotoStep({
         <h1 className="font-display text-3xl leading-tight">{t.heading}</h1>
         <p className="text-muted-foreground">{t.lead}</p>
       </div>
+
+      <section
+        aria-labelledby="photo-guide"
+        className="rounded-2xl border bg-card p-4"
+        data-testid="photo-guide"
+      >
+        <h2 id="photo-guide" className="font-medium">
+          {t.guide.title}
+        </h2>
+        <ul className="mt-2 grid grid-cols-2 gap-x-3 gap-y-2 text-sm">
+          {t.guide.items.map((item) => (
+            <li key={item} className="flex items-start gap-2">
+              <Check aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-primary" />
+              <span>{item}</span>
+            </li>
+          ))}
+        </ul>
+      </section>
 
       <p className="rounded-2xl bg-secondary p-4 text-secondary-foreground">{t.privacy}</p>
 

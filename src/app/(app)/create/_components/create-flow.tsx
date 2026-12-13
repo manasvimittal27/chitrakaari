@@ -57,6 +57,9 @@ export function CreateFlow() {
       }),
     [searchParams],
   );
+  // From the landing buttons: /create?who=self|loved ("for" is taken by "Paint them back").
+  const whoParam = searchParams.get("who");
+  const who = whoParam === "self" || whoParam === "loved" ? whoParam : null;
   useEffect(() => {
     if (reply.reply) rememberReply(reply.reply);
   }, [reply.reply]);
@@ -136,6 +139,7 @@ export function CreateFlow() {
         <SubjectStep
           initial={record.subject}
           suggestedName={reply.for ?? null}
+          who={who}
           onDone={(subject) => update({ subject, step: "photo" })}
         />
       ) : null}

@@ -178,8 +178,7 @@ export function FinishView({ artworkId }: { artworkId: string }) {
         ) : (
           <Button
             variant="secondary"
-            className="min-h-11"
-            aria-disabled="true"
+            className="min-h-11 opacity-80"
             onClick={() => setSendError(t.comingSoonNote)}
             data-testid="send-gift"
           >
