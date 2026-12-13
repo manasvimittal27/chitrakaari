@@ -29,6 +29,14 @@ test("invalid ids and slugs show the not-found page", async ({ page }) => {
   }
 });
 
+// The tuning lab is a dev tool: in a production build without LAB_ENABLED=1 it does not exist.
+test("the tuning lab is off in production", async ({ page, request }) => {
+  await page.goto("/lab");
+  await expect(page.getByRole("heading", { name: "Page not found" })).toBeVisible();
+  for (const path of ["/lab/fixtures", "/lab/fixtures/portrait.jpg"])
+    expect((await request.get(path)).status(), path).toBe(404);
+});
+
 test("gift pages are not indexable", async ({ page }) => {
   await page.goto("/g/Abcdefghij12");
   await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", /noindex/);
