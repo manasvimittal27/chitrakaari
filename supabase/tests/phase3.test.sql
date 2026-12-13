@@ -3,7 +3,7 @@ begin;
 create extension if not exists pgtap with schema extensions;
 set search_path = public, extensions;
 
-select plan(22);
+select plan(23);
 
 create function pg_temp.as_user(uid uuid) returns void language plpgsql as $$
 begin
@@ -72,6 +72,10 @@ select throws_ok(
 select throws_ok(
   $$update public.personas set hair = 'wig' where slug = 'test-persona'$$,
   '23514', null, 'hair mode is checked'
+);
+select lives_ok(
+  $$update public.personas set hair = 'template' where slug = 'test-persona'$$,
+  'a template that draws the hair is accepted'
 );
 insert into public.persona_versions (persona_id, version, source, status, persona_json, templates, published_at)
 values ((select id from public.personas where slug = 'test-persona'), 'dddddddd', 'repo', 'published', '{}', '{}', now());

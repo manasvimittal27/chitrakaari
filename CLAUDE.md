@@ -104,7 +104,8 @@ supabase/
   migrations/               0001 schema, 0002 RLS, 0003 storage, 0004 cleanup functions, 0005 intake + rate limit,
                             0006 phase 2 (outline_runs checks, classic style, artwork checks, likeness tables),
                             0007 phase 4 (gift/payment state machine, apply_payment_event, moderation, pg_cron),
-                            0008 phase 3 kits (kit/persona versions, admin_audit_log, kits bucket)
+                            0008 phase 3 kits (kit/persona versions, admin_audit_log, kits bucket),
+                            0009 Kamalini (personas.hair allows 'template')
   seed.sql                  Art styles (personas intentionally empty)
   tests/                    pgTAP: rls, storage, cleanup, intake, phase2, phase3, phase4
 public/                     sw.js (offline fallback + model/asset cache), offline.html, icons/,
@@ -185,6 +186,7 @@ One style, end to end, all on the phone until Send. Plan: Claude Doc "Kamalini s
 - `OFFERED_STYLES` config instead of hiding the other kits (keeps their DB versions and admin tools).
 - The gift flow stays intact behind `NEXT_PUBLIC_GIFTING_ENABLED` (CI sets it to true so gift.spec still runs).
 - Commit ca837cc (outline) also deletes `remote.ts`, so it only builds together with the next commit.
+- Migration 0009 widens `personas_hair_check` to allow `template` so `pnpm kits:sync` can publish the Kamalini templates; no new table or column.
 - The lab renders on the main thread (dev only) with `withOverrides` on a prepared face, so a slider never re-runs intake.
 
 **Follow-ups:** commission the two real Kamalini templates to `docs/template-format.md`; the Dreaming hand is a rough placeholder; tune line weights and fit on real fixtures in `/lab`; measure on a real mid-range Android and run Lighthouse on the Vercel preview; iPhone 14 run in CI.
