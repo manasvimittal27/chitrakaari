@@ -18,29 +18,28 @@ import {
   ZoomOut,
 } from "lucide-react";
 import Link from "next/link";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
+import { useCallback, useEffect, useRef, useState } from "react";
 
 import { Button } from "@/components/ui/button";
 import { trackEvent } from "@/lib/analytics/events";
 import { Ambient } from "@/lib/canvas/ambient";
-import { composeFinal, loadDisplayName, paperCanvas, uploadFinal } from "@/lib/canvas/finish";
+import { composeFinal, paperCanvas } from "@/lib/canvas/finish";
+import { saveFinished } from "@/lib/canvas/finished";
 import { logFromJson, logToJson } from "@/lib/canvas/log/codec";
 import { applied } from "@/lib/canvas/log/history";
 import { emptyLog, intToHex, type StrokeLog } from "@/lib/canvas/log/types";
-import { loadRemoteLog, loadRemoteOutline } from "@/lib/canvas/remote";
-import { CloudSaver, type SaveStatus } from "@/lib/canvas/save";
 import { loadLocalLog, saveLocalLog } from "@/lib/canvas/store";
 import { fitStage } from "@/lib/canvas/view";
 import { StudioWorkerClient } from "@/lib/canvas/worker/client";
 import type { RegionSource, StudioState } from "@/lib/canvas/worker/protocol";
-import { currentDeviceClass } from "@/lib/rekha/intake/device";
+import { draftPayload } from "@/lib/rekha/intake/draft";
+import { loadIntake } from "@/lib/rekha/intake/store";
 import { getKit, resolveKit } from "@/lib/rekha/kits";
 import { defaultKit } from "@/lib/rekha/kits";
 import type { StyleKit } from "@/lib/rekha/style/kit";
-import { loadOutline, saveOutline } from "@/lib/rekha/store";
-import { uploadOutline } from "@/lib/rekha/upload";
+import { loadOutline } from "@/lib/rekha/store";
 import { REKHA_VERSION } from "@/lib/rekha/version";
-import { createClient } from "@/lib/supabase/client";
 import { cn } from "@/lib/utils";
 import { messages } from "@/messages/en";
 
@@ -55,6 +54,7 @@ const t = messages.studio;
 const ART_W = 2048;
 const ART_H = 2560;
 const RECENT_KEY = "chitrakaari:recent-colours";
+const PAINTER_KEY = "chitrakaari:painter-name";
 
 type Phase = "loading" | "missing" | "ready" | "error";
 
@@ -86,6 +86,18 @@ function defaultSettings(kit: StyleKit): ToolSettings {
   };
 }
 
+/** The signature prefill: the last name used on this phone, else their own name when painting themselves. */
+async function painterName(artworkId: string): Promise<string> {
+  try {
+    const saved = localStorage.getItem(PAINTER_KEY);
+    if (saved) return saved;
+  } catch {
+    /* private mode */
+  }
+  const intake = await loadIntake(artworkId).catch(() => null);
+  return intake?.subject?.relationship === "myself" ? intake.subject.name : "";
+}
+
 function readRecent(): number[] {
   try {
     const v: unknown = JSON.parse(localStorage.getItem(RECENT_KEY) ?? "[]");
@@ -101,12 +113,11 @@ function readRecent(): number[] {
  * first three; per-pointer work happens in StudioController, never in React state.
  */
 export function Studio({ artworkId }: { artworkId: string }) {
-  const supabase = useMemo(() => createClient(), []);
+  const router = useRouter();
   const [phase, setPhase] = useState<Phase>("loading");
   const [kit, setKit] = useState<StyleKit>(classicKit);
   const [settings, setSettings] = useState<ToolSettings>(() => defaultSettings(classicKit));
   const [state, setState] = useState<StudioState>({ progress: 0, cursor: 0, length: 0 });
-  const [save, setSave] = useState<SaveStatus>("local");
   const [recent, setRecent] = useState<number[]>([]);
   const [sheet, setSheet] = useState(false);
   const [signing, setSigning] = useState(false);
@@ -125,7 +136,6 @@ export function Studio({ artworkId }: { artworkId: string }) {
   const overlayRef = useRef<HTMLCanvasElement>(null);
   const ctrl = useRef<StudioController | null>(null);
   const worker = useRef<StudioWorkerClient | null>(null);
-  const saver = useRef<CloudSaver | null>(null);
   const linePng = useRef<Blob | null>(null);
   const ambient = useRef<Ambient | null>(null);
   const toolsUsed = useRef(new Set<Tool>());
@@ -151,26 +161,16 @@ export function Studio({ artworkId }: { artworkId: string }) {
       const c = ctrl.current;
       const json = logToJson(log);
       const paintSeconds = c?.time.seconds ?? 0;
-      const count = log.cursor;
-      void saveLocalLog({
-        artworkId,
-        json,
-        paintSeconds,
-        savedAt: Date.now(),
-        cloudSavedAt: 0,
-      }).catch(() => {});
-      void saver.current?.schedule(json, paintSeconds, count);
+      void saveLocalLog({ artworkId, json, paintSeconds, savedAt: Date.now() }).catch(() => {});
     },
     [artworkId],
   );
 
-  // ---------- boot: outline + log from this phone (or Storage), worker, controller ----------
+  // ---------- boot: outline + log from this phone, worker, controller ----------
   useEffect(() => {
     let cancelled = false;
     const w = new StudioWorkerClient();
     worker.current = w;
-    const cloud = new CloudSaver(supabase, artworkId, setSave);
-    saver.current = cloud;
     // The paint canvas is created here (not in JSX) because a canvas can be transferred to a
     // worker only once, and React may mount this effect twice in development.
     const paint = document.createElement("canvas");
@@ -183,29 +183,17 @@ export function Studio({ artworkId }: { artworkId: string }) {
     (async () => {
       const t0 = performance.now();
       const local = await loadOutline(artworkId).catch(() => undefined);
-      let regions: RegionSource;
-      let kitSlug: string;
-      let kitVersion: string | undefined;
-      if (local) {
-        regions = { kind: "rle", bytes: local.regionsRle };
-        kitSlug = local.regionsJson.kit;
-        kitVersion = local.regionsJson.kitVersion;
-        linePng.current = local.linePng;
-      } else {
-        const remote = await loadRemoteOutline(supabase, artworkId).catch(() => null);
-        if (!remote) {
-          if (!cancelled) setPhase("missing");
-          return;
-        }
-        regions = { kind: "png", blob: remote.regionsPng };
-        kitSlug = remote.regionsJson.kit;
-        kitVersion = remote.regionsJson.kitVersion;
-        linePng.current = remote.linePng;
+      if (!local) {
+        if (!cancelled) setPhase("missing");
+        return;
       }
+      const regions: RegionSource = { kind: "rle", bytes: local.regionsRle };
+      const kitSlug = local.regionsJson.kit;
+      const kitVersion = local.regionsJson.kitVersion;
+      linePng.current = local.linePng;
       const k = (await resolveKit(kitSlug, kitVersion)) ?? getKit(kitSlug) ?? classicKit;
       const storedLog = await loadLocalLog(artworkId).catch(() => undefined);
-      let json = storedLog?.json ?? null;
-      if (!json) json = await loadRemoteLog(supabase, artworkId).catch(() => null);
+      const json = storedLog?.json ?? null;
       let log: StrokeLog | null = null;
       try {
         log = json ? logFromJson(json) : null;
@@ -298,28 +286,6 @@ export function Studio({ artworkId }: { artworkId: string }) {
         console.info(
           `[studio] ready in ${Math.round(performance.now() - t0)} ms (worker ${inited.ms} ms)`,
         );
-
-      // An outline accepted offline finishes uploading now.
-      if (local && !local.uploaded) {
-        void (async () => {
-          const regionsPng = await w.regionsPng();
-          await uploadOutline(supabase, {
-            artworkId,
-            outline: {
-              svg: local.svg,
-              linePng: local.linePng,
-              regionsPng,
-              regionsRle: local.regionsRle,
-              regionsJson: local.regionsJson,
-              options: local.options,
-              engineVersion: local.engineVersion,
-            },
-            durationMs: 0,
-            deviceClass: currentDeviceClass(),
-          });
-          await saveOutline({ ...local, uploaded: true });
-        })().catch(() => {});
-      }
     })().catch((err: unknown) => {
       console.warn("[studio] failed to open", err);
       if (!cancelled) setPhase("error");
@@ -329,31 +295,33 @@ export function Studio({ artworkId }: { artworkId: string }) {
       cancelled = true;
       ctrl.current?.dispose();
       ctrl.current = null;
-      void cloud.flush().finally(() => cloud.dispose());
       w.terminate();
       paint.remove();
       if (lineObjectUrl) URL.revokeObjectURL(lineObjectUrl);
     };
-  }, [artworkId, supabase, persist]);
+  }, [artworkId, persist]);
 
   useEffect(() => ctrl.current?.setSettings(settings), [settings, phase]);
 
-  // ---------- leaving the page: flush; pagehide: keepalive ----------
+  // ---------- leaving the page: every command is already in IndexedDB; save the timer too ----------
   useEffect(() => {
+    const save = () => {
+      const c = ctrl.current;
+      if (c) persist(c.log);
+    };
     const onVis = () => {
       if (document.visibilityState === "hidden") {
         ctrl.current?.time.pause();
-        void saver.current?.flush();
+        save();
       }
     };
-    const onHide = () => saver.current?.beacon();
     document.addEventListener("visibilitychange", onVis);
-    window.addEventListener("pagehide", onHide);
+    window.addEventListener("pagehide", save);
     return () => {
       document.removeEventListener("visibilitychange", onVis);
-      window.removeEventListener("pagehide", onHide);
+      window.removeEventListener("pagehide", save);
     };
-  }, []);
+  }, [persist]);
 
   // ---------- pan and zoom (two fingers, trackpad, wheel) ----------
   useGesture(
@@ -452,7 +420,7 @@ export function Studio({ artworkId }: { artworkId: string }) {
   async function openSign() {
     setSignError(false);
     setSigning(true);
-    if (!displayName) setDisplayName(await loadDisplayName(supabase).catch(() => ""));
+    if (!displayName) setDisplayName(await painterName(artworkId));
   }
 
   async function finish(name: string) {
@@ -464,33 +432,40 @@ export function Studio({ artworkId }: { artworkId: string }) {
     try {
       await c.settled();
       const paint = await w.exportPixels();
-      const font = getComputedStyle(document.documentElement)
-        .getPropertyValue("--font-tiro")
-        .trim();
+      const css = getComputedStyle(document.documentElement);
+      const font = css.getPropertyValue("--font-tiro").trim();
+      const ui = css.getPropertyValue("--font-mukta").trim();
       const { finalPng, previewJpg } = await composeFinal({
         kit,
         paint,
         linePng: linePng.current,
         signature: name,
         fontFamily: font || "serif",
+        creditFontFamily: ui || "sans-serif",
       });
       const paintSeconds = c.time.seconds;
       const strokeCount = applied(c.log).length;
       persist(c.log);
-      await saver.current?.flush();
-      await uploadFinal(supabase, {
+      const intake = await loadIntake(artworkId).catch(() => null);
+      await saveFinished({
         artworkId,
         finalPng,
         previewJpg,
+        regionsPng: await w.regionsPng(),
+        signature: name,
+        kitSlug: kit.slug,
         paintSeconds,
         strokeCount,
-        signature: name,
+        finishedAt: Date.now(),
+        draft: intake ? draftPayload(intake) : null,
       });
+      try {
+        localStorage.setItem(PAINTER_KEY, name);
+      } catch {
+        /* private mode */
+      }
       trackEvent("painting_completed", { paint_seconds: paintSeconds, stroke_count: strokeCount });
-      // Full navigation on purpose: /send carries its own Content-Security-Policy (Razorpay
-      // Checkout), and a CSP only takes effect when the document itself loads.
-      // eslint-disable-next-line @next/next/no-location-assign-relative-destination
-      window.location.assign(`/send/${artworkId}`);
+      router.push(`/finish/${artworkId}`);
     } catch {
       setSignError(true);
       setSignBusy(false);
@@ -529,7 +504,7 @@ export function Studio({ artworkId }: { artworkId: string }) {
             {t.painted(pct)}
           </span>
           <span className="truncate text-sm text-muted-foreground" data-testid="save-status">
-            {save === "saving" ? t.saving : save === "local" ? t.savedOnPhone : t.saved}
+            {t.savedOnPhone}
           </span>
         </div>
         <Button

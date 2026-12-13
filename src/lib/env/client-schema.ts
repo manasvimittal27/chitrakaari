@@ -22,6 +22,12 @@ export const clientEnvSchema = z.object({
     .enum(["true", "false", "1", "0"])
     .default("false")
     .transform((v) => v === "true" || v === "1"),
+  // "Send as a gift (Rs 19)" on the finish page. Off: the button says "coming soon" and nothing
+  // leaves the phone. On: the Phase 4 send flow (uploads happen when the person taps Send).
+  NEXT_PUBLIC_GIFTING_ENABLED: z
+    .enum(["true", "false", "1", "0"])
+    .default("false")
+    .transform((v) => v === "true" || v === "1"),
 });
 
 export type ClientEnv = z.infer<typeof clientEnvSchema>;
