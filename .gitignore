@@ -56,3 +56,4 @@ supabase/.branches
 /src/lib/rekha/kits/generated/
 /public/kits/
 /public/personas/
+tmp/

@@ -62,7 +62,7 @@ external links.
 | Anchors   | Exactly four circles; only the centre is read. All in the **subject's** sense: `a-eyeL` is her left eye, which is on the **right** of the picture.                                                                                                                                                                                        |
 | Neck      | Exactly two open lines with `data-join="neck-left"` (subject's left, picture right) and `data-join="neck-right"`. Start each one at the top of the neck, a little above the chin anchor's height and inside the jaw width; Rekha moves that first point onto the person's jaw and blends the line in.                                     |
 | Face slot | Leave the face empty: no lines or regions inside the oval through the four anchors (except the hair mask's edge and its lines). Rekha draws eyes, brows, nose, lips, the jaw, a bindi and cheek blush.                                                                                                                                    |
-| Size      | ≤ 300 KB and ≤ 20,000 path commands. Round coordinates to 0.1. Convert text and strokes-to-outlines effects back to centrelines.                                                                                                                                                                                                          |
+| Size      | ≤ 450 KB and ≤ 20,000 path commands. Round coordinates to 0.1. Convert text and strokes-to-outlines effects back to centrelines.                                                                                                                                                                                                          |
 
 ### Region kinds
 

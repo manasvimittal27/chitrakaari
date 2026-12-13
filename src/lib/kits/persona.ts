@@ -172,7 +172,8 @@ export interface PersonaSummary {
   previews: Record<string, string>;
 }
 
-export const TEMPLATE_LIMITS = { bytes: 300 * 1024, commands: 20000 } as const;
+/** Fine-line templates (Kamalini) carry many strands, so the byte cap is 450 KB. */
+export const TEMPLATE_LIMITS = { bytes: 450 * 1024, commands: 20000 } as const;
 
 export type PersonaCompileResult =
   | {
@@ -191,7 +192,7 @@ export function compileTemplate(
   what = "template",
 ): { template: PersonaTemplate } | { errors: string[] } {
   const errors: string[] = [];
-  if (bytes.byteLength > TEMPLATE_LIMITS.bytes) return { errors: [`${what}: larger than 300 KB`] };
+  if (bytes.byteLength > TEMPLATE_LIMITS.bytes) return { errors: [`${what}: larger than 450 KB`] };
   let svg;
   try {
     svg = parseSvg(dec.decode(bytes));

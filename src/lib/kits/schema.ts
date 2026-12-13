@@ -43,6 +43,7 @@ export const LINE_FEATURES = [
   "template",
   "fine",
   "lash",
+  "bindi",
   "border",
   "pattern",
 ] as const;
@@ -191,11 +192,11 @@ export const FaceExtrasSchema = z
     /** Default for the "Eyes" toggle. */
     eyeStyle: z.enum(["photo", "closed"]).default("photo"),
     /** Closed lid arc: 0 = upper lid, 1 = lower lid. */
-    closedSag: z.number().min(0).max(1).default(0.35),
+    closedSag: z.number().min(0).max(1).default(0.72),
     /** Lashes per closed eye (0 = none). */
     lashCount: z.number().int().min(0).max(9).default(5),
     /** Lash length as a fraction of the eye width. */
-    lashLength: z.number().min(0.05).max(0.4).default(0.16),
+    lashLength: z.number().min(0.05).max(0.4).default(0.2),
     /** Brow lift when the eyes are closed, fraction of the eye distance. */
     browLift: z.number().min(0).max(0.15).default(0.04),
     /** Bindi radius as a fraction of the eye distance (0 = no bindi). */

@@ -1,0 +1,171 @@
+{
+  "v": 2,
+  "slug": "kamalini",
+  "name": "Kamalini",
+  "label": "Kamalini style by Chitrakaari",
+  "region": "A Chitrakaari original",
+  "story": "Kamalini is our own style, made at Chitrakaari and inspired by contemporary Indian folk illustration. She is calm and dreamy: long black hair that flows like water and is full of small flowers, lotuses and lily pads, a cream saree with patterned borders, and fine parallel lines that run through hair, waves and fabric, all on a dark pond at night.",
+  "sample": "assets/sample.webp",
+  "hidden": false,
+  "templatesOnly": true,
+  "palette": [
+    { "name": "Cream", "hex": "#F3E3C3", "origin": "unbleached cotton", "group": "cloth" },
+    { "name": "Ink black", "hex": "#151311", "origin": "lamp-black ink", "group": "hair" },
+    { "name": "Terracotta", "hex": "#C8643B", "origin": "river clay", "group": "accent" },
+    { "name": "Ochre", "hex": "#D99A3E", "origin": "yellow earth", "group": "accent" },
+    { "name": "Sage", "hex": "#6E7B4E", "origin": "lotus leaf", "group": "ground" },
+    { "name": "Deep leaf", "hex": "#2F3A22", "origin": "pond at night", "group": "ground" },
+    { "name": "Blush", "hex": "#E8907A", "origin": "lotus petal", "group": "skin" },
+    { "name": "Gold", "hex": "#C9A24A", "origin": "temple gold leaf", "group": "accent" }
+  ],
+  "paperTexture": { "base": "#FBF6EC", "grain": 0.35, "seed": 31 },
+  "backgroundColor": "#FBF6EC",
+  "lineColor": "#151311",
+  "borderSvg": null,
+  "enabledTools": ["fill", "brush", "eraser", "eyedropper", "stamp", "hatch"],
+  "brushes": [
+    {
+      "id": "soft",
+      "name": "Soft brush",
+      "size": 34,
+      "softness": 0.6,
+      "thinning": 0.35,
+      "smoothing": 0.6,
+      "streamline": 0.55
+    },
+    {
+      "id": "pencil",
+      "name": "Pencil",
+      "size": 7,
+      "softness": 0.05,
+      "thinning": 0.25,
+      "smoothing": 0.5,
+      "streamline": 0.5,
+      "texture": "pencil"
+    },
+    {
+      "id": "wash",
+      "name": "Watercolour",
+      "size": 90,
+      "softness": 0.85,
+      "thinning": 0.1,
+      "smoothing": 0.65,
+      "streamline": 0.6,
+      "material": "wash",
+      "opacity": 0.2
+    },
+    {
+      "id": "gold",
+      "name": "Gold shimmer",
+      "size": 26,
+      "softness": 0.2,
+      "thinning": 0.3,
+      "smoothing": 0.55,
+      "streamline": 0.5,
+      "material": "gold"
+    },
+    {
+      "id": "fine",
+      "name": "Fine liner",
+      "size": 6,
+      "softness": 0.0,
+      "thinning": 0.45,
+      "smoothing": 0.6,
+      "streamline": 0.55
+    },
+    {
+      "id": "round",
+      "name": "Round",
+      "size": 16,
+      "softness": 0.2,
+      "thinning": 0.4,
+      "smoothing": 0.55,
+      "streamline": 0.5
+    }
+  ],
+  "motifs": [
+    {
+      "id": "flower",
+      "name": "Five-petal flower",
+      "svgPath": "assets/motif-flower.svg",
+      "defaultSize": 110,
+      "lineWeight": 0.03
+    },
+    {
+      "id": "lotus",
+      "name": "Lotus",
+      "svgPath": "assets/motif-lotus.svg",
+      "defaultSize": 220,
+      "lineWeight": 0.022
+    },
+    {
+      "id": "leaf",
+      "name": "Leaf",
+      "svgPath": "assets/motif-leaf.svg",
+      "defaultSize": 160,
+      "lineWeight": 0.026
+    },
+    { "id": "dot", "name": "Dot", "svgPath": "assets/motif-dot.svg", "defaultSize": 24 }
+  ],
+  "patterns": [],
+  "hatches": [
+    { "id": "fine", "name": "Fine lines", "lines": 5, "spacing": 9, "width": 2 },
+    { "id": "waves", "name": "Wide waves", "lines": 7, "spacing": 14, "width": 2.5 },
+    { "id": "pair", "name": "Double line", "lines": 2, "spacing": 10, "width": 3 }
+  ],
+  "faceExtras": {
+    "eyeStyle": "photo",
+    "closedSag": 0.72,
+    "lashCount": 5,
+    "lashLength": 0.2,
+    "browLift": 0.04,
+    "bindi": 0.055,
+    "bindiRaise": 0.1,
+    "blush": 0.3,
+    "blushLine": false
+  },
+  "credits": {
+    "artistName": "Chitrakaari studio",
+    "artistLocation": "India",
+    "royaltyPercent": 0,
+    "consentRecorded": false
+  },
+  "defaults": { "caricature": 1.15, "detail": 0 },
+  "line": {
+    "weight": 4.5,
+    "taper": [0.16, 0.16],
+    "tip": 0.35,
+    "doubleLineOffset": 0,
+    "wobbleAmplitude": 0.6,
+    "wobbleWavelength": 140,
+    "wobbleSeed": 2026,
+    "perFeature": {
+      "fine": { "weight": 1.8, "taper": [0.22, 0.22], "tip": 0.3 },
+      "eye": { "weight": 3.6 },
+      "upper_lid": { "weight": 4.2 },
+      "iris": { "weight": 3.2 },
+      "brow": { "weight": 3.8, "taper": [0.3, 0.45], "tip": 0.15 },
+      "nose": { "weight": 3.4 },
+      "nose_bridge": { "weight": 2.4, "taper": [0.4, 0.4], "tip": 0.1 },
+      "lips": { "weight": 3.6 },
+      "mouth_line": { "weight": 3.2 },
+      "lash": { "weight": 2.4, "taper": [0.0, 0.5], "tip": 0.1 },
+      "pattern": { "weight": 2 }
+    }
+  },
+  "featureStamps": {},
+  "hairStyle": {
+    "outline": "silhouette-smooth",
+    "fill": "parallel-lines",
+    "spacing": 18,
+    "angleFrom": "parting"
+  },
+  "faceRules": {
+    "showFeatures": true,
+    "figure": "natural",
+    "pupils": true,
+    "pupilRatio": 0.42,
+    "noseBridge": "always",
+    "mouthLine": true
+  }
+}

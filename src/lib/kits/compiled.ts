@@ -43,6 +43,7 @@ export const KIT_LINE_FEATURES = [
   "template",
   "fine",
   "lash",
+  "bindi",
   "border",
   "pattern",
 ] as const;

@@ -1,0 +1,22 @@
+{
+  "v": 1,
+  "slug": "kamalini-dreaming",
+  "name": "Dreaming",
+  "description": "Head resting on her hand, hair flowing to one side, full of small flowers.",
+  "category": "fun",
+  "relationships": ["myself", "partner", "parent", "grandparent", "sibling", "friend"],
+  "templates": { "default": "assets/dreaming.svg" },
+  "kits": ["kamalini"],
+  "excludeKits": [],
+  "hair": "template",
+  "fit": { "offset": [0, 0], "scale": 1, "rotation": 0, "neckBlend": 80, "warpRadius": 260 },
+  "tags": ["kamalini"],
+  "contentAttested": true,
+  "credits": {
+    "artistName": "Chitrakaari studio (placeholder)",
+    "artistLocation": "India",
+    "royaltyPercent": 0,
+    "consentRecorded": false
+  },
+  "hidden": false
+}
