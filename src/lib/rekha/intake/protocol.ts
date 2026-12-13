@@ -1,3 +1,4 @@
+import type { SkinTone } from "./skin-tone";
 import type { DeviceClass } from "./device";
 import type { CropRect } from "./image";
 import type { CategoryMask } from "./mask";
@@ -25,6 +26,8 @@ export interface IntakeAnalysis {
   mask: Uint8Array;
   maskSize: Pick<CategoryMask, "width" | "height">;
   quality: QualityScores;
+  /** Median face-skin colour in Lab (three numbers, kept on the device). Missing on old records. */
+  skinTone?: SkinTone | null;
   suggestedCrop: CropRect;
   delegate: Delegate;
   ms: number;
