@@ -26,11 +26,14 @@ src/
   instrumentation*.ts       Sentry (server/client) and PostHog, lazy and env-gated
   app/
     (marketing)/            Landing, /terms, /privacy, /refunds, /contact (TODO-LEGAL text)
-    (app)/                  /create (Phase 1 intake flow + actions.ts), /create/[artworkId]/style (style cards + Story),
-                            /outline/[artworkId] (?style=&persona=: Rekha review, sliders, scene grid), /studio/[artworkId] (painting),
+    (app)/                  /create (?who=self|loved; intake flow, consents stay on the device), /create/[artworkId]/style
+                            (redirects to the only offered style; else style cards + Story),
+                            /outline/[artworkId] (?style=&persona=: Rekha review, sliders, template grid, Eyes toggle),
+                            /studio/[artworkId] (painting), /finish/[artworkId] (preview, time-lapse, Download PNG, gift button),
                             /send/[artworkId] (compose → account → safety → pay → share; send/actions.ts),
                             /my-gifts (status chips + withdraw)
     admin/                  Index; kits/ and personas/ (versions, drafts, publish, hide, on-device preview), audit/
+    lab/                    Dev-only tuning lab (404 unless `next dev` or LAB_ENABLED=1); lab/fixtures serves /fixtures
     admin/likeness/         Likeness study tool (ADMIN_EMAILS allowlist; actions.ts re-checks every call)
     admin/payments/         Admin full refunds via Razorpay (requireAdmin)
     likeness/t/[token]/     Public 4-choice likeness question (no account, noindex, rate limited)
@@ -51,8 +54,11 @@ src/
   components/site/          App-specific components
   components/send/          Send flow steps (compose, account, pay, share, voice note)
   components/gift/          Gift reveal + replay assets hook + report dialog
-  components/outline/       Outline review + labelled slider
-  components/studio/        Studio shell, controller.ts (all per-pointer work, outside React), sheets
+  components/outline/       Outline review, labelled slider, persona (template) grid, Eyes toggle
+  components/finish/        Finish view + replay player (time-lapse of the stroke log)
+  components/lab/           Tuning lab (fixtures × sliders, copy settings as JSON)
+  components/studio/        Studio shell, controller.ts (all per-pointer work, outside React), toolbar.ts (tools from the
+                            kit), supplies and More sheets
   components/style/         Style picker (cards, Story sheet)
   content/kits/<slug>/      kit.json + assets/ (artisan SVGs; placeholders today). zz-test is the hidden test kit
   content/personas/<slug>/  persona.json + assets/default.svg, warli.svg
@@ -71,11 +77,12 @@ src/
     security/csp.ts         CSP for /send (Razorpay hosts only) and /g (no third parties)
     whatsapp/cloud.ts       WhatsApp Cloud API stub (off; senders who opted in only)
     cleanup/  cron/         Stale-draft cleanup logic + cron auth
-    rekha/intake/           On-device photo intake: worker.ts (all pixel work), client.ts (main thread),
+    rekha/intake/           On-device photo intake: worker.ts (all pixel work), client.ts (main thread), skin-tone.ts,
+                            draft.ts (artwork draft payload, sent only at Send),
                             quality.ts, safety.ts, mask.ts, jpeg.ts, image.ts, store.ts (IndexedDB),
                             vision.ts (MediaPipe loader), models.manifest.json (pinned model files)
     rate-limit.ts           Postgres-backed fixed-window limiter (service role)
-    kits/                   schema.ts (KitFileSchema), compile.ts, compiled.ts (StyleKit), persona.ts (schema, templates),
+    kits/                   offered.ts (OFFERED_STYLES: what the app shows), schema.ts (KitFileSchema), compile.ts, compiled.ts (StyleKit), persona.ts (schema, templates),
                             label.ts ("<Style>-inspired" + credit), svg/ (restricted SVG parser), server.ts (published
                             versions, audit), admin.ts (drafts, publish)
     rekha/                  Outline engine (pure TS, worker): landmarks/ (normalise, mean face, caricature),
@@ -83,9 +90,14 @@ src/
                             persona/ (slot fit + composition), math/tps.ts, kits/ (registry from generated/),
                             raster/ (scanline, region map), detail/ (XDoG), svg/, worker/ (outline worker),
                             engine.ts, store.ts (IndexedDB), upload.ts, fallback.ts (interface only)
-    canvas/                 Studio: log/ (stroke log v1 codec, gzip, history), render/ (pure-TS paint surface,
-                            fill, brush, erase, Painter with undo patches, renderStrokeLog), worker/ (paint worker),
-                            save.ts (autosave), finish.ts (final.png + preview.jpg), store.ts, remote.ts, paper.ts
+    canvas/                 Studio: log/ (stroke log v1–v3 codec, gzip, history), render/ (pure-TS paint surface,
+                            fill, brush, erase, materials.ts (pencil, wash, gold), hatch.ts, Painter with undo patches,
+                            renderStrokeLog), worker/ (paint worker), finish.ts (final.png + preview.jpg, signature),
+                            finished.ts (finished painting in IndexedDB), suggestions.ts (colour chips), save.ts
+                            (stroke-log upload at Send), store.ts, paper.ts
+    send/prepare.ts         The only upload path before Send: draft row, outline, stroke log, final (gifting flag on)
+    colour/lab.ts           sRGB ↔ Lab (D65)
+    lab/                    Tuning lab gate, fixture reader (server-only), slider settings ↔ kit.json/persona.json
     likeness/               Study logic: shape signature, lookalikes, factor balancing, gate, admin guard
   messages/en.ts            Every user-facing string (Hindi mirrors this shape in Phase 5)
 supabase/
@@ -98,6 +110,8 @@ supabase/
 public/                     sw.js (offline fallback + model/asset cache), offline.html, icons/,
                             models/ (generated by `pnpm models`, gitignored)
 models/                     Model files we derive ourselves (fp16 segmenter), see scripts/models/README.md
+fixtures/                   Tuning lab photos (gitignored except README; never commit a photo, the repo is public)
+docs/                       template-format.md (artist SVG spec), kit-authoring.md, artisan-assets.md
 e2e/  tests/unit/  scripts/check-client-secrets.mjs
 ```
 
@@ -144,6 +158,36 @@ New migration: `pnpm supabase migration new <name>`, then `pnpm db:reset && pnpm
 8. CI fails if a secret name or value appears in client JS (`pnpm check:secrets`).
 
 ## Phase log
+
+### Kamalini slice (2026-12-13)
+
+One style, end to end, all on the phone until Send. Plan: Claude Doc "Kamalini slice: plan", approved with all five recommendations.
+
+**Shipped:**
+
+- **Kamalini**, a house style (`ownStyle`, label "Kamalini style by Chitrakaari", never "-inspired"): kit in `src/content/kits/kamalini/` (palette cream #F3E3C3, ink #151311, terracotta, ochre, sage, deep leaf, blush, gold; flower/lotus/leaf stamps; line patterns as `hatches`; `colourPlan` with 4–6 chips per region kind; `faceExtras`), and two original placeholder templates, `kamalini-dreaming` and `kamalini-lotus-pond` (template format v2, `docs/template-format.md`). `OFFERED_STYLES = ["kamalini"]` in `src/lib/kits/offered.ts`: the picker is skipped and old folk links open Kamalini; the other kits keep their versions and code.
+- **Rekha:** template hair mode (the template draws the hair; the person's hair is not traced), eye-exact similarity fit with hand tuning (`persona.json fit`: offset, scale, rotation, neckBlend, warpRadius), Wendland RBF local warp of the template around chin and hairline, neck join to the jaw, closed "dreamy" eyes with lashes and brow lift, bindi, blush region. Gender is never guessed; both templates are offered to everyone.
+- **Flow:** landing hero "See yourself as art. Paint it, keep it, gift it." with "Paint yourself" / "Paint someone you love" (`/create?who=`); photo guide (JPEG, PNG, WebP, HEIC up to 15 MB); consents "This is me, or I have this person's permission" + "I am 18 or older"; outline with template picker, Likeness boost, Eyes toggle, Use this; studio; `/finish` (preview, "Watch it come alive" 12–18 s time-lapse, Download PNG, "Send as a gift (₹19)" which says coming soon unless `NEXT_PUBLIC_GIFTING_ENABLED=true`).
+- **Device only until Send:** the consent step, "Use this" and the studio no longer call the server. Intake, outline, stroke log and the finished painting (`chitrakaari-finish`) live in IndexedDB. With gifting on, Send runs `prepareSend` (draft row with consents, outline files, stroke log, final.png + preview.jpg) and then `/send`. The whole-flow e2e asserts zero requests to our server between photo and Finish.
+- **Studio:** toolbar from the kit (Fill, Soft brush, Wash, Line pattern, Stamp, Eraser) + More (Pencil and the other brushes, eyedropper, gold shimmer, sound, size, softness, Stay inside on by default). Colour row: named swatches, then suggestion chips after a fill (from `colourPlan` per region kind), then recent colours and the picker in Supplies. No colour-everything button.
+- **Skin tone** (`skin-tone.ts`): median in Lab over face-skin mask pixels, L trimmed to 15–85%; chips "Your tone" first, then 2 deeper and 2 lighter. "Your tone" is corrected so its L never exceeds the measured L (never lighter by default). Kept only in IndexedDB.
+- **Stroke log v3:** stroke `material` (paint, wash, gold) and `opacity`, fill material gold, `pencil` texture, `hatch` command. v1/v2 decode unchanged. Materials are integer maths, so replay is pixel-identical.
+- **Export:** 2048×2560 PNG signed "Kamalini, painted by <name>" with the credit line "Kamalini style by Chitrakaari"; file name `kamalini-painted-by-<name>.png`.
+- **Tuning lab** `/lab` (dev only): every photo in `/fixtures` runs the real face check and Rekha in the browser; sliders for likeness, eyes, template, line weight/taper/tip/wobble, per-feature weights, face extras and template fit; "Copy settings as JSON" gives blocks in kit.json / persona.json shape.
+- Analytics: `outline_eyes_changed`, `replay_watched`, `painting_downloaded`; `tool_used` gains `hatch`.
+
+**Measured** (Pixel 7 emulation, 4× CPU throttle, production build, 4-core cloud container, Supabase unreachable): outline visible 1.3–1.5 s after navigation (prepare 38–46 ms, first render 74–99 ms, first draw 200–290 ms after mount). Unthrottled first render 225–435 ms. Lighthouse not run this time.
+
+**Verified locally:** 527 unit tests (face-check rules, curve fitting, boost clamp, anchors within 1 px, one region per pixel for both templates, stroke-log v3 round trip, renderer determinism incl. materials, skin tone never lighter, suggestions, signature, lab settings), typecheck, lint, build, `check:secrets`. e2e on Pixel 7: studio.spec (photo fixture → outline → fill 5 regions with suggested colours → brush → stamp → undo ×2 → reload restores → finish → download, with the zero-request check), kits.spec (4 Kamalini 360 px baselines), create, privacy, routes (lab is 404 in production), offline. iPhone 14, gift.spec and admin-kits.spec need WebKit or Supabase and run in CI.
+
+**Decisions:**
+
+- `OFFERED_STYLES` config instead of hiding the other kits (keeps their DB versions and admin tools).
+- The gift flow stays intact behind `NEXT_PUBLIC_GIFTING_ENABLED` (CI sets it to true so gift.spec still runs).
+- Commit ca837cc (outline) also deletes `remote.ts`, so it only builds together with the next commit.
+- The lab renders on the main thread (dev only) with `withOverrides` on a prepared face, so a slider never re-runs intake.
+
+**Follow-ups:** commission the two real Kamalini templates to `docs/template-format.md`; the Dreaming hand is a rough placeholder; tune line weights and fit on real fixtures in `/lab`; measure on a real mid-range Android and run Lighthouse on the Vercel preview; iPhone 14 run in CI.
 
 ### Phase 3: Art forms and personas (2026-12-11)
 
